@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:path/path.dart' as p;
 import '../models/ai_memo.dart';
 import '../models/ai_source.dart';
 import '../models/message.dart';
@@ -20,7 +21,11 @@ class ParserService {
 
       final title = json['customTitle'] as String? ?? 'Untitled';
       final creationDate = json['creationDate'] as int?;
+      final lastMessageDate = json['lastMessageDate'] as int?;
       final model = json['selectedModel'] as String?;
+
+      // Get workspace info
+      final workspaceName = await _getWorkspaceName(filePath);
 
       final requests = json['requests'] as List<dynamic>? ?? [];
       final messages = <Message>[];
@@ -28,27 +33,50 @@ class ParserService {
       for (final request in requests) {
         final req = request as Map<String, dynamic>;
 
-        // User message
-        final messageData = req['message'] as Map<String, dynamic>?;
-        final userText = messageData?['text'] as String?;
+        // User message - handle both string and object formats
+        final messageField = req['message'];
+        String? userText;
+        if (messageField is String) {
+          userText = messageField;
+        } else if (messageField is Map<String, dynamic>) {
+          userText = messageField['text'] as String?;
+        }
+
         if (userText != null && userText.isNotEmpty) {
+          final timestamp = req['timestamp'] as int?;
           messages.add(Message(
             role: MessageRole.user,
             content: userText,
+            timestamp: timestamp != null
+                ? DateTime.fromMillisecondsSinceEpoch(timestamp)
+                : null,
           ));
         }
 
-        // Assistant response
-        final responses = req['response'] as List<dynamic>? ?? [];
-        for (final resp in responses) {
-          final respData = resp as Map<String, dynamic>;
-          final value = respData['value'] as String?;
+        // Assistant response - handle both object and list formats
+        final responseField = req['response'];
+        if (responseField is Map<String, dynamic>) {
+          // Single response object format: {"value": "..."}
+          final value = responseField['value'] as String?;
           if (value != null && value.isNotEmpty) {
             messages.add(Message(
               role: MessageRole.assistant,
               content: value,
               model: model,
             ));
+          }
+        } else if (responseField is List<dynamic>) {
+          // List of responses format
+          for (final resp in responseField) {
+            final respData = resp as Map<String, dynamic>;
+            final value = respData['value'] as String?;
+            if (value != null && value.isNotEmpty) {
+              messages.add(Message(
+                role: MessageRole.assistant,
+                content: value,
+                model: model,
+              ));
+            }
           }
         }
       }
@@ -59,23 +87,59 @@ class ParserService {
       final capturedAt = creationDate != null
           ? DateTime.fromMillisecondsSinceEpoch(creationDate)
           : now;
+      final updatedAt = lastMessageDate != null
+          ? DateTime.fromMillisecondsSinceEpoch(lastMessageDate)
+          : capturedAt;
+
+      // Generate title from first user message if untitled
+      final finalTitle = (title == 'Untitled' || title.isEmpty)
+          ? extractTitle(messages)
+          : title;
 
       return AIMemo(
         id: _generateId(),
-        title: title,
+        title: finalTitle,
         source: AISource(
           platform: AIPlatform.copilot,
           client: AIClient.vscode,
           sessionId: sessionId,
           model: model,
+          workspacePath: workspaceName,
         ),
         messages: messages,
         createdAt: now,
-        updatedAt: now,
+        updatedAt: updatedAt,
         capturedAt: capturedAt,
       );
     } catch (e) {
       // Log error in production
+      return null;
+    }
+  }
+
+  /// Get workspace name from workspace.json in parent folder
+  Future<String?> _getWorkspaceName(String chatFilePath) async {
+    try {
+      // chatSessions folder is inside workspace hash folder
+      // Path: .../workspaceStorage/<hash>/chatSessions/<session>.json
+      final chatDir = p.dirname(chatFilePath); // chatSessions
+      final workspaceHashDir = p.dirname(chatDir); // <hash>
+      final workspaceJsonPath = p.join(workspaceHashDir, 'workspace.json');
+
+      final wsFile = File(workspaceJsonPath);
+      if (!await wsFile.exists()) return null;
+
+      final content = await wsFile.readAsString();
+      final json = jsonDecode(content) as Map<String, dynamic>;
+      final folderUri = json['folder'] as String?;
+
+      if (folderUri == null) return null;
+
+      // Parse folder URI: file:///c%3A/Users/...
+      final decoded = Uri.decodeComponent(folderUri);
+      // Extract just the folder name
+      return decoded.split('/').last;
+    } catch (e) {
       return null;
     }
   }

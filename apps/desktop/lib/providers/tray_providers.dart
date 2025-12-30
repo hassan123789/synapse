@@ -121,10 +121,10 @@ mixin TrayWindowMixin<T extends StatefulWidget> on State<T> {
 
   Future<void> initTray(SynapseTrayManager trayManager) async {
     _trayManager = trayManager;
-    
+
     _trayManager.onShowWindow = _showWindow;
     _trayManager.onQuit = _quit;
-    
+
     await _trayManager.init();
   }
 
