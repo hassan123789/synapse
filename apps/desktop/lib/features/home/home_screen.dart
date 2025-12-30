@@ -7,6 +7,7 @@ import 'package:window_manager/window_manager.dart';
 
 import '../../providers/memo_providers.dart';
 import '../../providers/watcher_providers.dart';
+import '../settings/settings_screen.dart';
 import 'widgets/title_bar.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -24,6 +25,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
   void initState() {
     super.initState();
     windowManager.addListener(this);
+    _setupWindowManager();
+  }
+
+  Future<void> _setupWindowManager() async {
+    // Enable prevent close to handle close event
+    await windowManager.setPreventClose(true);
+  }
+
+  @override
+  void onWindowClose() async {
+    // Hide to tray instead of closing
+    await windowManager.hide();
+  }
+
+  void _openSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const SettingsScreen()),
+    );
   }
 
   @override

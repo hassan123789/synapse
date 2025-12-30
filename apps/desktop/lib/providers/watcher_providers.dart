@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:path/path.dart' as p;
 import 'package:synapse_core/synapse_core.dart';
 
+import '../services/notification_service.dart';
 import 'memo_providers.dart';
 
 /// Watcher service state
@@ -111,6 +112,14 @@ class CopilotWatcherService {
       // Save new memo
       await repository.save(memo);
       _processedSessions.add(sessionId);
+
+      // Show notification for newly detected memo
+      await NotificationService().showNewMemoNotification(
+        title: memo.title,
+        body: memo.messages.isNotEmpty
+            ? memo.messages.first.content
+            : 'New AI memo captured',
+      );
     } catch (e) {
       // Log error silently
     }

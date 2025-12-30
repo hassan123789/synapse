@@ -14,6 +14,7 @@ final trayManagerProvider = Provider<SynapseTrayManager>((ref) {
 class SynapseTrayManager with TrayListener {
   bool _isInitialized = false;
   VoidCallback? onShowWindow;
+  VoidCallback? onOpenSettings;
   VoidCallback? onQuit;
 
   /// Initialize the system tray
@@ -28,6 +29,10 @@ class SynapseTrayManager with TrayListener {
         MenuItem(
           key: 'show',
           label: 'Show Synapse',
+        ),
+        MenuItem(
+          key: 'settings',
+          label: 'Settings',
         ),
         MenuItem.separator(),
         MenuItem(
@@ -64,6 +69,10 @@ class SynapseTrayManager with TrayListener {
           key: 'show',
           label: 'Show Synapse',
         ),
+        MenuItem(
+          key: 'settings',
+          label: 'Settings',
+        ),
         MenuItem.separator(),
         MenuItem(
           key: 'status',
@@ -97,6 +106,10 @@ class SynapseTrayManager with TrayListener {
     switch (menuItem.key) {
       case 'show':
         onShowWindow?.call();
+        break;
+      case 'settings':
+        onShowWindow?.call();
+        onOpenSettings?.call();
         break;
       case 'quit':
         onQuit?.call();

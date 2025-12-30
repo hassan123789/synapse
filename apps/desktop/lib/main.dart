@@ -1,14 +1,33 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_ui/synapse_ui.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:windows_single_instance/windows_single_instance.dart';
 
 import 'features/home/home_screen.dart';
+import 'features/settings/settings_screen.dart';
 import 'providers/memo_providers.dart';
 import 'providers/watcher_providers.dart';
+import 'services/auto_start_service.dart';
+import 'services/notification_service.dart';
 
-void main() async {
+void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Ensure single instance (Windows only)
+  if (Platform.isWindows) {
+    await WindowsSingleInstance.ensureSingleInstance(
+      args,
+      'synapse_ai_memos_instance',
+      onSecondWindow: (args) {
+        // Bring existing window to foreground
+        windowManager.show();
+        windowManager.focus();
+      },
+    );
+  }
 
   // Initialize window manager for desktop
   await windowManager.ensureInitialized();
@@ -27,6 +46,10 @@ void main() async {
     await windowManager.show();
     await windowManager.focus();
   });
+
+  // Initialize services
+  await NotificationService().initialize(appName: 'Synapse');
+  await AutoStartService().initialize();
 
   runApp(const ProviderScope(child: SynapseApp()));
 }

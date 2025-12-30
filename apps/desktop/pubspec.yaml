@@ -37,6 +37,18 @@ dependencies:
   path_provider: ^2.1.5
   path: ^1.9.1
 
+  # Single instance (prevent multiple windows)
+  windows_single_instance: ^1.1.0
+
+  # Auto launch at startup
+  launch_at_startup: ^0.5.1
+
+  # Local notifications
+  local_notifier: ^0.1.6
+
+  # Package info (for auto-start setup)
+  package_info_plus: ^8.3.0
+
   # Icons
   cupertino_icons: ^1.0.8
 
