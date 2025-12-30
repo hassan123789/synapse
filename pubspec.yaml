@@ -1,0 +1,12 @@
+name: synapse_workspace
+description: AI Memos - 自動収集・一元管理ツール
+
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+workspace:
+  - apps/desktop
+  - packages/core
+  - packages/ui

@@ -164,11 +164,13 @@ interface Message {
   timestamp?: Date;
   model?: string;
 }
+
 ```
 
 ### ローカル保存形式
 
 ```
+
 ~/.ai-memos/
 ├── memos/
 │   ├── 2024-12-30-react-hooks-abc123.md
@@ -176,6 +178,7 @@ interface Message {
 │   └── ...
 ├── index.json                   ← メタデータインデックス
 └── config.json                  ← ユーザー設定
+
 ```
 
 **Markdownテンプレート:**

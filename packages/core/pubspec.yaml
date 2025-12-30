@@ -1,0 +1,20 @@
+name: synapse_core
+description: Synapse - Core business logic and models
+
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+resolution: workspace
+
+dependencies:
+  freezed_annotation: ^3.0.0
+  json_annotation: ^4.9.0
+  watcher: ^1.2.0
+  path: ^1.9.1
+
+dev_dependencies:
+  build_runner: ^2.4.15
+  freezed: ^3.0.6
+  json_serializable: ^6.9.5
