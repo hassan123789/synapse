@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_core/synapse_core.dart';
 import 'package:synapse_ui/synapse_ui.dart';
 import 'package:window_manager/window_manager.dart';
+
+import '../../providers/memo_providers.dart';
+import '../../providers/watcher_providers.dart';
 import 'widgets/title_bar.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -16,103 +19,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
-
-  // Demo data - will be replaced with real data from repository
-  final List<AIMemo> _demoMemos = [
-    AIMemo(
-      id: '1',
-      title: 'React Hooksの使い方',
-      source: const AISource(
-        platform: AIPlatform.copilot,
-        client: AIClient.vscode,
-      ),
-      messages: [
-        const Message(
-          role: MessageRole.user,
-          content: 'useEffectの正しい使い方を教えて',
-        ),
-        const Message(
-          role: MessageRole.assistant,
-          content: 'useEffectは副作用を扱うためのHookです...',
-        ),
-      ],
-      createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-      updatedAt: DateTime.now().subtract(const Duration(hours: 2)),
-      capturedAt: DateTime.now().subtract(const Duration(hours: 2)),
-      tags: ['react', 'hooks'],
-      color: MemoColor.blue,
-      isPinned: true,
-    ),
-    AIMemo(
-      id: '2',
-      title: 'Flutter状態管理比較',
-      source: const AISource(
-        platform: AIPlatform.copilot,
-        client: AIClient.vscode,
-      ),
-      messages: [
-        const Message(
-          role: MessageRole.user,
-          content: 'FlutterでRiverpodとBlocを比較して',
-        ),
-        const Message(
-          role: MessageRole.assistant,
-          content: 'RiverpodとBlocはどちらもFlutterの人気状態管理ソリューションです...',
-        ),
-      ],
-      createdAt: DateTime.now().subtract(const Duration(days: 1)),
-      updatedAt: DateTime.now().subtract(const Duration(days: 1)),
-      capturedAt: DateTime.now().subtract(const Duration(days: 1)),
-      tags: ['flutter', 'riverpod'],
-      color: MemoColor.green,
-      isPinned: true,
-    ),
-    AIMemo(
-      id: '3',
-      title: 'Docker Compose設定',
-      source: const AISource(
-        platform: AIPlatform.copilot,
-        client: AIClient.vscode,
-      ),
-      messages: [
-        const Message(
-          role: MessageRole.user,
-          content: 'docker-compose.ymlでPostgreSQLを設定するには？',
-        ),
-        const Message(
-          role: MessageRole.assistant,
-          content: 'PostgreSQLのDocker Compose設定例を示します...',
-        ),
-      ],
-      createdAt: DateTime.now().subtract(const Duration(days: 3)),
-      updatedAt: DateTime.now().subtract(const Duration(days: 3)),
-      capturedAt: DateTime.now().subtract(const Duration(days: 3)),
-      tags: ['docker', 'devops'],
-    ),
-    AIMemo(
-      id: '4',
-      title: 'TypeScript型定義',
-      source: const AISource(
-        platform: AIPlatform.copilot,
-        client: AIClient.vscode,
-      ),
-      messages: [
-        const Message(
-          role: MessageRole.user,
-          content: 'ジェネリクスの実践的な使い方',
-        ),
-        const Message(
-          role: MessageRole.assistant,
-          content: 'TypeScriptのジェネリクスは型の再利用性を高めます...',
-        ),
-      ],
-      createdAt: DateTime.now().subtract(const Duration(days: 5)),
-      updatedAt: DateTime.now().subtract(const Duration(days: 5)),
-      capturedAt: DateTime.now().subtract(const Duration(days: 5)),
-      tags: ['typescript'],
-      color: MemoColor.yellow,
-    ),
-  ];
 
   @override
   void initState() {
@@ -132,10 +38,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
     _searchFocusNode.requestFocus();
   }
 
+  void _onSearchChanged(String query) {
+    ref.read(searchQueryProvider.notifier).state = query;
+  }
+
+  Future<void> _togglePin(AIMemo memo) async {
+    final repo = ref.read(memoRepositoryProvider);
+    await repo.togglePin(memo.id);
+    ref.invalidate(memosStreamProvider);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final pinnedMemos = _demoMemos.where((m) => m.isPinned).toList();
-    final recentMemos = _demoMemos.where((m) => !m.isPinned).toList();
+    final memosAsync = ref.watch(memosStreamProvider);
+    final watcherState = ref.watch(watcherStateProvider);
+    final searchQuery = ref.watch(searchQueryProvider);
 
     return CallbackShortcuts(
       bindings: {
@@ -159,50 +76,86 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
                     children: [
                       const SizedBox(height: 16),
 
-                      // Search bar
-                      SynapseSearchBar(
-                        controller: _searchController,
-                        onChanged: (query) {
-                          // TODO: Implement search
-                        },
+                      // Search bar with status
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SynapseSearchBar(
+                              controller: _searchController,
+                              onChanged: _onSearchChanged,
+                              onClear: () => _onSearchChanged(''),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          _WatcherStatusBadge(state: watcherState),
+                        ],
                       ),
 
                       const SizedBox(height: 24),
 
                       // Content
                       Expanded(
-                        child: _demoMemos.isEmpty
-                            ? const EmptyMemoState()
-                            : CustomScrollView(
-                                slivers: [
-                                  // Pinned section
-                                  if (pinnedMemos.isNotEmpty) ...[
-                                    SliverToBoxAdapter(
-                                      child: _SectionHeader(
-                                        icon: Icons.push_pin,
-                                        title: 'Pinned',
-                                        count: pinnedMemos.length,
-                                      ),
-                                    ),
-                                    _MemoGrid(memos: pinnedMemos),
-                                    const SliverToBoxAdapter(
-                                      child: SizedBox(height: 24),
-                                    ),
-                                  ],
+                        child: memosAsync.when(
+                          loading: () => const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                          error: (error, stack) => Center(
+                            child: Text('Error: $error'),
+                          ),
+                          data: (allMemos) {
+                            // Filter by search query
+                            final memos = searchQuery.isEmpty
+                                ? allMemos
+                                : allMemos.where((m) =>
+                                    m.title.toLowerCase().contains(searchQuery.toLowerCase()) ||
+                                    m.messages.any((msg) =>
+                                        msg.content.toLowerCase().contains(searchQuery.toLowerCase()))).toList();
 
-                                  // Recent section
-                                  if (recentMemos.isNotEmpty) ...[
-                                    SliverToBoxAdapter(
-                                      child: _SectionHeader(
-                                        icon: Icons.access_time,
-                                        title: 'Recent',
-                                        count: recentMemos.length,
-                                      ),
+                            if (memos.isEmpty) {
+                              return const EmptyMemoState();
+                            }
+
+                            final pinnedMemos = memos.where((m) => m.isPinned && !m.isArchived).toList();
+                            final recentMemos = memos.where((m) => !m.isPinned && !m.isArchived).toList();
+
+                            return CustomScrollView(
+                              slivers: [
+                                // Pinned section
+                                if (pinnedMemos.isNotEmpty) ...[
+                                  SliverToBoxAdapter(
+                                    child: _SectionHeader(
+                                      icon: Icons.push_pin,
+                                      title: 'Pinned',
+                                      count: pinnedMemos.length,
                                     ),
-                                    _MemoGrid(memos: recentMemos),
-                                  ],
+                                  ),
+                                  _MemoGrid(
+                                    memos: pinnedMemos,
+                                    onPinToggle: _togglePin,
+                                  ),
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(height: 24),
+                                  ),
                                 ],
-                              ),
+
+                                // Recent section
+                                if (recentMemos.isNotEmpty) ...[
+                                  SliverToBoxAdapter(
+                                    child: _SectionHeader(
+                                      icon: Icons.access_time,
+                                      title: 'Recent',
+                                      count: recentMemos.length,
+                                    ),
+                                  ),
+                                  _MemoGrid(
+                                    memos: recentMemos,
+                                    onPinToggle: _togglePin,
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
                       ),
                     ],
                   ),
@@ -210,6 +163,47 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WatcherStatusBadge extends StatelessWidget {
+  final WatcherState state;
+
+  const _WatcherStatusBadge({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final (color, icon, tooltip) = switch (state) {
+      WatcherState.running => (Colors.green, Icons.visibility, 'Watching Copilot Chat'),
+      WatcherState.stopped => (Colors.grey, Icons.visibility_off, 'Watcher stopped'),
+      WatcherState.error => (Colors.red, Icons.error_outline, 'Watcher error'),
+    };
+
+    return Tooltip(
+      message: tooltip,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: color),
+            const SizedBox(width: 6),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -262,8 +256,12 @@ class _SectionHeader extends StatelessWidget {
 
 class _MemoGrid extends StatelessWidget {
   final List<AIMemo> memos;
+  final void Function(AIMemo memo)? onPinToggle;
 
-  const _MemoGrid({required this.memos});
+  const _MemoGrid({
+    required this.memos,
+    this.onPinToggle,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -282,9 +280,7 @@ class _MemoGrid extends StatelessWidget {
             onTap: () {
               // TODO: Open memo detail
             },
-            onPinToggle: () {
-              // TODO: Toggle pin
-            },
+            onPinToggle: () => onPinToggle?.call(memo),
           );
         },
         childCount: memos.length,
