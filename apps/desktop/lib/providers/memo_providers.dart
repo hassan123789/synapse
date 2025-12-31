@@ -136,6 +136,28 @@ final allTagsProvider = FutureProvider<List<String>>((ref) async {
   return repo.getAllTags();
 });
 
+/// アーカイブ表示フィルター
+enum MemoFilterOption {
+  active('アクティブ'),
+  archived('アーカイブ'),
+  all('すべて');
+
+  final String label;
+  const MemoFilterOption(this.label);
+}
+
+/// フィルターオプション Notifier
+class FilterOptionNotifier extends Notifier<MemoFilterOption> {
+  @override
+  MemoFilterOption build() => MemoFilterOption.active;
+
+  void set(MemoFilterOption option) => state = option;
+}
+
+/// フィルターオプション provider
+final filterOptionProvider =
+    NotifierProvider<FilterOptionNotifier, MemoFilterOption>(FilterOptionNotifier.new);
+
 /// Memo count
 final memoCountProvider = FutureProvider<int>((ref) async {
   final db = ref.watch(databaseProvider);

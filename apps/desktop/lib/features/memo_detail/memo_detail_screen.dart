@@ -1,28 +1,47 @@
+import 'dart:io';
+
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:markdown_widget/markdown_widget.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 import 'package:synapse_core/synapse_core.dart';
 
+import '../../providers/memo_providers.dart';
+
 /// 会話詳細画面 - 全メッセージを表示
-class MemoDetailScreen extends StatefulWidget {
+class MemoDetailScreen extends ConsumerStatefulWidget {
   final AIMemo memo;
 
   const MemoDetailScreen({super.key, required this.memo});
 
   @override
-  State<MemoDetailScreen> createState() => _MemoDetailScreenState();
+  ConsumerState<MemoDetailScreen> createState() => _MemoDetailScreenState();
 }
 
-class _MemoDetailScreenState extends State<MemoDetailScreen> {
+class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
   // スクロールコントローラーでパフォーマンス向上
   final ScrollController _scrollController = ScrollController();
 
-  AIMemo get memo => widget.memo;
+  // ローカル状態（リアルタイム更新用）
+  late AIMemo _memo;
+
+  @override
+  void initState() {
+    super.initState();
+    _memo = widget.memo;
+  }
 
   @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  /// メモを更新してUIを反映
+  void _updateMemo(AIMemo updated) {
+    setState(() => _memo = updated);
   }
 
   String _formatDate(DateTime date) {
@@ -34,8 +53,25 @@ class _MemoDetailScreenState extends State<MemoDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(memo.title),
+        title: Text(_memo.title),
         actions: [
+          // 色ラベル
+          _ColorLabelButton(
+            currentColor: _memo.color,
+            onColorChanged: (color) => _handleColorChange(color),
+          ),
+          // アーカイブ
+          IconButton(
+            icon: Icon(_memo.isArchived ? Icons.unarchive : Icons.archive_outlined),
+            tooltip: _memo.isArchived ? 'アーカイブ解除' : 'アーカイブ',
+            onPressed: _handleToggleArchive,
+          ),
+          // エクスポート
+          IconButton(
+            icon: const Icon(Icons.save_alt),
+            tooltip: 'Markdownでエクスポート',
+            onPressed: () => _exportToMarkdown(context),
+          ),
           // コピーボタン
           IconButton(
             icon: const Icon(Icons.copy),
@@ -43,8 +79,11 @@ class _MemoDetailScreenState extends State<MemoDetailScreen> {
             onPressed: () => _copyAllToClipboard(context),
           ),
           // ピン留め
-          if (memo.isPinned)
-            const Icon(Icons.push_pin, size: 20),
+          if (_memo.isPinned)
+            const Padding(
+              padding: EdgeInsets.only(right: 8),
+              child: Icon(Icons.push_pin, size: 20),
+            ),
         ],
       ),
       body: Column(
@@ -62,9 +101,9 @@ class _MemoDetailScreenState extends State<MemoDetailScreen> {
             child: SuperListView.builder(
               controller: _scrollController,
               padding: const EdgeInsets.all(16),
-              itemCount: memo.messages.length,
+              itemCount: _memo.messages.length,
               itemBuilder: (context, index) {
-                final message = memo.messages[index];
+                final message = _memo.messages[index];
                 return RepaintBoundary(
                   child: _MessageBubble(
                     key: ValueKey('msg_${message.hashCode}'),
@@ -79,12 +118,116 @@ class _MemoDetailScreenState extends State<MemoDetailScreen> {
     );
   }
 
+  /// 色ラベル変更
+  Future<void> _handleColorChange(MemoColor color) async {
+    final repo = ref.read(memoRepositoryProvider);
+    await repo.updateColor(_memo.id, color);
+    _updateMemo(_memo.copyWith(color: color));
+    ref.invalidate(memosProvider);
+  }
+
+  /// アーカイブ切り替え
+  Future<void> _handleToggleArchive() async {
+    final repo = ref.read(memoRepositoryProvider);
+    await repo.toggleArchive(_memo.id);
+    final newArchived = !_memo.isArchived;
+    _updateMemo(_memo.copyWith(isArchived: newArchived));
+    ref.invalidate(memosProvider);
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(newArchived ? 'アーカイブしました' : 'アーカイブを解除しました'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  /// Markdownファイルとしてエクスポート
+  Future<void> _exportToMarkdown(BuildContext context) async {
+    final content = _generateMarkdownExport();
+    final fileName = '${_memo.title.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_')}.md';
+
+    final location = await getSaveLocation(
+      suggestedName: fileName,
+      acceptedTypeGroups: [
+        const XTypeGroup(
+          label: 'Markdown',
+          extensions: ['md'],
+          mimeTypes: ['text/markdown'],
+        ),
+      ],
+    );
+
+    if (location == null) return;
+
+    final file = File(location.path);
+    await file.writeAsString(content);
+
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${location.path} に保存しました'),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+  /// Markdownエクスポート用の文字列生成
+  String _generateMarkdownExport() {
+    final buffer = StringBuffer();
+
+    // ヘッダー
+    buffer.writeln('# ${_memo.title}');
+    buffer.writeln();
+
+    // メタ情報
+    buffer.writeln('## メタ情報');
+    buffer.writeln();
+    buffer.writeln('| 項目 | 値 |');
+    buffer.writeln('|------|-----|');
+    buffer.writeln('| 作成日時 | ${_formatDate(_memo.createdAt)} |');
+    buffer.writeln('| 更新日時 | ${_formatDate(_memo.updatedAt)} |');
+    buffer.writeln('| プラットフォーム | ${_memo.source.platform.name} |');
+    if (_memo.source.model != null) {
+      buffer.writeln('| モデル | ${_memo.source.model} |');
+    }
+    if (_memo.source.workspacePath != null) {
+      buffer.writeln('| ワークスペース | ${_memo.source.workspacePath} |');
+    }
+    buffer.writeln('| メッセージ数 | ${_memo.messages.length} |');
+    if (_memo.tags.isNotEmpty) {
+      buffer.writeln('| タグ | ${_memo.tags.map((t) => '#$t').join(', ')} |');
+    }
+    buffer.writeln();
+
+    // 会話内容
+    buffer.writeln('## 会話');
+    buffer.writeln();
+
+    for (final message in _memo.messages) {
+      final role = message.role == MessageRole.user ? '👤 User' : '🤖 Assistant';
+      buffer.writeln('### $role');
+      buffer.writeln();
+      buffer.writeln(message.content);
+      buffer.writeln();
+    }
+
+    return buffer.toString();
+  }
+
   Widget _buildMetaHeader(BuildContext context) {
-    final source = memo.source;
+    final source = _memo.source;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // 色ラベルの背景色
+    final headerColor = _getColorForMemoColor(_memo.color, colorScheme);
 
     return Container(
       padding: const EdgeInsets.all(16),
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      color: headerColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -153,7 +296,7 @@ class _MemoDetailScreenState extends State<MemoDetailScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                _formatDate(memo.createdAt),
+                _formatDate(_memo.createdAt),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(width: 16),
@@ -164,31 +307,43 @@ class _MemoDetailScreenState extends State<MemoDetailScreen> {
               ),
               const SizedBox(width: 4),
               Text(
-                '${memo.messages.length}件のメッセージ',
+                '${_memo.messages.length}件のメッセージ',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           ),
 
-          // タグ
-          if (memo.tags.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: memo.tags.map((tag) {
-                return Chip(
-                  label: Text('#$tag'),
-                  visualDensity: VisualDensity.compact,
-                  padding: EdgeInsets.zero,
-                  labelPadding: const EdgeInsets.symmetric(horizontal: 8),
-                );
-              }).toList(),
-            ),
-          ],
+          // タグ（編集可能）
+          const SizedBox(height: 8),
+          _TagsSection(
+            tags: _memo.tags,
+            onTagsChanged: (newTags) => _handleTagsChange(newTags),
+          ),
         ],
       ),
     );
+  }
+
+  /// タグ変更
+  Future<void> _handleTagsChange(List<String> newTags) async {
+    final repo = ref.read(memoRepositoryProvider);
+    await repo.updateTags(_memo.id, newTags);
+    _updateMemo(_memo.copyWith(tags: newTags));
+    ref.invalidate(memosProvider);
+    ref.invalidate(allTagsProvider);
+  }
+
+  /// MemoColorに対応する背景色を取得
+  Color _getColorForMemoColor(MemoColor color, ColorScheme scheme) {
+    return switch (color) {
+      MemoColor.none => scheme.surfaceContainerLow,
+      MemoColor.red => Colors.red.withValues(alpha: 0.15),
+      MemoColor.orange => Colors.orange.withValues(alpha: 0.15),
+      MemoColor.yellow => Colors.yellow.withValues(alpha: 0.15),
+      MemoColor.green => Colors.green.withValues(alpha: 0.15),
+      MemoColor.blue => Colors.blue.withValues(alpha: 0.15),
+      MemoColor.purple => Colors.purple.withValues(alpha: 0.15),
+    };
   }
 
   IconData _getSourceIcon(AIPlatform platform) {
@@ -203,10 +358,10 @@ class _MemoDetailScreenState extends State<MemoDetailScreen> {
 
   void _copyAllToClipboard(BuildContext context) {
     final buffer = StringBuffer();
-    buffer.writeln('# ${memo.title}');
+    buffer.writeln('# ${_memo.title}');
     buffer.writeln();
 
-    for (final message in memo.messages) {
+    for (final message in _memo.messages) {
       final role = message.role == MessageRole.user ? 'User' : 'Assistant';
       buffer.writeln('## $role');
       buffer.writeln(message.content);
@@ -223,7 +378,166 @@ class _MemoDetailScreenState extends State<MemoDetailScreen> {
   }
 }
 
-/// 個別メッセージの吹き出し - パフォーマンス最適化版
+/// 色ラベル選択ボタン
+class _ColorLabelButton extends StatelessWidget {
+  final MemoColor currentColor;
+  final ValueChanged<MemoColor> onColorChanged;
+
+  const _ColorLabelButton({
+    required this.currentColor,
+    required this.onColorChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<MemoColor>(
+      tooltip: '色ラベル',
+      icon: Icon(
+        Icons.circle,
+        color: _getDisplayColor(currentColor),
+        size: 20,
+      ),
+      onSelected: onColorChanged,
+      itemBuilder: (context) => MemoColor.values.map((color) {
+        return PopupMenuItem(
+          value: color,
+          child: Row(
+            children: [
+              Icon(
+                Icons.circle,
+                color: _getDisplayColor(color),
+                size: 16,
+              ),
+              const SizedBox(width: 8),
+              Text(_getColorLabel(color)),
+              if (color == currentColor) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Color _getDisplayColor(MemoColor color) {
+    return switch (color) {
+      MemoColor.none => Colors.grey,
+      MemoColor.red => Colors.red,
+      MemoColor.orange => Colors.orange,
+      MemoColor.yellow => Colors.yellow.shade700,
+      MemoColor.green => Colors.green,
+      MemoColor.blue => Colors.blue,
+      MemoColor.purple => Colors.purple,
+    };
+  }
+
+  String _getColorLabel(MemoColor color) {
+    return switch (color) {
+      MemoColor.none => 'なし',
+      MemoColor.red => '赤',
+      MemoColor.orange => 'オレンジ',
+      MemoColor.yellow => '黄',
+      MemoColor.green => '緑',
+      MemoColor.blue => '青',
+      MemoColor.purple => '紫',
+    };
+  }
+}
+
+/// タグセクション（編集可能）
+class _TagsSection extends StatelessWidget {
+  final List<String> tags;
+  final ValueChanged<List<String>> onTagsChanged;
+
+  const _TagsSection({
+    required this.tags,
+    required this.onTagsChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        // 既存のタグ
+        ...tags.map((tag) {
+          return Chip(
+            label: Text('#$tag'),
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+            deleteIcon: const Icon(Icons.close, size: 14),
+            onDeleted: () {
+              final newTags = tags.where((t) => t != tag).toList();
+              onTagsChanged(newTags);
+            },
+          );
+        }),
+        // タグ追加ボタン
+        ActionChip(
+          avatar: const Icon(Icons.add, size: 16),
+          label: const Text('タグ追加'),
+          visualDensity: VisualDensity.compact,
+          padding: EdgeInsets.zero,
+          labelPadding: const EdgeInsets.only(right: 8),
+          onPressed: () => _showAddTagDialog(context),
+        ),
+      ],
+    );
+  }
+
+  void _showAddTagDialog(BuildContext context) {
+    final controller = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('タグを追加'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: 'タグ名を入力',
+            prefixText: '#',
+          ),
+          onSubmitted: (value) {
+            _addTag(context, controller.text);
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('キャンセル'),
+          ),
+          FilledButton(
+            onPressed: () => _addTag(context, controller.text),
+            child: const Text('追加'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _addTag(BuildContext context, String tagText) {
+    final tag = tagText.trim();
+    if (tag.isEmpty) return;
+    if (tags.contains(tag)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('このタグは既に追加されています')),
+      );
+      return;
+    }
+    final newTags = [...tags, tag];
+    onTagsChanged(newTags);
+    Navigator.pop(context);
+  }
+}
+
+/// 個別メッセージの吹き出し - Markdownレンダリング対応
 class _MessageBubble extends StatelessWidget {
   final Message message;
 
@@ -233,6 +547,7 @@ class _MessageBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final isUser = message.role == MessageRole.user;
     final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -274,7 +589,7 @@ class _MessageBubble extends StatelessWidget {
 
                 const SizedBox(height: 4),
 
-                // コンテンツ - 🚀 長いテキストは Text で表示（軽量）、短いのは SelectableText
+                // コンテンツ - Markdownレンダリング
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
@@ -284,9 +599,9 @@ class _MessageBubble extends StatelessWidget {
                         : colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: _OptimizedText(
-                    text: message.content,
-                    style: Theme.of(context).textTheme.bodyMedium,
+                  child: _MarkdownContent(
+                    content: message.content,
+                    isDark: isDark,
                   ),
                 ),
               ],
@@ -298,105 +613,42 @@ class _MessageBubble extends StatelessWidget {
   }
 }
 
-/// 最適化されたテキスト表示
-/// 調査結果: SelectableText は内部で重いレイアウト計算を行うため、
-/// 長いテキストでは Raster スレッドが遅くなる（Flutter issue #107380）
-/// 対策: 短いテキストのみ SelectableText を使用し、長いテキストは
-/// 軽量な Text + コピーボタンで対応
-class _OptimizedText extends StatefulWidget {
-  final String text;
-  final TextStyle? style;
+/// Markdownコンテンツのレンダリング
+class _MarkdownContent extends StatelessWidget {
+  final String content;
+  final bool isDark;
 
-  const _OptimizedText({required this.text, this.style});
-
-  @override
-  State<_OptimizedText> createState() => _OptimizedTextState();
-}
-
-class _OptimizedTextState extends State<_OptimizedText> {
-  bool _isSelectable = false;
-
-  // 🚀 200文字以上は初期状態で非選択可能（パフォーマンス最優先）
-  // Flutter issue #107380: SelectableText causes raster jank
-  // https://github.com/flutter/flutter/issues/107380
-  static const int _selectableThreshold = 200;
+  const _MarkdownContent({
+    required this.content,
+    required this.isDark,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final isLongText = widget.text.length >= _selectableThreshold;
+    // コードブロックのシンタックスハイライト設定
+    final codeConfig = isDark
+        ? const PreConfig(theme: {'root': TextStyle(color: Colors.white70)})
+        : const PreConfig(theme: {'root': TextStyle(color: Colors.black87)});
 
-    // 短いテキストは常に SelectableText（ユーザビリティ優先）
-    if (!isLongText) {
-      return SelectableText(
-        widget.text,
-        style: widget.style,
-      );
-    }
-
-    // 長いテキストは選択モード切り替え式
-    if (_isSelectable) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SelectableText(
-            widget.text,
-            style: widget.style,
-          ),
-          const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: () => setState(() => _isSelectable = false),
-            icon: const Icon(Icons.visibility_off, size: 14),
-            label: const Text('選択モードを終了'),
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              visualDensity: VisualDensity.compact,
+    return MarkdownWidget(
+      data: content,
+      shrinkWrap: true,
+      selectable: true,
+      config: MarkdownConfig(
+        configs: [
+          // コードブロック設定
+          codeConfig,
+          // リンク設定
+          LinkConfig(
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              decoration: TextDecoration.underline,
             ),
           ),
+          // 段落の余白調整
+          const PConfig(textStyle: TextStyle(height: 1.5)),
         ],
-      );
-    }
-
-    // 🚀 通常モード：軽量な Text ウィジェット + コピーボタン
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          widget.text,
-          style: widget.style,
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            TextButton.icon(
-              onPressed: () => setState(() => _isSelectable = true),
-              icon: const Icon(Icons.select_all, size: 14),
-              label: const Text('テキストを選択'),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                visualDensity: VisualDensity.compact,
-              ),
-            ),
-            const SizedBox(width: 8),
-            TextButton.icon(
-              onPressed: () {
-                Clipboard.setData(ClipboardData(text: widget.text));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('コピーしました'),
-                    duration: Duration(seconds: 1),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.copy, size: 14),
-              label: const Text('コピー'),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                visualDensity: VisualDensity.compact,
-              ),
-            ),
-          ],
-        ),
-      ],
+      ),
     );
   }
 }

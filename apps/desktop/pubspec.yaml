@@ -53,6 +53,13 @@ dependencies:
   # https://pub.dev/packages/super_sliver_list
   super_sliver_list: ^0.4.1
 
+  # Markdown rendering with syntax highlighting
+  # https://pub.dev/packages/markdown_widget
+  markdown_widget: ^2.3.2+8
+
+  # File save dialog for export
+  file_selector: ^1.0.3
+
   # Icons
   cupertino_icons: ^1.0.8
 

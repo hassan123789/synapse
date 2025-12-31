@@ -134,8 +134,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
 
                       const SizedBox(height: 24),
 
-                      // Sort options
-                      const _SortDropdown(),
+                      // Sort and filter options
+                      Row(
+                        children: [
+                          const _SortDropdown(),
+                          const SizedBox(width: 16),
+                          const _FilterDropdown(),
+                        ],
+                      ),
 
                       const SizedBox(height: 16),
 
@@ -149,17 +155,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
                             child: Text('Error: $error'),
                           ),
                           data: (allMemos) {
-                            // フィルタリング
+                            // 検索フィルタリング
                             final filtered = _filterMemos(allMemos, searchQuery);
 
-                            if (filtered.isEmpty) {
+                            // アーカイブフィルタリング
+                            final filterOption = ref.watch(filterOptionProvider);
+                            final filteredByArchive = switch (filterOption) {
+                              MemoFilterOption.active => filtered.where((m) => !m.isArchived).toList(),
+                              MemoFilterOption.archived => filtered.where((m) => m.isArchived).toList(),
+                              MemoFilterOption.all => filtered,
+                            };
+
+                            if (filteredByArchive.isEmpty) {
                               return const EmptyMemoState();
                             }
 
                             // Apply sort
                             final sortOption = ref.watch(sortOptionProvider);
-                            final memos = sortMemos(filtered, sortOption);
+                            final memos = sortMemos(filteredByArchive, sortOption);
 
+                            // アーカイブ表示時はピン止めセクションをスキップ
+                            if (filterOption == MemoFilterOption.archived) {
+                              return CustomScrollView(
+                                cacheExtent: 500,
+                                slivers: [
+                                  SliverToBoxAdapter(
+                                    child: _SectionHeader(
+                                      icon: Icons.archive,
+                                      title: 'Archived',
+                                      count: memos.length,
+                                    ),
+                                  ),
+                                  _MemoGrid(
+                                    memos: memos,
+                                    onPinToggle: _togglePin,
+                                  ),
+                                ],
+                              );
+                            }
                             final pinnedMemos = memos.where((m) => m.isPinned && !m.isArchived).toList();
                             final recentMemos = memos.where((m) => !m.isPinned && !m.isArchived).toList();
 
@@ -403,6 +436,73 @@ class _SortDropdown extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// アーカイブフィルタードロップダウン
+class _FilterDropdown extends ConsumerWidget {
+  const _FilterDropdown();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentFilter = ref.watch(filterOptionProvider);
+
+    return Row(
+      children: [
+        Icon(
+          Icons.filter_list,
+          size: 18,
+          color: Theme.of(context).hintColor,
+        ),
+        const SizedBox(width: 8),
+        Text(
+          '表示:',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).hintColor,
+              ),
+        ),
+        const SizedBox(width: 8),
+        DropdownButton<MemoFilterOption>(
+          value: currentFilter,
+          underline: const SizedBox.shrink(),
+          isDense: true,
+          borderRadius: BorderRadius.circular(8),
+          items: MemoFilterOption.values.map((option) {
+            return DropdownMenuItem(
+              value: option,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _getFilterIcon(option),
+                    size: 16,
+                    color: Theme.of(context).hintColor,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    option.label,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+          onChanged: (value) {
+            if (value != null) {
+              ref.read(filterOptionProvider.notifier).set(value);
+            }
+          },
+        ),
+      ],
+    );
+  }
+
+  IconData _getFilterIcon(MemoFilterOption option) {
+    return switch (option) {
+      MemoFilterOption.active => Icons.inbox,
+      MemoFilterOption.archived => Icons.archive,
+      MemoFilterOption.all => Icons.all_inbox,
+    };
   }
 }
 
