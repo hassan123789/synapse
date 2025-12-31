@@ -95,7 +95,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
                     children: [
                       const SizedBox(height: 16),
 
-                      // Search bar with status
+                      // Search bar with status and refresh
                       Row(
                         children: [
                           Expanded(
@@ -105,7 +105,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
                               onClear: () => _onSearchChanged(''),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 8),
+                          _RefreshButton(),
+                          const SizedBox(width: 8),
                           _WatcherStatusBadge(state: watcherState),
                         ],
                       ),
@@ -268,6 +270,63 @@ class _SectionHeader extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 手動リフレッシュボタン - 既存ファイルをスキャン
+class _RefreshButton extends ConsumerStatefulWidget {
+  @override
+  ConsumerState<_RefreshButton> createState() => _RefreshButtonState();
+}
+
+class _RefreshButtonState extends ConsumerState<_RefreshButton> {
+  bool _isScanning = false;
+
+  Future<void> _scanFiles() async {
+    if (_isScanning) return;
+
+    setState(() => _isScanning = true);
+
+    try {
+      final watcher = ref.read(watcherServiceProvider);
+      final count = await watcher.scanExistingFiles();
+
+      if (count > 0) {
+        ref.invalidate(memosStreamProvider);
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(count > 0
+                ? '$count件の新しいメモを発見しました'
+                : '新しいメモはありませんでした'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isScanning = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'ファイルをスキャン',
+      child: IconButton(
+        onPressed: _isScanning ? null : _scanFiles,
+        icon: _isScanning
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.refresh, size: 20),
       ),
     );
   }

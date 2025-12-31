@@ -48,6 +48,11 @@ class CopilotWatcherService {
   });
 
   /// Start watching for Copilot Chat files
+  ///
+  /// Best Practice: DBキャッシュ優先パターン
+  /// - 起動時は全ファイルスキャンを行わない（UIブロック回避）
+  /// - DBに保存済みのメモを即座に表示
+  /// - ウォッチャーで新規変更のみをリアルタイム検出
   Future<void> start() async {
     if (_watcher != null) return;
 
@@ -65,8 +70,11 @@ class CopilotWatcherService {
       await _watcher!.start();
       onStateChange?.call(WatcherState.running);
 
-      // Initial scan of existing files
-      await _scanExistingFiles(configs);
+      // 🚀 Best Practice: 初期スキャンを削除
+      // - 起動時のUIブロックを完全に回避
+      // - 既存メモはDBから即座に表示される
+      // - 新規メモはウォッチャーがリアルタイムで検出
+      // await _scanExistingFiles(configs);  // 削除
     } catch (e) {
       onStateChange?.call(WatcherState.error);
     }
@@ -87,26 +95,27 @@ class CopilotWatcherService {
     if (!event.path.endsWith('.json')) return;
     if (!event.path.contains('chatSessions')) return;
 
-    await _processFile(event.path);
+    await _processFile(event.path, showNotification: true);
   }
 
   /// Process a chat session file
-  Future<void> _processFile(String filePath) async {
+  /// Returns true if this was a new memo
+  Future<bool> _processFile(String filePath, {bool showNotification = true}) async {
     try {
       final memo = await _parser.parseCopilotChat(filePath);
-      if (memo == null) return;
+      if (memo == null) return false;
 
       final sessionId = memo.source.sessionId;
-      if (sessionId == null) return;
+      if (sessionId == null) return false;
 
       // Skip if already processed
-      if (_processedSessions.contains(sessionId)) return;
+      if (_processedSessions.contains(sessionId)) return false;
 
       // Check if already in DB
       final exists = await repository.existsBySessionId(sessionId);
       if (exists) {
         _processedSessions.add(sessionId);
-        return;
+        return false;
       }
 
       // Save new memo
@@ -114,40 +123,52 @@ class CopilotWatcherService {
       _processedSessions.add(sessionId);
 
       // Show notification for newly detected memo
-      await NotificationService().showNewMemoNotification(
-        title: memo.title,
-        body: memo.messages.isNotEmpty
-            ? memo.messages.first.content
-            : 'New AI memo captured',
-      );
+      if (showNotification) {
+        await NotificationService().showNewMemoNotification(
+          title: memo.title,
+          body: memo.messages.isNotEmpty
+              ? memo.messages.first.content
+              : 'New AI memo captured',
+        );
+      }
+      return true;
     } catch (e) {
       // Log error silently
+      return false;
     }
   }
 
-  /// Scan existing files on startup
-  Future<void> _scanExistingFiles(List<WatcherConfig> configs) async {
+  /// Manual refresh: scan existing files
+  ///
+  /// 手動リフレッシュ用に公開。起動時には自動実行しない。
+  Future<int> scanExistingFiles() async {
+    final configs = _getCopilotChatPaths();
+    int count = 0;
     for (final config in configs) {
-      await _scanDirectory(config.path);
+      count += await _scanDirectory(config.path);
     }
+    return count;
   }
 
   /// Recursively scan a directory for chat sessions
-  Future<void> _scanDirectory(String dirPath) async {
+  Future<int> _scanDirectory(String dirPath) async {
+    int count = 0;
     try {
       final dir = Directory(dirPath);
-      if (!await dir.exists()) return;
+      if (!await dir.exists()) return 0;
 
       await for (final entity in dir.list(recursive: true)) {
         if (entity is File &&
             entity.path.endsWith('.json') &&
             entity.path.contains('chatSessions')) {
-          await _processFile(entity.path);
+          final wasNew = await _processFile(entity.path, showNotification: false);
+          if (wasNew) count++;
         }
       }
     } catch (e) {
       // Permission errors, etc.
     }
+    return count;
   }
 
   /// Get Copilot Chat storage paths for current platform
