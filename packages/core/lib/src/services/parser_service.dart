@@ -5,6 +5,19 @@ import '../models/ai_memo.dart';
 import '../models/ai_source.dart';
 import '../models/message.dart';
 
+/// Response kinds to skip when extracting AI text responses
+const _skipKinds = <String>{
+  'mcpServersStarting',
+  'prepareToolInvocation',
+  'toolInvocationSerialized',
+  'textEditGroup',
+  'progressTaskSerialized',
+  'codeblockUri',
+  'confirmation',
+  'inlineReference',
+  'undoStop',
+};
+
 /// Service to parse AI conversation files into AIMemo objects
 class ParserService {
   /// Parse a Copilot Chat session file
@@ -53,31 +66,44 @@ class ParserService {
           ));
         }
 
-        // Assistant response - handle both object and list formats
+        // Assistant response - handle complex response array
         final responseField = req['response'];
+        final assistantTexts = <String>[];
+
         if (responseField is Map<String, dynamic>) {
-          // Single response object format: {"value": "..."}
+          // Legacy: Single response object format: {"value": "..."}
           final value = responseField['value'] as String?;
           if (value != null && value.isNotEmpty) {
-            messages.add(Message(
-              role: MessageRole.assistant,
-              content: value,
-              model: model,
-            ));
+            assistantTexts.add(value);
           }
         } else if (responseField is List<dynamic>) {
-          // List of responses format
+          // Modern: Array of response objects with various kinds
           for (final resp in responseField) {
-            final respData = resp as Map<String, dynamic>;
-            final value = respData['value'] as String?;
+            if (resp is! Map<String, dynamic>) continue;
+
+            final kind = resp['kind'] as String?;
+            final value = resp['value'] as String?;
+
+            // Skip non-text response kinds (tools, thinking, etc.)
+            if (kind != null && (_skipKinds.contains(kind) || kind == 'thinking')) {
+              continue;
+            }
+
+            // Pure text responses (no kind, just value) or allowed kinds
             if (value != null && value.isNotEmpty) {
-              messages.add(Message(
-                role: MessageRole.assistant,
-                content: value,
-                model: model,
-              ));
+              assistantTexts.add(value);
             }
           }
+        }
+
+        // Combine all text responses for this request
+        if (assistantTexts.isNotEmpty) {
+          final combinedContent = assistantTexts.join('\n\n');
+          messages.add(Message(
+            role: MessageRole.assistant,
+            content: combinedContent,
+            model: model,
+          ));
         }
       }
 
