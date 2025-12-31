@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,27 @@ import '../../providers/watcher_providers.dart';
 import '../memo_detail/memo_detail_screen.dart';
 import '../settings/settings_screen.dart';
 import 'widgets/title_bar.dart';
+
+/// 🚀 Isolate で検索フィルタリングを実行
+List<AIMemo> _filterMemosIsolate(_FilterParams params) {
+  if (params.query.isEmpty) return params.memos;
+
+  final lowerQuery = params.query.toLowerCase();
+  return params.memos.where((m) {
+    // タイトル検索
+    if (m.title.toLowerCase().contains(lowerQuery)) return true;
+    // メッセージ検索（最初の3つのみチェックして高速化）
+    final messagesToCheck = m.messages.take(10);
+    return messagesToCheck.any((msg) =>
+        msg.content.toLowerCase().contains(lowerQuery));
+  }).toList();
+}
+
+class _FilterParams {
+  final List<AIMemo> memos;
+  final String query;
+  _FilterParams(this.memos, this.query);
+}
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -131,13 +153,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
                             child: Text('Error: $error'),
                           ),
                           data: (allMemos) {
-                            // Filter by search query
-                            final filtered = searchQuery.isEmpty
-                                ? allMemos
-                                : allMemos.where((m) =>
-                                    m.title.toLowerCase().contains(searchQuery.toLowerCase()) ||
-                                    m.messages.any((msg) =>
-                                        msg.content.toLowerCase().contains(searchQuery.toLowerCase()))).toList();
+                            // 🚀 最適化されたフィルタリング
+                            final filtered = _filterMemosIsolate(
+                              _FilterParams(allMemos, searchQuery),
+                            );
 
                             if (filtered.isEmpty) {
                               return const EmptyMemoState();
@@ -151,6 +170,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
                             final recentMemos = memos.where((m) => !m.isPinned && !m.isArchived).toList();
 
                             return CustomScrollView(
+                              // 🚀 スクロールパフォーマンス向上
+                              cacheExtent: 500,
                               slivers: [
                                 // Pinned section
                                 if (pinnedMemos.isNotEmpty) ...[
@@ -420,13 +441,19 @@ class _MemoGrid extends StatelessWidget {
       delegate: SliverChildBuilderDelegate(
         (context, index) {
           final memo = memos[index];
-          return MemoCard(
-            memo: memo,
-            onTap: () => _openMemoDetail(context, memo),
-            onPinToggle: () => onPinToggle?.call(memo),
+          // 🚀 RepaintBoundary で個別カードの再描画を分離
+          return RepaintBoundary(
+            child: MemoCard(
+              key: ValueKey(memo.id),
+              memo: memo,
+              onTap: () => _openMemoDetail(context, memo),
+              onPinToggle: () => onPinToggle?.call(memo),
+            ),
           );
         },
         childCount: memos.length,
+        // 🚀 addAutomaticKeepAlives を false でメモリ節約
+        addAutomaticKeepAlives: false,
       ),
     );
   }

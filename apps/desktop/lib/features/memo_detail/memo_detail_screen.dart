@@ -3,10 +3,26 @@ import 'package:flutter/services.dart';
 import 'package:synapse_core/synapse_core.dart';
 
 /// 会話詳細画面 - 全メッセージを表示
-class MemoDetailScreen extends StatelessWidget {
+class MemoDetailScreen extends StatefulWidget {
   final AIMemo memo;
 
   const MemoDetailScreen({super.key, required this.memo});
+
+  @override
+  State<MemoDetailScreen> createState() => _MemoDetailScreenState();
+}
+
+class _MemoDetailScreenState extends State<MemoDetailScreen> {
+  // スクロールコントローラーでパフォーマンス向上
+  final ScrollController _scrollController = ScrollController();
+
+  AIMemo get memo => widget.memo;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   String _formatDate(DateTime date) {
     return '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')} '
@@ -37,14 +53,25 @@ class MemoDetailScreen extends StatelessWidget {
 
           const Divider(height: 1),
 
-          // メッセージ一覧
+          // メッセージ一覧 - パフォーマンス最適化
           Expanded(
             child: ListView.builder(
+              controller: _scrollController,
               padding: const EdgeInsets.all(16),
+              // 🚀 cacheExtent を増やしてスムーズスクロール
+              cacheExtent: 1000,
+              // 🚀 addAutomaticKeepAlives を false でメモリ節約
+              addAutomaticKeepAlives: false,
               itemCount: memo.messages.length,
               itemBuilder: (context, index) {
                 final message = memo.messages[index];
-                return _MessageBubble(message: message);
+                // RepaintBoundary で個別に再描画を分離
+                return RepaintBoundary(
+                  child: _MessageBubble(
+                    key: ValueKey('msg_$index'),
+                    message: message,
+                  ),
+                );
               },
             ),
           ),
@@ -197,11 +224,11 @@ class MemoDetailScreen extends StatelessWidget {
   }
 }
 
-/// 個別メッセージの吹き出し
+/// 個別メッセージの吹き出し - パフォーマンス最適化版
 class _MessageBubble extends StatelessWidget {
   final Message message;
 
-  const _MessageBubble({required this.message});
+  const _MessageBubble({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -248,7 +275,7 @@ class _MessageBubble extends StatelessWidget {
 
                 const SizedBox(height: 4),
 
-                // コンテンツ
+                // コンテンツ - 🚀 長いテキストは Text で表示（軽量）、短いのは SelectableText
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
@@ -258,13 +285,73 @@ class _MessageBubble extends StatelessWidget {
                         : colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: SelectableText(
-                    message.content,
+                  child: _OptimizedText(
+                    text: message.content,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 最適化されたテキスト表示
+/// 短いテキストは SelectableText、長いテキストはタップで選択モードに
+class _OptimizedText extends StatefulWidget {
+  final String text;
+  final TextStyle? style;
+
+  const _OptimizedText({required this.text, this.style});
+
+  @override
+  State<_OptimizedText> createState() => _OptimizedTextState();
+}
+
+class _OptimizedTextState extends State<_OptimizedText> {
+  bool _isSelectable = false;
+
+  // 2000文字以上は初期状態で非選択可能（パフォーマンス向上）
+  static const int _selectableThreshold = 2000;
+
+  @override
+  Widget build(BuildContext context) {
+    // 短いテキストは常に SelectableText
+    if (widget.text.length < _selectableThreshold) {
+      return SelectableText(
+        widget.text,
+        style: widget.style,
+      );
+    }
+
+    // 長いテキストはタップで切り替え
+    if (_isSelectable) {
+      return SelectableText(
+        widget.text,
+        style: widget.style,
+        onTap: () => setState(() => _isSelectable = false),
+      );
+    }
+
+    return GestureDetector(
+      onLongPress: () => setState(() => _isSelectable = true),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.text,
+            style: widget.style,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '長押しで選択可能',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).hintColor,
+                  fontSize: 10,
+                ),
           ),
         ],
       ),

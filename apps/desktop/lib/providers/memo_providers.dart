@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_core/synapse_core.dart';
 
@@ -86,14 +88,31 @@ final pinnedMemosProvider = FutureProvider<List<AIMemo>>((ref) async {
   return repo.getPinned();
 });
 
-/// 検索クエリ Notifier
+/// 検索クエリ Notifier - debounce 付き
 class SearchQueryNotifier extends Notifier<String> {
+  Timer? _debounceTimer;
+
   @override
   String build() => '';
 
-  void set(String query) => state = query;
+  /// 🚀 debounce 付きで検索クエリを設定（300ms）
+  void set(String query) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+      state = query;
+    });
+  }
 
-  void clear() => state = '';
+  /// 即座に設定（debounce なし）
+  void setImmediate(String query) {
+    _debounceTimer?.cancel();
+    state = query;
+  }
+
+  void clear() {
+    _debounceTimer?.cancel();
+    state = '';
+  }
 }
 
 /// Search query state

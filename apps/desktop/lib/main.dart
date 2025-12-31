@@ -42,14 +42,15 @@ void main(List<String> args) async {
     title: 'Synapse',
   );
 
-  await windowManager.waitUntilReadyToShow(windowOptions, () async {
-    await windowManager.show();
-    await windowManager.focus();
-  });
-
-  // Initialize services
-  await NotificationService().initialize(appName: 'Synapse');
-  await AutoStartService().initialize();
+  // 🚀 並列初期化でパフォーマンス向上
+  await Future.wait([
+    windowManager.waitUntilReadyToShow(windowOptions, () async {
+      await windowManager.show();
+      await windowManager.focus();
+    }),
+    NotificationService().initialize(appName: 'Synapse'),
+    AutoStartService().initialize(),
+  ]);
 
   runApp(const ProviderScope(child: SynapseApp()));
 }
