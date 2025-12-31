@@ -49,6 +49,10 @@ dependencies:
   # Package info (for auto-start setup)
   package_info_plus: ^9.0.0
 
+  # Performance optimized list (recommended in Flutter issue #52207)
+  # https://pub.dev/packages/super_sliver_list
+  super_sliver_list: ^0.4.1
+
   # Icons
   cupertino_icons: ^1.0.8
 

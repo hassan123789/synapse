@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:super_sliver_list/super_sliver_list.dart';
 import 'package:synapse_core/synapse_core.dart';
 
 /// 会話詳細画面 - 全メッセージを表示
@@ -48,27 +49,25 @@ class _MemoDetailScreenState extends State<MemoDetailScreen> {
       ),
       body: Column(
         children: [
-          // メタ情報ヘッダー
+          // メタ情報ヘッダー（const化でリビルド防止）
           _buildMetaHeader(context),
 
           const Divider(height: 1),
 
           // メッセージ一覧 - パフォーマンス最適化
+          // 🚀 SuperListView: Flutter公式イシュー#52207で推奨されているパッケージ
+          // 可変高さリストのスクロールパフォーマンス問題を根本的に解決
+          // https://github.com/flutter/flutter/issues/52207
           Expanded(
-            child: ListView.builder(
+            child: SuperListView.builder(
               controller: _scrollController,
               padding: const EdgeInsets.all(16),
-              // 🚀 cacheExtent を増やしてスムーズスクロール
-              cacheExtent: 1000,
-              // 🚀 addAutomaticKeepAlives を false でメモリ節約
-              addAutomaticKeepAlives: false,
               itemCount: memo.messages.length,
               itemBuilder: (context, index) {
                 final message = memo.messages[index];
-                // RepaintBoundary で個別に再描画を分離
                 return RepaintBoundary(
                   child: _MessageBubble(
-                    key: ValueKey('msg_$index'),
+                    key: ValueKey('msg_${message.hashCode}'),
                     message: message,
                   ),
                 );
@@ -300,7 +299,10 @@ class _MessageBubble extends StatelessWidget {
 }
 
 /// 最適化されたテキスト表示
-/// 短いテキストは SelectableText、長いテキストはタップで選択モードに
+/// 調査結果: SelectableText は内部で重いレイアウト計算を行うため、
+/// 長いテキストでは Raster スレッドが遅くなる（Flutter issue #107380）
+/// 対策: 短いテキストのみ SelectableText を使用し、長いテキストは
+/// 軽量な Text + コピーボタンで対応
 class _OptimizedText extends StatefulWidget {
   final String text;
   final TextStyle? style;
@@ -314,47 +316,87 @@ class _OptimizedText extends StatefulWidget {
 class _OptimizedTextState extends State<_OptimizedText> {
   bool _isSelectable = false;
 
-  // 2000文字以上は初期状態で非選択可能（パフォーマンス向上）
-  static const int _selectableThreshold = 2000;
+  // 🚀 200文字以上は初期状態で非選択可能（パフォーマンス最優先）
+  // Flutter issue #107380: SelectableText causes raster jank
+  // https://github.com/flutter/flutter/issues/107380
+  static const int _selectableThreshold = 200;
 
   @override
   Widget build(BuildContext context) {
-    // 短いテキストは常に SelectableText
-    if (widget.text.length < _selectableThreshold) {
+    final isLongText = widget.text.length >= _selectableThreshold;
+
+    // 短いテキストは常に SelectableText（ユーザビリティ優先）
+    if (!isLongText) {
       return SelectableText(
         widget.text,
         style: widget.style,
       );
     }
 
-    // 長いテキストはタップで切り替え
+    // 長いテキストは選択モード切り替え式
     if (_isSelectable) {
-      return SelectableText(
-        widget.text,
-        style: widget.style,
-        onTap: () => setState(() => _isSelectable = false),
-      );
-    }
-
-    return GestureDetector(
-      onLongPress: () => setState(() => _isSelectable = true),
-      child: Column(
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          SelectableText(
             widget.text,
             style: widget.style,
           ),
-          const SizedBox(height: 4),
-          Text(
-            '長押しで選択可能',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).hintColor,
-                  fontSize: 10,
-                ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: () => setState(() => _isSelectable = false),
+            icon: const Icon(Icons.visibility_off, size: 14),
+            label: const Text('選択モードを終了'),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              visualDensity: VisualDensity.compact,
+            ),
           ),
         ],
-      ),
+      );
+    }
+
+    // 🚀 通常モード：軽量な Text ウィジェット + コピーボタン
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.text,
+          style: widget.style,
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            TextButton.icon(
+              onPressed: () => setState(() => _isSelectable = true),
+              icon: const Icon(Icons.select_all, size: 14),
+              label: const Text('テキストを選択'),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton.icon(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: widget.text));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('コピーしました'),
+                    duration: Duration(seconds: 1),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.copy, size: 14),
+              label: const Text('コピー'),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

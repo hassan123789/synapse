@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,25 +12,22 @@ import '../memo_detail/memo_detail_screen.dart';
 import '../settings/settings_screen.dart';
 import 'widgets/title_bar.dart';
 
-/// 🚀 Isolate で検索フィルタリングを実行
-List<AIMemo> _filterMemosIsolate(_FilterParams params) {
-  if (params.query.isEmpty) return params.memos;
+/// 検索フィルタリング（同期版 - メモ数が少ない場合は十分高速）
+List<AIMemo> _filterMemos(List<AIMemo> memos, String query) {
+  if (query.isEmpty) return memos;
 
-  final lowerQuery = params.query.toLowerCase();
-  return params.memos.where((m) {
-    // タイトル検索
+  final lowerQuery = query.toLowerCase();
+  return memos.where((m) {
+    // タイトル検索（最も軽量）
     if (m.title.toLowerCase().contains(lowerQuery)) return true;
-    // メッセージ検索（最初の3つのみチェックして高速化）
-    final messagesToCheck = m.messages.take(10);
+    // サマリー検索（nullの場合はスキップ）
+    final summary = m.summary;
+    if (summary != null && summary.toLowerCase().contains(lowerQuery)) return true;
+    // メッセージ検索は重いので最初の5個のみ
+    final messagesToCheck = m.messages.take(5);
     return messagesToCheck.any((msg) =>
         msg.content.toLowerCase().contains(lowerQuery));
   }).toList();
-}
-
-class _FilterParams {
-  final List<AIMemo> memos;
-  final String query;
-  _FilterParams(this.memos, this.query);
 }
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -153,10 +149,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
                             child: Text('Error: $error'),
                           ),
                           data: (allMemos) {
-                            // 🚀 最適化されたフィルタリング
-                            final filtered = _filterMemosIsolate(
-                              _FilterParams(allMemos, searchQuery),
-                            );
+                            // フィルタリング
+                            final filtered = _filterMemos(allMemos, searchQuery);
 
                             if (filtered.isEmpty) {
                               return const EmptyMemoState();
@@ -170,7 +164,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
                             final recentMemos = memos.where((m) => !m.isPinned && !m.isArchived).toList();
 
                             return CustomScrollView(
-                              // 🚀 スクロールパフォーマンス向上
+                              // cacheExtent でビューポート外のウィジェットをキャッシュ
                               cacheExtent: 500,
                               slivers: [
                                 // Pinned section
