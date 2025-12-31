@@ -112,10 +112,12 @@ flutter:
 
 # MSIX Configuration for MS Store
 msix_config:
-  display_name: Synapse
-  publisher_display_name: Synapse Team
-  identity_name: io.synapse.desktop
+  display_name: Synapse AI Memos
+  publisher_display_name: ZAIN14
+  publisher: CN=BF07BCD6-865E-48FF-A5C7-40E08410F1ED
+  identity_name: ZAIN14.SynapseAIMemos
   msix_version: 0.1.0.0
-  logo_path: assets/logo.png
+  logo_path: assets/icons/icon.png
   capabilities: internetClient
   languages: en-us, ja-jp
+  store: true
