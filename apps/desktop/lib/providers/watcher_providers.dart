@@ -42,6 +42,11 @@ class CopilotWatcherService {
   // Track processed files to avoid duplicates
   final Set<String> _processedSessions = {};
 
+  // Batch notification support
+  final List<String> _pendingNotifications = [];
+  Timer? _notificationTimer;
+  static const _notificationDelay = Duration(milliseconds: 800);
+
   CopilotWatcherService({
     required this.repository,
     this.onStateChange,
@@ -103,38 +108,74 @@ class CopilotWatcherService {
   Future<bool> _processFile(String filePath, {bool showNotification = true}) async {
     try {
       final memo = await _parser.parseCopilotChat(filePath);
-      if (memo == null) return false;
+      if (memo == null) {
+        // Debug: パースに失敗したファイルをログ
+        print('[Synapse] Parse returned null for: $filePath');
+        return false;
+      }
 
       final sessionId = memo.source.sessionId;
-      if (sessionId == null) return false;
+      if (sessionId == null) {
+        print('[Synapse] No sessionId for: ${memo.title}');
+        return false;
+      }
 
       // Skip if already processed
-      if (_processedSessions.contains(sessionId)) return false;
+      if (_processedSessions.contains(sessionId)) {
+        print('[Synapse] Already processed in memory: $sessionId');
+        return false;
+      }
 
       // Check if already in DB
       final exists = await repository.existsBySessionId(sessionId);
       if (exists) {
         _processedSessions.add(sessionId);
+        print('[Synapse] Already in DB: $sessionId - ${memo.title}');
         return false;
       }
 
       // Save new memo
       await repository.save(memo);
       _processedSessions.add(sessionId);
+      print('[Synapse] NEW memo saved: $sessionId - ${memo.title}');
 
-      // Show notification for newly detected memo
+      // Queue notification for batching
       if (showNotification) {
-        await NotificationService().showNewMemoNotification(
-          title: memo.title,
-          body: memo.messages.isNotEmpty
-              ? memo.messages.first.content
-              : 'New AI memo captured',
-        );
+        _queueNotification(memo.title);
       }
       return true;
     } catch (e) {
-      // Log error silently
+      // Log error
+      print('[Synapse] Error processing $filePath: $e');
       return false;
+    }
+  }
+
+  /// Queue a notification and batch multiple notifications together
+  void _queueNotification(String title) {
+    _pendingNotifications.add(title);
+    _notificationTimer?.cancel();
+    _notificationTimer = Timer(_notificationDelay, _flushNotifications);
+  }
+
+  /// Flush pending notifications as a single batch
+  Future<void> _flushNotifications() async {
+    if (_pendingNotifications.isEmpty) return;
+
+    final count = _pendingNotifications.length;
+    final titles = List<String>.from(_pendingNotifications);
+    _pendingNotifications.clear();
+
+    if (count == 1) {
+      await NotificationService().showNewMemoNotification(
+        title: titles.first,
+        body: '新しいメモが追加されました',
+      );
+    } else {
+      await NotificationService().showNewMemoNotification(
+        title: '$count件のメモが追加されました',
+        body: titles.take(3).join('、') + (count > 3 ? ' 他' : ''),
+      );
     }
   }
 

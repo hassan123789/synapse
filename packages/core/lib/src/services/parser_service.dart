@@ -24,24 +24,43 @@ class ParserService {
   Future<AIMemo?> parseCopilotChat(String filePath) async {
     try {
       final file = File(filePath);
-      if (!await file.exists()) return null;
+      if (!await file.exists()) {
+        print('[Parser] File not found: $filePath');
+        return null;
+      }
 
       final content = await file.readAsString();
       final json = jsonDecode(content) as Map<String, dynamic>;
 
       final sessionId = json['sessionId'] as String?;
-      if (sessionId == null) return null;
+      if (sessionId == null) {
+        print('[Parser] No sessionId in: $filePath');
+        return null;
+      }
 
       final title = json['customTitle'] as String? ?? 'Untitled';
       final creationDate = json['creationDate'] as int?;
       final lastMessageDate = json['lastMessageDate'] as int?;
-      final model = json['selectedModel'] as String?;
+
+      // Handle selectedModel as string or object
+      final selectedModelField = json['selectedModel'];
+      String? model;
+      if (selectedModelField is String) {
+        model = selectedModelField;
+      } else if (selectedModelField is Map<String, dynamic>) {
+        // New format: { identifier: "copilot/claude-opus-4.5", metadata: {...} }
+        model = selectedModelField['identifier'] as String? ??
+            (selectedModelField['metadata'] as Map<String, dynamic>?)?['name'] as String?;
+      }
 
       // Get workspace info
       final workspaceName = await _getWorkspaceName(filePath);
 
       final requests = json['requests'] as List<dynamic>? ?? [];
       final messages = <Message>[];
+
+      int userMsgCount = 0;
+      int assistantMsgCount = 0;
 
       for (final request in requests) {
         final req = request as Map<String, dynamic>;
@@ -56,6 +75,7 @@ class ParserService {
         }
 
         if (userText != null && userText.isNotEmpty) {
+          userMsgCount++;
           final timestamp = req['timestamp'] as int?;
           messages.add(Message(
             role: MessageRole.user,
@@ -82,10 +102,19 @@ class ParserService {
             if (resp is! Map<String, dynamic>) continue;
 
             final kind = resp['kind'] as String?;
-            final value = resp['value'] as String?;
 
-            // Skip non-text response kinds (tools, thinking, etc.)
+            // Skip non-text response kinds (tools, thinking, etc.) FIRST
             if (kind != null && (_skipKinds.contains(kind) || kind == 'thinking')) {
+              continue;
+            }
+
+            // Only try to get value as String for allowed kinds
+            final valueField = resp['value'];
+            String? value;
+            if (valueField is String) {
+              value = valueField;
+            } else if (valueField is List) {
+              // Some kinds have value as array - skip these
               continue;
             }
 
@@ -98,6 +127,7 @@ class ParserService {
 
         // Combine all text responses for this request
         if (assistantTexts.isNotEmpty) {
+          assistantMsgCount++;
           final combinedContent = assistantTexts.join('\n\n');
           messages.add(Message(
             role: MessageRole.assistant,
@@ -107,7 +137,12 @@ class ParserService {
         }
       }
 
-      if (messages.isEmpty) return null;
+      print('[Parser] $sessionId: requests=${requests.length}, userMsgs=$userMsgCount, assistantMsgs=$assistantMsgCount, totalMessages=${messages.length}');
+
+      if (messages.isEmpty) {
+        print('[Parser] No messages extracted from: $filePath');
+        return null;
+      }
 
       final now = DateTime.now();
       final capturedAt = creationDate != null
@@ -137,8 +172,10 @@ class ParserService {
         updatedAt: updatedAt,
         capturedAt: capturedAt,
       );
-    } catch (e) {
-      // Log error in production
+    } catch (e, stackTrace) {
+      // Log error with details
+      print('[Parser] ERROR parsing $filePath: $e');
+      print('[Parser] Stack trace: $stackTrace');
       return null;
     }
   }
