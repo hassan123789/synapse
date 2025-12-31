@@ -115,6 +115,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
 
                       const SizedBox(height: 24),
 
+                      // Sort options
+                      const _SortDropdown(),
+
+                      const SizedBox(height: 16),
+
                       // Content
                       Expanded(
                         child: memosAsync.when(
@@ -126,16 +131,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
                           ),
                           data: (allMemos) {
                             // Filter by search query
-                            final memos = searchQuery.isEmpty
+                            final filtered = searchQuery.isEmpty
                                 ? allMemos
                                 : allMemos.where((m) =>
                                     m.title.toLowerCase().contains(searchQuery.toLowerCase()) ||
                                     m.messages.any((msg) =>
                                         msg.content.toLowerCase().contains(searchQuery.toLowerCase()))).toList();
 
-                            if (memos.isEmpty) {
+                            if (filtered.isEmpty) {
                               return const EmptyMemoState();
                             }
+
+                            // Apply sort
+                            final sortOption = ref.watch(sortOptionProvider);
+                            final memos = sortMemos(filtered, sortOption);
 
                             final pinnedMemos = memos.where((m) => m.isPinned && !m.isArchived).toList();
                             final recentMemos = memos.where((m) => !m.isPinned && !m.isArchived).toList();
@@ -329,6 +338,54 @@ class _RefreshButtonState extends ConsumerState<_RefreshButton> {
               )
             : const Icon(Icons.refresh, size: 20),
       ),
+    );
+  }
+}
+
+/// ソートドロップダウン
+class _SortDropdown extends ConsumerWidget {
+  const _SortDropdown();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentSort = ref.watch(sortOptionProvider);
+
+    return Row(
+      children: [
+        Icon(
+          Icons.sort,
+          size: 18,
+          color: Theme.of(context).hintColor,
+        ),
+        const SizedBox(width: 8),
+        Text(
+          '並べ替え:',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).hintColor,
+              ),
+        ),
+        const SizedBox(width: 8),
+        DropdownButton<MemoSortOption>(
+          value: currentSort,
+          underline: const SizedBox.shrink(),
+          isDense: true,
+          borderRadius: BorderRadius.circular(8),
+          items: MemoSortOption.values.map((option) {
+            return DropdownMenuItem(
+              value: option,
+              child: Text(
+                option.label,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            );
+          }).toList(),
+          onChanged: (value) {
+            if (value != null) {
+              ref.read(sortOptionProvider.notifier).state = value;
+            }
+          },
+        ),
+      ],
     );
   }
 }
