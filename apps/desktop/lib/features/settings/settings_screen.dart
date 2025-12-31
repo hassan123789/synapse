@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/database/database.dart';
+import '../../providers/memo_providers.dart';
 import '../../services/auto_start_service.dart';
 
 /// Provider for auto-start enabled state
@@ -171,6 +173,56 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           const SizedBox(height: 24),
 
+          // Data Management Section
+          _buildSectionHeader(context, 'データ管理', Icons.storage),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: [
+                FutureBuilder<int>(
+                  future: ref.watch(memoCountProvider.future),
+                  builder: (context, snapshot) {
+                    final count = snapshot.data ?? 0;
+                    return ListTile(
+                      leading: const Icon(Icons.article),
+                      title: const Text('保存済みメモ'),
+                      trailing: Text(
+                        '$count 件',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.hintColor,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1),
+                FutureBuilder<String>(
+                  future: SynapseDatabase.getDatabasePath(),
+                  builder: (context, snapshot) {
+                    return ListTile(
+                      leading: const Icon(Icons.folder),
+                      title: const Text('データベースの場所'),
+                      subtitle: Text(
+                        snapshot.data ?? '読み込み中...',
+                        style: theme.textTheme.bodySmall,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.delete_forever, color: Colors.red),
+                  title: const Text('全データを削除'),
+                  subtitle: const Text('すべてのメモを削除して初期状態に戻します'),
+                  onTap: () => _showDeleteConfirmation(context),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
           // About Section
           _buildSectionHeader(context, 'アプリについて', Icons.info_outline),
           const SizedBox(height: 8),
@@ -217,5 +269,52 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       ],
     );
+  }
+
+  Future<void> _showDeleteConfirmation(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.warning, color: Colors.red),
+            SizedBox(width: 8),
+            Text('全データを削除'),
+          ],
+        ),
+        content: const Text(
+          'すべてのメモが完全に削除されます。\nこの操作は取り消せません。\n\n本当に削除しますか？',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('キャンセル'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.red,
+            ),
+            child: const Text('削除する'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      final db = ref.read(databaseProvider);
+      final count = await db.deleteAllMemos();
+      ref.invalidate(memosStreamProvider);
+      ref.invalidate(memoCountProvider);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('$count 件のメモを削除しました'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    }
   }
 }

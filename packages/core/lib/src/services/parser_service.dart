@@ -171,7 +171,7 @@ class ParserService {
           workspacePath: workspaceName,
         ),
         messages: messages,
-        createdAt: now,
+        createdAt: capturedAt,  // ファイルの作成日を使用
         updatedAt: updatedAt,
         capturedAt: capturedAt,
       );

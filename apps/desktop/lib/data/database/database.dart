@@ -289,6 +289,17 @@ class SynapseDatabase extends _$SynapseDatabase {
       syncStatus: Value(memo.syncStatus.name),
     );
   }
+
+  /// Delete all memos from database
+  Future<int> deleteAllMemos() async {
+    return await delete(memos).go();
+  }
+
+  /// Get database file path
+  static Future<String> getDatabasePath() async {
+    final dbFolder = await getApplicationSupportDirectory();
+    return p.join(dbFolder.path, 'synapse.db');
+  }
 }
 
 LazyDatabase _openConnection() {
