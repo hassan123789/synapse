@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:synapse_core/synapse_core.dart';
 
 import '../data/database/database.dart';
@@ -20,10 +19,17 @@ enum MemoSortOption {
   const MemoSortOption(this.label);
 }
 
+/// ソートオプション Notifier
+class SortOptionNotifier extends Notifier<MemoSortOption> {
+  @override
+  MemoSortOption build() => MemoSortOption.updatedDesc;
+
+  void set(MemoSortOption option) => state = option;
+}
+
 /// ソートオプション provider
-final sortOptionProvider = StateProvider<MemoSortOption>(
-  (ref) => MemoSortOption.updatedDesc,
-);
+final sortOptionProvider =
+    NotifierProvider<SortOptionNotifier, MemoSortOption>(SortOptionNotifier.new);
 
 /// ソート済みメモリスト
 List<AIMemo> sortMemos(List<AIMemo> memos, MemoSortOption option) {
@@ -80,8 +86,19 @@ final pinnedMemosProvider = FutureProvider<List<AIMemo>>((ref) async {
   return repo.getPinned();
 });
 
+/// 検索クエリ Notifier
+class SearchQueryNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void set(String query) => state = query;
+
+  void clear() => state = '';
+}
+
 /// Search query state
-final searchQueryProvider = StateProvider<String>((ref) => '');
+final searchQueryProvider =
+    NotifierProvider<SearchQueryNotifier, String>(SearchQueryNotifier.new);
 
 /// Filtered memos based on search
 final filteredMemosProvider = FutureProvider<List<AIMemo>>((ref) async {

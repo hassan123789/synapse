@@ -1,5 +1,9 @@
+import 'dart:ui' show VoidCallback;
+
 import 'package:local_notifier/local_notifier.dart';
 import 'package:window_manager/window_manager.dart';
+
+import '../core/constants.dart';
 
 /// Service for showing local toast notifications
 class NotificationService {
@@ -29,9 +33,10 @@ class NotificationService {
   }) async {
     if (!_isInitialized) return;
 
+    final maxLen = NotificationConstants.maxBodyLength;
     final notification = LocalNotification(
       title: title,
-      body: body.length > 150 ? '${body.substring(0, 147)}...' : body,
+      body: body.length > maxLen ? '${body.substring(0, maxLen - 3)}...' : body,
     );
 
     notification.onClick = () {
@@ -70,5 +75,3 @@ class NotificationService {
     await notification.show();
   }
 }
-
-typedef VoidCallback = void Function();

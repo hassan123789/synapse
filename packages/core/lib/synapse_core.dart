@@ -14,3 +14,6 @@ export 'src/repositories/memo_repository.dart';
 // Services
 export 'src/services/watcher_service.dart';
 export 'src/services/parser_service.dart';
+
+// Utils
+export 'src/utils/logger.dart';

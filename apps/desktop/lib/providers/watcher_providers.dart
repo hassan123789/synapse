@@ -2,10 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:path/path.dart' as p;
 import 'package:synapse_core/synapse_core.dart';
 
+import '../core/constants.dart';
+import '../services/logger_service.dart';
 import '../services/notification_service.dart';
 import 'memo_providers.dart';
 
@@ -16,8 +17,17 @@ enum WatcherState {
   error,
 }
 
+/// Watcher状態 Notifier
+class WatcherStateNotifier extends Notifier<WatcherState> {
+  @override
+  WatcherState build() => WatcherState.stopped;
+
+  void set(WatcherState state) => this.state = state;
+}
+
 /// Watcher status provider
-final watcherStateProvider = StateProvider<WatcherState>((ref) => WatcherState.stopped);
+final watcherStateProvider =
+    NotifierProvider<WatcherStateNotifier, WatcherState>(WatcherStateNotifier.new);
 
 /// Watcher service provider
 final watcherServiceProvider = Provider<CopilotWatcherService>((ref) {
@@ -26,7 +36,7 @@ final watcherServiceProvider = Provider<CopilotWatcherService>((ref) {
 
   return CopilotWatcherService(
     repository: repo,
-    onStateChange: (state) => stateNotifier.state = state,
+    onStateChange: (state) => stateNotifier.set(state),
   );
 });
 
@@ -45,7 +55,6 @@ class CopilotWatcherService {
   // Batch notification support
   final List<String> _pendingNotifications = [];
   Timer? _notificationTimer;
-  static const _notificationDelay = Duration(milliseconds: 800);
 
   CopilotWatcherService({
     required this.repository,
@@ -109,20 +118,19 @@ class CopilotWatcherService {
     try {
       final memo = await _parser.parseCopilotChat(filePath);
       if (memo == null) {
-        // Debug: パースに失敗したファイルをログ
-        print('[Synapse] Parse returned null for: $filePath');
+        logger.debug('Parse returned null for: $filePath', tag: 'Watcher');
         return false;
       }
 
       final sessionId = memo.source.sessionId;
       if (sessionId == null) {
-        print('[Synapse] No sessionId for: ${memo.title}');
+        logger.debug('No sessionId for: ${memo.title}', tag: 'Watcher');
         return false;
       }
 
       // Skip if already processed
       if (_processedSessions.contains(sessionId)) {
-        print('[Synapse] Already processed in memory: $sessionId');
+        logger.debug('Already processed in memory: $sessionId', tag: 'Watcher');
         return false;
       }
 
@@ -130,23 +138,22 @@ class CopilotWatcherService {
       final exists = await repository.existsBySessionId(sessionId);
       if (exists) {
         _processedSessions.add(sessionId);
-        print('[Synapse] Already in DB: $sessionId - ${memo.title}');
+        logger.debug('Already in DB: $sessionId - ${memo.title}', tag: 'Watcher');
         return false;
       }
 
       // Save new memo
       await repository.save(memo);
       _processedSessions.add(sessionId);
-      print('[Synapse] NEW memo saved: $sessionId - ${memo.title}');
+      logger.info('NEW memo saved: $sessionId - ${memo.title}', tag: 'Watcher');
 
       // Queue notification for batching
       if (showNotification) {
         _queueNotification(memo.title);
       }
       return true;
-    } catch (e) {
-      // Log error
-      print('[Synapse] Error processing $filePath: $e');
+    } catch (e, stackTrace) {
+      logger.error('Error processing $filePath', tag: 'Watcher', error: e, stackTrace: stackTrace);
       return false;
     }
   }
@@ -155,7 +162,7 @@ class CopilotWatcherService {
   void _queueNotification(String title) {
     _pendingNotifications.add(title);
     _notificationTimer?.cancel();
-    _notificationTimer = Timer(_notificationDelay, _flushNotifications);
+    _notificationTimer = Timer(NotificationConstants.batchDelay, _flushNotifications);
   }
 
   /// Flush pending notifications as a single batch
@@ -206,8 +213,9 @@ class CopilotWatcherService {
           if (wasNew) count++;
         }
       }
-    } catch (e) {
-      // Permission errors, etc.
+    } catch (e, stackTrace) {
+      logger.warning('Failed to scan directory: $dirPath', tag: 'Watcher');
+      logger.debug('Scan error details', tag: 'Watcher');
     }
     return count;
   }

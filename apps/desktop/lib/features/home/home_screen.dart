@@ -5,6 +5,7 @@ import 'package:synapse_core/synapse_core.dart';
 import 'package:synapse_ui/synapse_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../../core/constants.dart';
 import '../../providers/memo_providers.dart';
 import '../../providers/watcher_providers.dart';
 import '../memo_detail/memo_detail_screen.dart';
@@ -59,7 +60,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
   }
 
   void _onSearchChanged(String query) {
-    ref.read(searchQueryProvider.notifier).state = query;
+    ref.read(searchQueryProvider.notifier).set(query);
   }
 
   Future<void> _togglePin(AIMemo memo) async {
@@ -381,7 +382,7 @@ class _SortDropdown extends ConsumerWidget {
           }).toList(),
           onChanged: (value) {
             if (value != null) {
-              ref.read(sortOptionProvider.notifier).state = value;
+              ref.read(sortOptionProvider.notifier).set(value);
             }
           },
         ),
@@ -411,10 +412,10 @@ class _MemoGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverGrid(
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 300,
-        mainAxisSpacing: 16,
-        crossAxisSpacing: 16,
-        childAspectRatio: 1.1,
+        maxCrossAxisExtent: UIConstants.memoCardMaxWidth,
+        mainAxisSpacing: UIConstants.gridSpacing,
+        crossAxisSpacing: UIConstants.gridSpacing,
+        childAspectRatio: UIConstants.cardAspectRatio,
       ),
       delegate: SliverChildBuilderDelegate(
         (context, index) {

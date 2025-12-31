@@ -4,6 +4,9 @@ import 'package:path/path.dart' as p;
 import '../models/ai_memo.dart';
 import '../models/ai_source.dart';
 import '../models/message.dart';
+import '../utils/logger.dart';
+
+const _log = Logger('Parser');
 
 /// Response kinds to skip when extracting AI text responses
 const _skipKinds = <String>{
@@ -25,7 +28,7 @@ class ParserService {
     try {
       final file = File(filePath);
       if (!await file.exists()) {
-        print('[Parser] File not found: $filePath');
+        _log.debug('File not found: $filePath');
         return null;
       }
 
@@ -34,7 +37,7 @@ class ParserService {
 
       final sessionId = json['sessionId'] as String?;
       if (sessionId == null) {
-        print('[Parser] No sessionId in: $filePath');
+        _log.debug('No sessionId in: $filePath');
         return null;
       }
 
@@ -137,10 +140,10 @@ class ParserService {
         }
       }
 
-      print('[Parser] $sessionId: requests=${requests.length}, userMsgs=$userMsgCount, assistantMsgs=$assistantMsgCount, totalMessages=${messages.length}');
+      _log.debug('$sessionId: requests=${requests.length}, userMsgs=$userMsgCount, assistantMsgs=$assistantMsgCount, totalMessages=${messages.length}');
 
       if (messages.isEmpty) {
-        print('[Parser] No messages extracted from: $filePath');
+        _log.debug('No messages extracted from: $filePath');
         return null;
       }
 
@@ -173,9 +176,7 @@ class ParserService {
         capturedAt: capturedAt,
       );
     } catch (e, stackTrace) {
-      // Log error with details
-      print('[Parser] ERROR parsing $filePath: $e');
-      print('[Parser] Stack trace: $stackTrace');
+      _log.error('Failed to parse: $filePath', error: e, stackTrace: stackTrace);
       return null;
     }
   }
