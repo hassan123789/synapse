@@ -7,6 +7,7 @@ import 'package:window_manager/window_manager.dart';
 
 import '../../providers/memo_providers.dart';
 import '../../providers/watcher_providers.dart';
+import '../memo_detail/memo_detail_screen.dart';
 import '../settings/settings_screen.dart';
 import 'widgets/title_bar.dart';
 
@@ -341,6 +342,14 @@ class _MemoGrid extends StatelessWidget {
     this.onPinToggle,
   });
 
+  void _openMemoDetail(BuildContext context, AIMemo memo) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MemoDetailScreen(memo: memo),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SliverGrid(
@@ -355,9 +364,7 @@ class _MemoGrid extends StatelessWidget {
           final memo = memos[index];
           return MemoCard(
             memo: memo,
-            onTap: () {
-              // TODO: Open memo detail
-            },
+            onTap: () => _openMemoDetail(context, memo),
             onPinToggle: () => onPinToggle?.call(memo),
           );
         },

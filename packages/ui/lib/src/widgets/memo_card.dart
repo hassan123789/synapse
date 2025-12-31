@@ -170,6 +170,19 @@ class MemoCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                   ],
+                  // Message count
+                  Icon(
+                    Icons.chat_bubble_outline,
+                    size: 12,
+                    color: Theme.of(context).hintColor,
+                  ),
+                  const SizedBox(width: 2),
+                  Text(
+                    '${memo.messages.length}',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).hintColor,
+                        ),
+                  ),
                   const Spacer(),
                   Text(
                     _formatDate(memo.capturedAt),
