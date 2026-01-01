@@ -5,6 +5,13 @@ import 'dart:isolate';
 
 import 'package:synapse_core/synapse_core.dart';
 
+import 'import_types.dart';
+
+// ChatGPT固有の型エイリアス（後方互換性のため）
+typedef ChatGPTImportState = ImportState;
+typedef ChatGPTImportProgress = ImportProgress;
+typedef ChatGPTImportResult = ImportResult;
+
 /// ChatGPT エクスポートデータのインポートサービス
 ///
 /// conversations.json をパースして AIMemo に変換します。
@@ -93,8 +100,8 @@ class ChatGPTImportService {
       final List<AIMemo> updatedMemos;
       int skippedCount = 0;
 
-      if (fileSize > 5 * 1024 * 1024) {
-        // 5MB以上は Isolate で処理
+      if (fileSize > ImportConstants.isolateThresholdBytes) {
+        // 大きなファイルは Isolate で処理
         _logger.debug('Using Isolate for large file');
         final result = await _parseInIsolate(filePath, existingMemoData);
         newMemos = result.$1;
@@ -511,113 +518,4 @@ class ChatGPTImportService {
   void dispose() {
     _progressController.close();
   }
-}
-
-/// インポート状態
-enum ChatGPTImportState {
-  idle,
-  reading,
-  parsing,
-  importing,
-  completed,
-  error,
-}
-
-/// インポート進捗
-class ChatGPTImportProgress {
-  final ChatGPTImportState state;
-  final int totalConversations;
-  final int processedConversations;
-  final int importedMemos;
-  final int skippedMemos;
-  final String? error;
-  final DateTime? startedAt;
-  final DateTime? completedAt;
-
-  const ChatGPTImportProgress({
-    this.state = ChatGPTImportState.idle,
-    this.totalConversations = 0,
-    this.processedConversations = 0,
-    this.importedMemos = 0,
-    this.skippedMemos = 0,
-    this.error,
-    this.startedAt,
-    this.completedAt,
-  });
-
-  ChatGPTImportProgress copyWith({
-    ChatGPTImportState? state,
-    int? totalConversations,
-    int? processedConversations,
-    int? importedMemos,
-    int? skippedMemos,
-    String? error,
-    DateTime? startedAt,
-    DateTime? completedAt,
-  }) {
-    return ChatGPTImportProgress(
-      state: state ?? this.state,
-      totalConversations: totalConversations ?? this.totalConversations,
-      processedConversations:
-          processedConversations ?? this.processedConversations,
-      importedMemos: importedMemos ?? this.importedMemos,
-      skippedMemos: skippedMemos ?? this.skippedMemos,
-      error: error ?? this.error,
-      startedAt: startedAt ?? this.startedAt,
-      completedAt: completedAt ?? this.completedAt,
-    );
-  }
-
-  double get progressPercent {
-    if (totalConversations == 0) return 0;
-    return processedConversations / totalConversations;
-  }
-
-  Duration? get duration {
-    if (startedAt == null) return null;
-    final end = completedAt ?? DateTime.now();
-    return end.difference(startedAt!);
-  }
-
-  bool get isActive =>
-      state == ChatGPTImportState.reading ||
-      state == ChatGPTImportState.parsing ||
-      state == ChatGPTImportState.importing;
-}
-
-/// インポート結果
-class ChatGPTImportResult {
-  final bool success;
-  final List<AIMemo> newMemos;
-  final List<AIMemo> updatedMemos;
-  final int skippedCount;
-  final String? error;
-
-  const ChatGPTImportResult({
-    required this.success,
-    this.newMemos = const [],
-    this.updatedMemos = const [],
-    this.skippedCount = 0,
-    this.error,
-  });
-
-  /// 全メモ（新規 + 更新）
-  List<AIMemo> get memos => [...newMemos, ...updatedMemos];
-
-  factory ChatGPTImportResult.success({
-    List<AIMemo> newMemos = const [],
-    List<AIMemo> updatedMemos = const [],
-    int skippedCount = 0,
-  }) =>
-      ChatGPTImportResult(
-        success: true,
-        newMemos: newMemos,
-        updatedMemos: updatedMemos,
-        skippedCount: skippedCount,
-      );
-
-  factory ChatGPTImportResult.failure(String error) => ChatGPTImportResult(
-        success: false,
-        error: error,
-      );
 }

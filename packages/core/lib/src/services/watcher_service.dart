@@ -117,9 +117,7 @@ class WatcherService {
   Future<void> stop() async {
     _logger.info('Stopping file watchers');
     _debounceTimer?.cancel();
-    for (final watcher in _watchers.values) {
-      // Watchers auto-cleanup when their streams are closed
-    }
+    // Watchers auto-cleanup when their streams are closed
     _watchers.clear();
     await _controller.close();
     _logger.debug('All watchers stopped');

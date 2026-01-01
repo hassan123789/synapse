@@ -68,16 +68,6 @@ class GoogleDriveService {
   SyncResult? _lastResult;
   final _stateController = StreamController<DriveSyncState>.broadcast();
 
-  // TODO(future): Delta Sync実装時に読み取りで使用
-  // ignore: unused_field
-  String? _lastUploadedHash;
-
-  // TODO(future): Delta Sync実装時に使用
-  // ignore: unused_field
-  String? _lastDownloadedHash;
-  // ignore: unused_field
-  DateTime? _lastSyncTime;
-
   /// 現在の同期状態
   DriveSyncState get state => _state;
 
@@ -174,7 +164,6 @@ class GoogleDriveService {
       // メタデータも保存（contentHash含む）
       final contentHash = _computeContentHash(memos);
       await _saveMetadata(driveApi, memos.length, contentHash: contentHash);
-      _lastUploadedHash = contentHash;
 
       _setState(DriveSyncState.idle);
       _lastResult = SyncResult.success(uploadedCount: memos.length);
@@ -274,7 +263,6 @@ class GoogleDriveService {
       // ローカルハッシュとリモートハッシュが一致 → 変更なし、完全スキップ
       if (remoteHash != null && localHash == remoteHash) {
         _logger.info('⚡ Sync skipped: no changes detected (local=$localHash == remote)');
-        _lastUploadedHash = localHash;
         _setState(DriveSyncState.idle);
         _lastResult = SyncResult.success(
           uploadedCount: 0,
@@ -286,7 +274,6 @@ class GoogleDriveService {
       // Drive からダウンロード
       final remoteMemos = await downloadMemos() ?? [];
       _logger.debug('Downloaded ${remoteMemos.length} remote memos');
-      final downloadedHash = _computeContentHash(remoteMemos);
 
       // マージ
       final merged = _mergeMemos(localMemos, remoteMemos);
@@ -296,8 +283,6 @@ class GoogleDriveService {
       // マージ後のハッシュがリモートと同じなら、アップロードをスキップ
       if (mergedHash == remoteHash) {
         _logger.info('⚡ Upload skipped: merged result unchanged');
-        _lastDownloadedHash = downloadedHash;
-        _lastSyncTime = DateTime.now();
         _setState(DriveSyncState.idle);
         _lastResult = SyncResult.success(
           uploadedCount: 0,
@@ -308,9 +293,6 @@ class GoogleDriveService {
 
       // Drive にアップロード（変更がある場合のみ）
       await uploadMemos(merged);
-      _lastUploadedHash = mergedHash;
-      _lastDownloadedHash = downloadedHash;
-      _lastSyncTime = DateTime.now();
 
       _setState(DriveSyncState.idle);
       _lastResult = SyncResult.success(

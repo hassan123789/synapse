@@ -10,9 +10,9 @@ import '../../providers/memo_providers.dart';
 import '../../providers/sync_providers.dart';
 import '../../services/auto_start_service.dart';
 import '../../services/chatgpt_import_service.dart';
-import '../../services/claude_desktop_import_service.dart';
 import '../../services/google_auth_service.dart';
 import '../../services/google_drive_service.dart';
+import '../../services/import_types.dart';
 
 /// Provider for auto-start enabled state
 final autoStartEnabledProvider = FutureProvider<bool>((ref) async {

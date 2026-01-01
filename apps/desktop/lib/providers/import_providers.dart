@@ -5,6 +5,7 @@ import 'package:synapse_core/synapse_core.dart';
 
 import '../services/chatgpt_import_service.dart';
 import '../services/claude_desktop_import_service.dart';
+import '../services/import_types.dart';
 import 'memo_providers.dart';
 
 final _logger = Logger('ImportProviders', category: LogCategory.general);
