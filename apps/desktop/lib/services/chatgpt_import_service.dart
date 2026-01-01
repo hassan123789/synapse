@@ -500,19 +500,7 @@ class ChatGPTImportService {
   }
 
   /// 一意なIDを生成
-  static String _generateId() {
-    return 'chatgpt_${DateTime.now().millisecondsSinceEpoch}_${_randomString(8)}';
-  }
-
-  static String _randomString(int length) {
-    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-    final random = DateTime.now().millisecondsSinceEpoch;
-    // シンプルな擬似乱数（Isolate内でも動作）
-    return List.generate(
-      length,
-      (i) => chars[(random ~/ (i + 1) + i * 17) % chars.length],
-    ).join();
-  }
+  static String _generateId() => ImportUtils.generateId('chatgpt');
 
   /// リソースを解放
   void dispose() {

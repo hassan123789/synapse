@@ -23,9 +23,6 @@ class LogService {
   /// 出力先リスト
   final List<LogOutput> _outputs = [];
 
-  /// 最小ログレベル（これ以上のレベルのみ出力）
-  LogLevel _minLevel = LogLevel.debug;
-
   /// カテゴリ別の最小レベル（オーバーライド用）
   final Map<LogCategory, LogLevel> _categoryLevels = {};
 
@@ -35,13 +32,8 @@ class LogService {
   /// 初期化済みフラグ
   bool _initialized = false;
 
-  /// 最小ログレベルを取得
-  LogLevel get minLevel => _minLevel;
-
-  /// 最小ログレベルを設定
-  set minLevel(LogLevel level) {
-    _minLevel = level;
-  }
+  /// 最小ログレベル
+  LogLevel minLevel = LogLevel.debug;
 
   /// メモリ出力（UIで使用）
   MemoryOutput? get memoryOutput {
@@ -61,7 +53,7 @@ class LogService {
   }) async {
     if (_initialized) return;
 
-    _minLevel = minLevel;
+    this.minLevel = minLevel;
 
     // デフォルト出力先
     if (outputs == null) {
@@ -96,7 +88,7 @@ class LogService {
   /// ログを記録
   void log(LogEntry entry) {
     // レベルチェック
-    final effectiveLevel = _categoryLevels[entry.category] ?? _minLevel;
+    final effectiveLevel = _categoryLevels[entry.category] ?? minLevel;
     if (!entry.level.shouldLog(effectiveLevel)) return;
 
     // キューに追加（非同期処理）

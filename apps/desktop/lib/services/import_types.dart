@@ -119,3 +119,25 @@ class ImportConstants {
   /// タイトルの最大長
   static const int maxTitleLength = 50;
 }
+
+/// インポート関連のユーティリティ
+class ImportUtils {
+  ImportUtils._();
+
+  /// 一意なIDを生成（Isolate内でも動作）
+  static String generateId(String prefix) {
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final random = _generateRandomString(8);
+    return '${prefix}_${timestamp}_$random';
+  }
+
+  /// ランダム文字列を生成（擬似乱数、Isolate対応）
+  static String _generateRandomString(int length) {
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    final seed = DateTime.now().microsecondsSinceEpoch;
+    return List.generate(
+      length,
+      (i) => chars[(seed ~/ (i + 1) + i * 17) % chars.length],
+    ).join();
+  }
+}

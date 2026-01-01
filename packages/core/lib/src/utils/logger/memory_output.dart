@@ -45,12 +45,12 @@ class MemoryOutput extends LogOutput {
   }
 
   /// レベルでフィルタ
-  List<LogEntry> filterByLevel(level) {
+  List<LogEntry> filterByLevel(LogLevel level) {
     return _entries.where((e) => e.level == level).toList();
   }
 
   /// カテゴリでフィルタ
-  List<LogEntry> filterByCategory(category) {
+  List<LogEntry> filterByCategory(LogCategory category) {
     return _entries.where((e) => e.category == category).toList();
   }
 

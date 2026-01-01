@@ -1,7 +1,7 @@
 /// Synapse Core Library
 ///
 /// Contains business logic, models, and services for the Synapse AI Memos app.
-library synapse_core;
+library;
 
 // Models
 export 'src/models/ai_memo.dart';

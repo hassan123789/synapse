@@ -1,7 +1,7 @@
 /// Synapse UI Library
 ///
 /// Shared UI components for the Synapse app.
-library synapse_ui;
+library;
 
 // Widgets
 export 'src/widgets/memo_card.dart';

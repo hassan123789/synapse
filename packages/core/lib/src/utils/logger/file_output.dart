@@ -121,7 +121,7 @@ class FileOutput extends LogOutput {
     final dir = Directory(directoryPath);
     if (!await dir.exists()) return [];
 
-    return await dir
+    return dir
         .list()
         .where((e) => e is File && e.path.endsWith('.log'))
         .map((e) => e.path)

@@ -390,18 +390,7 @@ class ClaudeDesktopImportService {
   }
 
   /// 一意なIDを生成
-  static String _generateId() {
-    return 'claude_${DateTime.now().millisecondsSinceEpoch}_${_randomString(8)}';
-  }
-
-  static String _randomString(int length) {
-    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-    final random = DateTime.now().microsecondsSinceEpoch;
-    return List.generate(
-      length,
-      (i) => chars[(random + i * 7) % chars.length],
-    ).join();
-  }
+  static String _generateId() => ImportUtils.generateId('claude');
 
   /// リソースを解放
   void dispose() {
