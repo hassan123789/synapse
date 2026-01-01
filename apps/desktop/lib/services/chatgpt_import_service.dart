@@ -64,7 +64,7 @@ class ChatGPTImportService {
   /// conversations.json をインポート
   ///
   /// 大きなファイルは Isolate で処理して UI をブロックしない
-  /// [existingMemoData] は既存メモの Map<ID, updated_at>
+  /// `existingMemoData` は既存メモの `Map<ID, updated_at>`
   Future<ChatGPTImportResult> importFromFile(
     String filePath, {
     Map<String, DateTime>? existingMemoData,
@@ -219,7 +219,7 @@ class ChatGPTImportService {
   /// - current_node: 現在のメインブランチの末端メッセージID
   /// - parent/children: 親子関係でツリーを構成
   ///
-  /// [existingMemoData] は既存メモの Map<ID, updated_at>
+  /// `existingMemoData` は既存メモの `Map<ID, updated_at>`
   static (List<AIMemo>, List<AIMemo>, int) _parseConversationsJson(
     String content,
     Map<String, DateTime>? existingMemoData,
@@ -420,7 +420,8 @@ class ChatGPTImportService {
       final author = msg['author'] as Map<String, dynamic>?;
       final content = msg['content'] as Map<String, dynamic>?;
       final createTime = msg['create_time'];
-      final status = msg['status'] as String?;
+      // status は現在未使用だが、将来の拡張用に残す可能性あり
+      // final status = msg['status'] as String?;
 
       if (author == null || content == null) {
         return null;
@@ -458,7 +459,7 @@ class ChatGPTImportService {
         text = content['text'] as String? ?? '';
       }
 
-      if (text == null || text.isEmpty) {
+      if (text == null || text.trim().isEmpty) {
         return null;
       }
 
@@ -498,10 +499,11 @@ class ChatGPTImportService {
 
   static String _randomString(int length) {
     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-    final random = DateTime.now().microsecondsSinceEpoch;
+    final random = DateTime.now().millisecondsSinceEpoch;
+    // シンプルな擬似乱数（Isolate内でも動作）
     return List.generate(
       length,
-      (i) => chars[(random + i * 7) % chars.length],
+      (i) => chars[(random ~/ (i + 1) + i * 17) % chars.length],
     ).join();
   }
 

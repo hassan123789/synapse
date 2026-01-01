@@ -172,7 +172,7 @@ class ClaudeDesktopImportService {
   /// conversations.json をインポート
   ///
   /// 大きなファイルは Isolate で処理して UI をブロックしない
-  /// [existingMemoData] は既存メモの Map<ID, updated_at>
+  /// `existingMemoData` は既存メモの `Map<ID, updated_at>`
   Future<ImportResult> importFromFile(
     String filePath, {
     Map<String, DateTime>? existingMemoData,
@@ -323,7 +323,7 @@ class ClaudeDesktopImportService {
 
   /// JSON をパースして AIMemo リストに変換（スマートマージ対応）
   ///
-  /// [existingMemoData] は既存メモの Map<ID, updated_at>
+  /// `existingMemoData` は既存メモの `Map<ID, updated_at>`
   /// - 新規: IDが存在しない
   /// - 更新: IDが存在し、updated_at が新しい
   /// - スキップ: IDが存在し、updated_at が同じか古い
