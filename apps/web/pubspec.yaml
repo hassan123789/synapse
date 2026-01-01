@@ -46,6 +46,14 @@ dependencies:
   # Icons
   cupertino_icons: ^1.0.8
 
+  # File picker for web
+  file_picker: ^10.3.8
+
+  # Google Sign-In for OAuth
+  google_sign_in: ^7.0.0
+  google_sign_in_web: ^1.1.0  # For web-only renderButton()
+  extension_google_sign_in_as_googleapis_auth: ^3.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

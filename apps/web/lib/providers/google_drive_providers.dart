@@ -1,0 +1,471 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:googleapis/drive/v3.dart' as drive;
+import 'package:extension_google_sign_in_as_googleapis_auth/extension_google_sign_in_as_googleapis_auth.dart';
+import 'package:synapse_core/synapse_core.dart';
+
+import 'memo_providers.dart';
+
+final _logger = Logger('GoogleDrive', category: LogCategory.general);
+
+/// Scopes required for Google Drive access
+/// Note: Use driveAppdataScope to share data with desktop version
+const List<String> _driveScopes = [
+  drive.DriveApi.driveAppdataScope,
+];
+
+/// Google Sign-In initialization state
+final googleSignInInitializedProvider = FutureProvider<bool>((ref) async {
+  try {
+    // GoogleSignIn.instance is a singleton in 7.x
+    await GoogleSignIn.instance.initialize();
+    _logger.info('GoogleSignIn initialized');
+    return true;
+  } catch (e) {
+    // Common error: ClientID not set in index.html
+    final errorStr = e.toString();
+    if (errorStr.contains('ClientID not set')) {
+      _logger.error('GoogleSignIn initialization failed: Client ID not configured', data: {
+        'hint': 'Add <meta name="google-signin-client_id" content="YOUR_CLIENT_ID"> to index.html',
+      });
+    } else {
+      _logger.error('GoogleSignIn initialization failed', data: {'error': errorStr});
+    }
+    return false;
+  }
+});
+
+/// Google user model
+class GoogleUser {
+  final String id;
+  final String email;
+  final String? displayName;
+  final String? photoUrl;
+  final GoogleSignInAccount _account;
+
+  GoogleUser({
+    required this.id,
+    required this.email,
+    this.displayName,
+    this.photoUrl,
+    required GoogleSignInAccount account,
+  }) : _account = account;
+
+  factory GoogleUser.fromGoogleSignInAccount(GoogleSignInAccount account) {
+    return GoogleUser(
+      id: account.id,
+      email: account.email,
+      displayName: account.displayName,
+      photoUrl: account.photoUrl,
+      account: account,
+    );
+  }
+
+  /// Get the underlying GoogleSignInAccount for API access
+  GoogleSignInAccount get account => _account;
+}
+
+/// Google auth state provider
+class GoogleAuthStateNotifier extends AsyncNotifier<GoogleUser?> {
+  StreamSubscription<GoogleSignInAuthenticationEvent>? _authSubscription;
+
+  @override
+  Future<GoogleUser?> build() async {
+    // Ensure GoogleSignIn is initialized
+    final initialized = await ref.watch(googleSignInInitializedProvider.future);
+
+    // If initialization failed (e.g., no client ID), return null without trying auth
+    if (!initialized) {
+      _logger.warning('GoogleSignIn not initialized, skipping auth');
+      return null;
+    }
+
+    final signIn = GoogleSignIn.instance;
+
+    // Listen to auth events
+    _authSubscription?.cancel();
+    _authSubscription = signIn.authenticationEvents.listen(
+      _handleAuthEvent,
+      onError: (e) {
+        _logger.error('Auth event error', data: {'error': e.toString()});
+      },
+    );
+
+    // Cleanup on dispose
+    ref.onDispose(() {
+      _authSubscription?.cancel();
+    });
+
+    // Try lightweight authentication
+    try {
+      final account = await signIn.attemptLightweightAuthentication();
+      if (account != null) {
+        _logger.info('Lightweight auth successful', data: {'email': account.email});
+        return GoogleUser.fromGoogleSignInAccount(account);
+      }
+    } catch (e) {
+      _logger.warning('Lightweight auth failed', data: {'error': e.toString()});
+    }
+
+    return null;
+  }
+
+  void _handleAuthEvent(GoogleSignInAuthenticationEvent event) {
+    switch (event) {
+      case GoogleSignInAuthenticationEventSignIn():
+        _logger.info('User signed in', data: {'email': event.user.email});
+        state = AsyncData(GoogleUser.fromGoogleSignInAccount(event.user));
+      case GoogleSignInAuthenticationEventSignOut():
+        _logger.info('User signed out');
+        state = const AsyncData(null);
+    }
+  }
+
+  Future<void> signIn() async {
+    _logger.info('Starting Google Sign-In');
+
+    // Check if GoogleSignIn is initialized
+    final initialized = ref.read(googleSignInInitializedProvider).value ?? false;
+    if (!initialized) {
+      _logger.error('Cannot sign in: GoogleSignIn not initialized (missing client ID?)');
+      state = AsyncError(
+        Exception('Google Sign-Inが設定されていません。Client IDを確認してください。'),
+        StackTrace.current,
+      );
+      return;
+    }
+
+    state = const AsyncLoading();
+
+    try {
+      final signIn = GoogleSignIn.instance;
+
+      // Check if platform supports authenticate()
+      if (signIn.supportsAuthenticate()) {
+        await signIn.authenticate();
+        // State will be updated via auth event listener
+      } else {
+        // For web, we need to use a different approach
+        // The user must click the Google Sign-In button rendered by the SDK
+        _logger.warning('Platform does not support authenticate(), use renderButton on web');
+        state = AsyncError(
+          Exception('このプラットフォームではGoogle Sign-Inボタンをクリックしてください'),
+          StackTrace.current,
+        );
+      }
+    } on GoogleSignInException catch (e) {
+      _logger.error('Sign-in failed', data: {
+        'code': e.code.toString(),
+        'description': e.description,
+      });
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        state = const AsyncData(null);
+      } else {
+        state = AsyncError(e, StackTrace.current);
+      }
+    } catch (e, stack) {
+      _logger.error('Sign-in failed', data: {'error': e.toString()});
+      state = AsyncError(e, stack);
+    }
+  }
+
+  Future<void> signOut() async {
+    _logger.info('Signing out');
+    try {
+      await GoogleSignIn.instance.disconnect();
+      state = const AsyncData(null);
+    } catch (e, stack) {
+      _logger.error('Sign-out failed', data: {'error': e.toString()});
+      state = AsyncError(e, stack);
+    }
+  }
+}
+
+final googleAuthStateProvider =
+    AsyncNotifierProvider<GoogleAuthStateNotifier, GoogleUser?>(
+  GoogleAuthStateNotifier.new,
+);
+
+/// Google Drive API client provider
+/// Uses the new extension_google_sign_in_as_googleapis_auth 3.0.0 API
+final driveApiProvider = FutureProvider<drive.DriveApi?>((ref) async {
+  final user = await ref.watch(googleAuthStateProvider.future);
+  if (user == null) return null;
+
+  try {
+    // Get authorization for Drive scopes using the stored account
+    final account = user.account;
+
+    // Request authorization for scopes
+    final authorization = await account.authorizationClient.authorizationForScopes(_driveScopes);
+    if (authorization == null) {
+      // Need to request authorization
+      _logger.info('Requesting Drive scope authorization');
+      try {
+        final newAuth = await account.authorizationClient.authorizeScopes(_driveScopes);
+        // Use the new 3.0.0 API: authClient is on GoogleSignInClientAuthorization
+        final httpClient = newAuth.authClient(scopes: _driveScopes);
+        return drive.DriveApi(httpClient);
+      } on GoogleSignInException catch (e) {
+        _logger.error('Authorization failed', data: {'code': e.code.toString()});
+        return null;
+      }
+    }
+
+    // Already authorized, create client
+    final httpClient = authorization.authClient(scopes: _driveScopes);
+    return drive.DriveApi(httpClient);
+  } catch (e) {
+    _logger.error('Failed to create Drive API client', data: {'error': e.toString()});
+    return null;
+  }
+});
+
+/// Google Drive sync service
+/// Desktop版と同じappDataFolderとファイル形式を使用してデータを共有
+class GoogleDriveSyncService {
+  final drive.DriveApi? _driveApi;
+  final Ref _ref;
+
+  GoogleDriveSyncService(this._driveApi, this._ref);
+
+  /// Desktop版と同じファイル名を使用
+  static const _memosFileName = 'synapse_memos.json';
+  static const _metadataFileName = 'synapse_metadata.json';
+
+  /// 双方向同期：Driveからダウンロードしてマージ、その後アップロード
+  Future<void> syncAll() async {
+    if (_driveApi == null) {
+      _logger.warning('Drive API not available');
+      return;
+    }
+
+    _logger.info('Starting sync');
+    final stopwatch = Stopwatch()..start();
+
+    try {
+      // 1. まずDriveからダウンロード
+      final remoteMemos = await _downloadFromDrive();
+      _logger.info('Downloaded from Drive', data: {'count': remoteMemos.length});
+
+      // 2. ローカルメモを取得
+      final repo = _ref.read(memoRepositoryProvider);
+      final localMemos = await repo.getAll();
+      _logger.info('Local memos', data: {'count': localMemos.length});
+
+      // 3. マージ（リモートのメモをローカルに追加/更新）
+      final mergedMemos = _mergeMemos(localMemos, remoteMemos);
+      _logger.info('Merged memos', data: {'count': mergedMemos.length});
+
+      // 4. マージ結果をローカルに保存
+      for (final memo in remoteMemos) {
+        final existsLocally = localMemos.any((m) => m.id == memo.id);
+        if (!existsLocally) {
+          await repo.save(memo);
+          _logger.debug('Saved remote memo to local', data: {'memoId': memo.id});
+        }
+      }
+
+      // 5. マージ結果をDriveにアップロード
+      await _uploadToDrive(mergedMemos);
+
+      stopwatch.stop();
+      _logger.info('Sync completed', data: {
+        'localCount': localMemos.length,
+        'remoteCount': remoteMemos.length,
+        'mergedCount': mergedMemos.length,
+        'durationMs': stopwatch.elapsedMilliseconds,
+      });
+    } catch (e) {
+      _logger.error('Sync failed', data: {'error': e.toString()});
+      rethrow;
+    }
+  }
+
+  /// appDataFolder内のファイルを検索
+  Future<String?> _findFile(String fileName) async {
+    if (_driveApi == null) return null;
+
+    try {
+      final result = await _driveApi.files.list(
+        spaces: 'appDataFolder',
+        q: "name = '$fileName'",
+        pageSize: 1,
+      );
+
+      if (result.files != null && result.files!.isNotEmpty) {
+        return result.files!.first.id;
+      }
+    } catch (e) {
+      _logger.warning('File search failed', data: {'error': e.toString()});
+    }
+    return null;
+  }
+
+  /// Driveからメモをダウンロード（Desktop版と同じ形式）
+  Future<List<AIMemo>> _downloadFromDrive() async {
+    if (_driveApi == null) return [];
+
+    try {
+      final fileId = await _findFile(_memosFileName);
+      if (fileId == null) {
+        _logger.info('No memos file found on Drive');
+        return [];
+      }
+
+      final media = await _driveApi.files.get(
+        fileId,
+        downloadOptions: drive.DownloadOptions.fullMedia,
+      ) as drive.Media;
+
+      final bytes = <int>[];
+      await for (final chunk in media.stream) {
+        bytes.addAll(chunk);
+      }
+
+      final jsonStr = utf8.decode(bytes);
+      final jsonList = jsonDecode(jsonStr) as List<dynamic>;
+
+      final memos = <AIMemo>[];
+      for (final json in jsonList) {
+        try {
+          memos.add(AIMemo.fromJson(json as Map<String, dynamic>));
+        } catch (e) {
+          _logger.warning('Failed to parse memo', data: {'error': e.toString()});
+        }
+      }
+
+      return memos;
+    } catch (e) {
+      _logger.error('Download from Drive failed', data: {'error': e.toString()});
+      return [];
+    }
+  }
+
+  /// DriveにメモをアップロードDesktop版と同じ形式）
+  Future<void> _uploadToDrive(List<AIMemo> memos) async {
+    if (_driveApi == null) return;
+
+    try {
+      // メモをJSON配列に変換（Desktop版と同じ形式）
+      final memosJson = jsonEncode(memos.map((m) => m.toJson()).toList());
+      final bytes = utf8.encode(memosJson);
+
+      final existingFileId = await _findFile(_memosFileName);
+
+      if (existingFileId != null) {
+        // 既存ファイルを更新
+        await _driveApi.files.update(
+          drive.File()..modifiedTime = DateTime.now(),
+          existingFileId,
+          uploadMedia: drive.Media(
+            Stream.value(bytes),
+            bytes.length,
+          ),
+        );
+        _logger.debug('Updated memos file on Drive');
+      } else {
+        // 新規ファイルを作成（appDataFolderに）
+        await _driveApi.files.create(
+          drive.File()
+            ..name = _memosFileName
+            ..parents = ['appDataFolder'],
+          uploadMedia: drive.Media(
+            Stream.value(bytes),
+            bytes.length,
+          ),
+        );
+        _logger.debug('Created memos file in appDataFolder');
+      }
+
+      // メタデータも保存
+      await _saveMetadata(memos.length);
+    } catch (e) {
+      _logger.error('Upload to Drive failed', data: {'error': e.toString()});
+      rethrow;
+    }
+  }
+
+  /// メタデータを保存
+  Future<void> _saveMetadata(int memoCount) async {
+    if (_driveApi == null) return;
+
+    try {
+      final metadata = {
+        'lastSync': DateTime.now().toIso8601String(),
+        'memoCount': memoCount,
+        'version': '1.0.0',
+        'device': 'web',
+      };
+
+      final jsonStr = jsonEncode(metadata);
+      final bytes = utf8.encode(jsonStr);
+
+      final existingId = await _findFile(_metadataFileName);
+
+      if (existingId != null) {
+        await _driveApi.files.update(
+          drive.File()..modifiedTime = DateTime.now(),
+          existingId,
+          uploadMedia: drive.Media(Stream.value(bytes), bytes.length),
+        );
+      } else {
+        await _driveApi.files.create(
+          drive.File()
+            ..name = _metadataFileName
+            ..parents = ['appDataFolder'],
+          uploadMedia: drive.Media(Stream.value(bytes), bytes.length),
+        );
+      }
+    } catch (e) {
+      _logger.warning('Failed to save metadata', data: {'error': e.toString()});
+    }
+  }
+
+  /// ローカルとリモートのメモをマージ
+  /// 同じIDのメモは更新日時が新しい方を採用
+  List<AIMemo> _mergeMemos(List<AIMemo> local, List<AIMemo> remote) {
+    final merged = <String, AIMemo>{};
+
+    // ローカルメモを追加
+    for (final memo in local) {
+      merged[memo.id] = memo;
+    }
+
+    // リモートメモをマージ（新しい方を採用）
+    for (final memo in remote) {
+      final existing = merged[memo.id];
+      if (existing == null) {
+        // ローカルにない → 追加
+        merged[memo.id] = memo;
+      } else if (memo.updatedAt.isAfter(existing.updatedAt)) {
+        // リモートの方が新しい → 上書き
+        merged[memo.id] = memo;
+      }
+      // ローカルの方が新しい場合はそのまま
+    }
+
+    return merged.values.toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  }
+
+  /// 外部から呼び出せるダウンロードメソッド
+  Future<List<AIMemo>> downloadAll() async {
+    if (_driveApi == null) {
+      _logger.warning('Drive API not available');
+      return [];
+    }
+
+    _logger.info('Downloading memos from Drive');
+    return await _downloadFromDrive();
+  }
+}
+
+final googleDriveSyncServiceProvider = Provider<GoogleDriveSyncService>((ref) {
+  final driveApiAsync = ref.watch(driveApiProvider);
+  final driveApi = driveApiAsync.value;
+  return GoogleDriveSyncService(driveApi, ref);
+});

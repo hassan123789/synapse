@@ -1,13 +1,16 @@
 {
-    "name": "synapse_web",
-    "short_name": "synapse_web",
+    "name": "Synapse - AI Memos",
+    "short_name": "Synapse",
+    "description": "AI会話をスマートに管理・検索・活用するアプリ",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#1a1a2e",
+    "theme_color": "#6366f1",
+    "orientation": "any",
     "prefer_related_applications": false,
+    "categories": ["productivity", "utilities"],
+    "lang": "ja",
+    "scope": "/",
     "icons": [
         {
             "src": "icons/Icon-192.png",
@@ -31,5 +34,31 @@
             "type": "image/png",
             "purpose": "maskable"
         }
-    ]
+    ],
+    "screenshots": [],
+    "shortcuts": [
+        {
+            "name": "新規インポート",
+            "short_name": "インポート",
+            "description": "ファイルからメモをインポート",
+            "url": "/?action=import",
+            "icons": [{ "src": "icons/Icon-192.png", "sizes": "192x192" }]
+        }
+    ],
+    "share_target": {
+        "action": "/?share-target",
+        "method": "POST",
+        "enctype": "multipart/form-data",
+        "params": {
+            "title": "title",
+            "text": "text",
+            "url": "url",
+            "files": [
+                {
+                    "name": "file",
+                    "accept": ["application/json", "text/markdown", "text/plain", ".json", ".md", ".txt"]
+                }
+            ]
+        }
+    }
 }

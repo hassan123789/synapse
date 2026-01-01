@@ -5,6 +5,7 @@ import 'package:synapse_core/synapse_core.dart';
 import 'package:synapse_ui/synapse_ui.dart';
 
 import 'features/home/home_screen.dart';
+import 'providers/settings_providers.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,12 +39,15 @@ class SynapseWebApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final themeModeAsync = ref.watch(themeModeProvider);
+    final themeMode = themeModeAsync.value ?? ThemeMode.system;
+
     return MaterialApp(
       title: 'Synapse',
       debugShowCheckedModeBanner: false,
       theme: SynapseTheme.light(),
       darkTheme: SynapseTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       home: const HomeScreen(),
     );
   }

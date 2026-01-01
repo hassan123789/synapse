@@ -5,6 +5,9 @@ import 'package:synapse_core/synapse_core.dart';
 import 'package:synapse_ui/synapse_ui.dart';
 
 import '../../providers/memo_providers.dart';
+import '../memo_detail/memo_detail_screen.dart';
+import '../settings/settings_screen.dart';
+import '../import/file_import_screen.dart';
 
 /// UI層のLogger
 final _logger = Logger.ui('HomeScreen');
@@ -84,9 +87,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             title: const Text('Synapse'),
             actions: [
               IconButton(
+                icon: const Icon(Icons.upload_file),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const FileImportScreen()),
+                ),
+                tooltip: 'インポート',
+              ),
+              IconButton(
                 icon: const Icon(Icons.refresh),
                 onPressed: () => ref.invalidate(memosStreamProvider),
                 tooltip: 'Refresh',
+              ),
+              IconButton(
+                icon: const Icon(Icons.settings),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                ),
+                tooltip: '設定',
               ),
             ],
           ),
@@ -290,7 +309,12 @@ class _MemoGrid extends StatelessWidget {
           return MemoCard(
             memo: memo,
             onTap: () {
-              // TODO: Navigate to memo detail
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => MemoDetailScreen(memo: memo),
+                ),
+              );
             },
             onPinToggle: onPinToggle != null ? () => onPinToggle!(memo) : null,
           );

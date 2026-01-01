@@ -68,7 +68,7 @@ dependencies:
   googleapis: ^15.0.0
   googleapis_auth: ^2.0.0
   desktop_webview_auth: ^0.0.16
-  flutter_secure_storage: ^9.2.4
+  flutter_secure_storage: ^10.0.0
   http: ^1.4.0
   url_launcher: ^6.3.1
 
