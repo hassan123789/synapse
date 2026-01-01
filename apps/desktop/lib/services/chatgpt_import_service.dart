@@ -18,9 +18,7 @@ typedef ChatGPTImportResult = ImportResult;
 /// ChatGPT は会話をツリー構造（mapping）で保持し、複数ブランチ（再生成・編集）に対応。
 /// メインブランチ（current_node から辿る）のみをインポート。
 class ChatGPTImportService {
-  static final ChatGPTImportService instance =
-      ChatGPTImportService._internal();
-  ChatGPTImportService._internal();
+  ChatGPTImportService();
 
   final _logger = Logger('ChatGPTImportService');
   final _progressController = StreamController<ChatGPTImportProgress>.broadcast();

@@ -65,8 +65,7 @@ class GoogleAccount {
 /// Windows デスクトップで Google アカウントにサインインし、
 /// Google Drive API にアクセスするための認証を管理します。
 class GoogleAuthService {
-  static final GoogleAuthService instance = GoogleAuthService._internal();
-  GoogleAuthService._internal();
+  GoogleAuthService();
 
   final _logger = Logger('GoogleAuthService');
   final _secureStorage = const FlutterSecureStorage();

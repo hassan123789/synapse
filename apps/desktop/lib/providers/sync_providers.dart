@@ -8,6 +8,25 @@ import '../services/google_drive_service.dart';
 import 'memo_providers.dart';
 import 'watcher_providers.dart';
 
+// ============================================================================
+// サービスプロバイダー（Singleton の代替）
+// ============================================================================
+
+/// GoogleAuthService のプロバイダー
+final googleAuthServiceProvider = Provider<GoogleAuthService>((ref) {
+  return GoogleAuthService();
+});
+
+/// GoogleDriveService のプロバイダー
+final googleDriveServiceProvider = Provider<GoogleDriveService>((ref) {
+  final authService = ref.watch(googleAuthServiceProvider);
+  return GoogleDriveService(authService);
+});
+
+// ============================================================================
+// 認証・同期状態プロバイダー
+// ============================================================================
+
 /// Google アカウント認証状態の Provider
 final googleAuthProvider =
     AsyncNotifierProvider<GoogleAuthNotifier, GoogleAccount?>(
@@ -17,20 +36,22 @@ final googleAuthProvider =
 /// Google Drive 同期状態の Provider
 /// 初期値は idle、その後はストリームを監視
 final driveSyncStateProvider = StreamProvider<DriveSyncState>((ref) {
-  // 初期値として idle を返す
-  return Stream.value(GoogleDriveService.instance.state)
-      .asyncExpand((_) => GoogleDriveService.instance.stateStream)
+  final driveService = ref.watch(googleDriveServiceProvider);
+  return Stream.value(driveService.state)
+      .asyncExpand((_) => driveService.stateStream)
       .asBroadcastStream();
 });
 
 /// 同期状態（シンプルバージョン）
 final currentSyncStateProvider = Provider<DriveSyncState>((ref) {
-  return GoogleDriveService.instance.state;
+  final driveService = ref.watch(googleDriveServiceProvider);
+  return driveService.state;
 });
 
 /// 最後の同期結果の Provider
 final lastSyncResultProvider = Provider<SyncResult?>((ref) {
-  return GoogleDriveService.instance.lastResult;
+  final driveService = ref.watch(googleDriveServiceProvider);
+  return driveService.lastResult;
 });
 
 /// Google Drive 接続済みかどうか
@@ -41,10 +62,11 @@ final isDriveConnectedProvider = Provider<bool>((ref) {
 
 /// Google アカウント認証を管理する Notifier
 class GoogleAuthNotifier extends AsyncNotifier<GoogleAccount?> {
-  final GoogleAuthService _authService = GoogleAuthService.instance;
-  final GoogleDriveService _driveService = GoogleDriveService.instance;
   final _logger = Logger('GoogleAuthNotifier');
   Timer? _periodicSyncTimer;
+
+  GoogleAuthService get _authService => ref.read(googleAuthServiceProvider);
+  GoogleDriveService get _driveService => ref.read(googleDriveServiceProvider);
 
   @override
   Future<GoogleAccount?> build() async {
@@ -143,8 +165,9 @@ class GoogleAuthNotifier extends AsyncNotifier<GoogleAccount?> {
 
 /// メモ同期 Notifier
 class MemoSyncNotifier extends AsyncNotifier<SyncResult?> {
-  final GoogleDriveService _driveService = GoogleDriveService.instance;
   final _logger = Logger('MemoSyncNotifier');
+
+  GoogleDriveService get _driveService => ref.read(googleDriveServiceProvider);
 
   @override
   Future<SyncResult?> build() async => null;

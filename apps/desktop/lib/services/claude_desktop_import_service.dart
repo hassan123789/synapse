@@ -12,9 +12,7 @@ import 'import_types.dart';
 /// conversations.json をパースして AIMemo に変換します。
 /// 大きなファイル（35MB+）を効率的に処理するため Isolate を使用。
 class ClaudeDesktopImportService {
-  static final ClaudeDesktopImportService instance =
-      ClaudeDesktopImportService._internal();
-  ClaudeDesktopImportService._internal();
+  ClaudeDesktopImportService();
 
   final _logger = Logger('ClaudeDesktopImportService');
   final _progressController = StreamController<ImportProgress>.broadcast();

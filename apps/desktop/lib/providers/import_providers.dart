@@ -13,7 +13,7 @@ final _logger = Logger('ImportProviders', category: LogCategory.general);
 /// Claude Desktop インポートサービスのプロバイダー
 final claudeDesktopImportServiceProvider =
     Provider<ClaudeDesktopImportService>((ref) {
-  return ClaudeDesktopImportService.instance;
+  return ClaudeDesktopImportService();
 });
 
 /// インポート進捗のストリームプロバイダー
@@ -129,7 +129,7 @@ final claudeDesktopMemoCountProvider = FutureProvider<int>((ref) async {
 
 /// ChatGPT インポートサービスのプロバイダー
 final chatGPTImportServiceProvider = Provider<ChatGPTImportService>((ref) {
-  return ChatGPTImportService.instance;
+  return ChatGPTImportService();
 });
 
 /// ChatGPT インポート進捗のストリームプロバイダー

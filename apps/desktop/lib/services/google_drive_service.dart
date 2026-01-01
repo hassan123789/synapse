@@ -55,11 +55,10 @@ class SyncResult {
 /// メモデータを Google Drive の appDataFolder に保存し、
 /// 複数デバイス間で同期します。
 class GoogleDriveService {
-  static final GoogleDriveService instance = GoogleDriveService._internal();
-  GoogleDriveService._internal();
+  GoogleDriveService(this._authService);
 
   final _logger = Logger('GoogleDriveService');
-  final GoogleAuthService _authService = GoogleAuthService.instance;
+  final GoogleAuthService _authService;
 
   static const String _memosFileName = 'synapse_memos.json';
   static const String _metadataFileName = 'synapse_metadata.json';
