@@ -10,6 +10,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:windows_single_instance/windows_single_instance.dart';
 
 import 'features/home/home_screen.dart';
+import 'providers/sync_providers.dart';
 import 'providers/watcher_providers.dart';
 import 'services/auto_start_service.dart';
 import 'services/notification_service.dart';
@@ -112,12 +113,22 @@ class _SynapseAppState extends ConsumerState<SynapseApp> {
     // Start watcher after first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startWatcher();
+      _initializeDriveSync();
     });
   }
 
   Future<void> _startWatcher() async {
     final watcher = ref.read(watcherServiceProvider);
     await watcher.start();
+  }
+
+  /// Google Drive 自動同期を初期化
+  void _initializeDriveSync() {
+    // 自動同期トリガーをアクティベート
+    ref.read(autoSyncTriggerProvider);
+
+    // セッション復元（サインイン済みの場合は自動で復元）
+    ref.read(googleAuthProvider);
   }
 
   @override

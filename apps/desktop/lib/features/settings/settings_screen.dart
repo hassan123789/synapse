@@ -4,7 +4,10 @@ import 'package:synapse_core/synapse_core.dart';
 
 import '../../data/database/database.dart';
 import '../../providers/memo_providers.dart';
+import '../../providers/sync_providers.dart';
 import '../../services/auto_start_service.dart';
+import '../../services/google_auth_service.dart';
+import '../../services/google_drive_service.dart';
 
 /// Provider for auto-start enabled state
 final autoStartEnabledProvider = FutureProvider<bool>((ref) async {
@@ -98,6 +101,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ],
             ),
           ),
+
+          const SizedBox(height: 24),
+
+          // Google Drive Sync Section
+          _buildSectionHeader(context, 'クラウド同期', Icons.cloud_sync),
+          const SizedBox(height: 8),
+          const _GoogleDriveSyncSection(),
 
           const SizedBox(height: 24),
 
@@ -365,6 +375,263 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         );
         return;
+      }
+    }
+  }
+}
+
+/// Google Drive 同期セクション
+class _GoogleDriveSyncSection extends ConsumerStatefulWidget {
+  const _GoogleDriveSyncSection();
+
+  @override
+  ConsumerState<_GoogleDriveSyncSection> createState() =>
+      _GoogleDriveSyncSectionState();
+}
+
+class _GoogleDriveSyncSectionState
+    extends ConsumerState<_GoogleDriveSyncSection> {
+  bool _autoSync = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final authState = ref.watch(googleAuthProvider);
+    final syncState = ref.watch(driveSyncStateProvider);
+    final isConnected = ref.watch(isDriveConnectedProvider);
+
+    return Card(
+      child: Column(
+        children: [
+          // アカウント接続状態
+          authState.when(
+            loading: () => const ListTile(
+              leading: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              title: Text('接続確認中...'),
+            ),
+            error: (e, _) => ListTile(
+              leading: const Icon(Icons.error, color: Colors.red),
+              title: const Text('エラーが発生しました'),
+              subtitle: Text(e.toString()),
+            ),
+            data: (account) => account != null
+                ? _buildConnectedTile(account, theme)
+                : _buildDisconnectedTile(theme),
+          ),
+
+          if (isConnected) ...[
+            const Divider(height: 1),
+            // 自動同期設定
+            SwitchListTile(
+              secondary: const Icon(Icons.sync),
+              title: const Text('自動同期'),
+              subtitle: const Text('メモの変更時に自動でDriveに同期'),
+              value: _autoSync,
+              onChanged: (value) {
+                setState(() => _autoSync = value);
+                ref.read(autoSyncEnabledProvider.notifier).set(value);
+              },
+            ),
+            const Divider(height: 1),
+            // 同期状態
+            syncState.when(
+              loading: () => const ListTile(
+                leading: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                title: Text('同期中...'),
+              ),
+              error: (e, _) => ListTile(
+                leading: const Icon(Icons.cloud_off, color: Colors.red),
+                title: const Text('同期エラー'),
+                subtitle: Text(e.toString()),
+              ),
+              data: (state) => _buildSyncStatusTile(state, theme),
+            ),
+            const Divider(height: 1),
+            // 手動同期ボタン
+            ListTile(
+              leading: const Icon(Icons.cloud_sync),
+              title: const Text('今すぐ同期'),
+              subtitle: _buildLastSyncText(theme),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _performSync(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildConnectedTile(GoogleAccount account, ThemeData theme) {
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: Colors.green.shade100,
+        child: const Icon(Icons.check, color: Colors.green),
+      ),
+      title: Text(account.displayName ?? account.email),
+      subtitle: Text(account.email),
+      trailing: TextButton(
+        onPressed: _showDisconnectDialog,
+        child: const Text('連携解除'),
+      ),
+    );
+  }
+
+  Widget _buildDisconnectedTile(ThemeData theme) {
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: theme.colorScheme.primaryContainer,
+        child: Icon(
+          Icons.cloud_off,
+          color: theme.colorScheme.primary,
+        ),
+      ),
+      title: const Text('Google Drive に接続'),
+      subtitle: const Text('メモをクラウドにバックアップ'),
+      trailing: FilledButton.icon(
+        onPressed: _connectGoogleDrive,
+        icon: const Icon(Icons.login, size: 18),
+        label: const Text('接続'),
+      ),
+    );
+  }
+
+  Widget _buildSyncStatusTile(DriveSyncState state, ThemeData theme) {
+    IconData icon;
+    Color color;
+    String text;
+
+    switch (state) {
+      case DriveSyncState.idle:
+        icon = Icons.cloud_done;
+        color = Colors.green;
+        text = '同期済み';
+      case DriveSyncState.syncing:
+        icon = Icons.sync;
+        color = Colors.blue;
+        text = '同期中...';
+      case DriveSyncState.uploading:
+        icon = Icons.cloud_upload;
+        color = Colors.blue;
+        text = 'アップロード中...';
+      case DriveSyncState.downloading:
+        icon = Icons.cloud_download;
+        color = Colors.blue;
+        text = 'ダウンロード中...';
+      case DriveSyncState.error:
+        icon = Icons.cloud_off;
+        color = Colors.red;
+        text = '同期エラー';
+    }
+
+    return ListTile(
+      leading: Icon(icon, color: color),
+      title: Text(text),
+      trailing: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          state.name.toUpperCase(),
+          style: TextStyle(color: color, fontSize: 12),
+        ),
+      ),
+    );
+  }
+
+  Widget? _buildLastSyncText(ThemeData theme) {
+    final lastResult = ref.read(lastSyncResultProvider);
+    if (lastResult == null) return null;
+
+    final timeAgo = _formatTimeAgo(lastResult.timestamp);
+    return Text(
+      lastResult.success
+          ? '最終同期: $timeAgo'
+          : 'エラー: ${lastResult.error ?? "不明"}',
+      style: theme.textTheme.bodySmall,
+    );
+  }
+
+  String _formatTimeAgo(DateTime time) {
+    final diff = DateTime.now().difference(time);
+    if (diff.inMinutes < 1) return 'たった今';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}分前';
+    if (diff.inHours < 24) return '${diff.inHours}時間前';
+    return '${diff.inDays}日前';
+  }
+
+  Future<void> _connectGoogleDrive() async {
+    await ref.read(googleAuthProvider.notifier).signIn();
+  }
+
+  Future<void> _performSync() async {
+    await ref.read(memoSyncProvider.notifier).sync();
+
+    if (mounted) {
+      final result = ref.read(memoSyncProvider).value;
+      if (result != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              result.success
+                  ? '同期完了: ${result.uploadedCount}件'
+                  : 'エラー: ${result.error}',
+            ),
+            backgroundColor: result.success ? Colors.green : Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _showDisconnectDialog() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.cloud_off),
+            SizedBox(width: 8),
+            Text('Google Drive 連携解除'),
+          ],
+        ),
+        content: const Text(
+          'Google アカウントとの連携を解除します。\n'
+          'ローカルのデータは保持されますが、クラウド同期は停止します。\n\n'
+          '続行しますか？',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('キャンセル'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('連携解除'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await ref.read(googleAuthProvider.notifier).signOut();
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Google Drive との連携を解除しました'),
+            backgroundColor: Colors.green,
+          ),
+        );
       }
     }
   }
