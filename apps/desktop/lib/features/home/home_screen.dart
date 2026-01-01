@@ -12,12 +12,16 @@ import '../memo_detail/memo_detail_screen.dart';
 import '../settings/settings_screen.dart';
 import 'widgets/title_bar.dart';
 
+/// UI層のLogger
+final _logger = Logger.ui('HomeScreen');
+
 /// 検索フィルタリング（同期版 - メモ数が少ない場合は十分高速）
 List<AIMemo> _filterMemos(List<AIMemo> memos, String query) {
   if (query.isEmpty) return memos;
 
+  final stopwatch = Stopwatch()..start();
   final lowerQuery = query.toLowerCase();
-  return memos.where((m) {
+  final result = memos.where((m) {
     // タイトル検索（最も軽量）
     if (m.title.toLowerCase().contains(lowerQuery)) return true;
     // サマリー検索（nullの場合はスキップ）
@@ -28,6 +32,16 @@ List<AIMemo> _filterMemos(List<AIMemo> memos, String query) {
     return messagesToCheck.any((msg) =>
         msg.content.toLowerCase().contains(lowerQuery));
   }).toList();
+  stopwatch.stop();
+
+  _logger.debug('Search filter applied', data: {
+    'query': query,
+    'inputCount': memos.length,
+    'resultCount': result.length,
+    'durationMs': stopwatch.elapsedMilliseconds,
+  });
+
+  return result;
 }
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -78,10 +92,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
   }
 
   void _onSearchChanged(String query) {
+    _logger.debug('Search query changed', data: {'query': query});
     ref.read(searchQueryProvider.notifier).set(query);
   }
 
   Future<void> _togglePin(AIMemo memo) async {
+    _logger.info('Toggle pin', data: {'memoId': memo.id, 'title': memo.title, 'wasPinned': memo.isPinned});
     final repo = ref.read(memoRepositoryProvider);
     await repo.togglePin(memo.id);
     ref.invalidate(memosStreamProvider);
@@ -346,11 +362,19 @@ class _RefreshButtonState extends ConsumerState<_RefreshButton> {
   Future<void> _scanFiles() async {
     if (_isScanning) return;
 
+    _logger.info('Manual file scan started');
+    final stopwatch = Stopwatch()..start();
     setState(() => _isScanning = true);
 
     try {
       final watcher = ref.read(watcherServiceProvider);
       final count = await watcher.scanExistingFiles();
+      stopwatch.stop();
+
+      _logger.info('Manual file scan completed', data: {
+        'newMemosFound': count,
+        'durationMs': stopwatch.elapsedMilliseconds,
+      });
 
       if (count > 0) {
         ref.invalidate(memosStreamProvider);
@@ -366,6 +390,8 @@ class _RefreshButtonState extends ConsumerState<_RefreshButton> {
           ),
         );
       }
+    } catch (e, stackTrace) {
+      _logger.error('Manual file scan failed', error: e, stackTrace: stackTrace);
     } finally {
       if (mounted) {
         setState(() => _isScanning = false);
@@ -430,6 +456,7 @@ class _SortDropdown extends ConsumerWidget {
           }).toList(),
           onChanged: (value) {
             if (value != null) {
+              _logger.debug('Sort option changed', data: {'option': value.name});
               ref.read(sortOptionProvider.notifier).set(value);
             }
           },
@@ -489,6 +516,7 @@ class _FilterDropdown extends ConsumerWidget {
           }).toList(),
           onChanged: (value) {
             if (value != null) {
+              _logger.debug('Filter option changed', data: {'option': value.name});
               ref.read(filterOptionProvider.notifier).set(value);
             }
           },
@@ -516,6 +544,10 @@ class _MemoGrid extends StatelessWidget {
   });
 
   void _openMemoDetail(BuildContext context, AIMemo memo) {
+    _logger.info('Opening memo detail', data: {
+      'memoId': memo.id,
+      'title': memo.title,
+    });
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => MemoDetailScreen(memo: memo),

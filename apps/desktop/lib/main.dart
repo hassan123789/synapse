@@ -1,14 +1,15 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:synapse_core/synapse_core.dart';
 import 'package:synapse_ui/synapse_ui.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:windows_single_instance/windows_single_instance.dart';
 
 import 'features/home/home_screen.dart';
-import 'features/settings/settings_screen.dart';
-import 'providers/memo_providers.dart';
 import 'providers/watcher_providers.dart';
 import 'services/auto_start_service.dart';
 import 'services/notification_service.dart';
@@ -16,12 +17,19 @@ import 'services/notification_service.dart';
 void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Initialize professional logging system
+  await _initializeLogging();
+
+  final appLogger = Logger.app('Main');
+  appLogger.info('Synapse AI Memos starting...', data: {'args': args});
+
   // Ensure single instance (Windows only)
   if (Platform.isWindows) {
     await WindowsSingleInstance.ensureSingleInstance(
       args,
       'synapse_ai_memos_instance',
       onSecondWindow: (args) {
+        appLogger.debug('Second instance detected, focusing existing window');
         // Bring existing window to foreground
         windowManager.show();
         windowManager.focus();
@@ -52,7 +60,42 @@ void main(List<String> args) async {
     AutoStartService().initialize(),
   ]);
 
+  appLogger.info('App initialization complete, launching UI');
   runApp(const ProviderScope(child: SynapseApp()));
+}
+
+/// Initialize the professional logging system
+Future<void> _initializeLogging() async {
+  // Determine log level based on build mode
+  final logLevel = kDebugMode ? LogLevel.debug : LogLevel.info;
+
+  // デバッグモード用の出力先リスト
+  final List<LogOutput> outputs = [
+    ConsoleOutput(),
+    MemoryOutput(maxEntries: 500),
+  ];
+
+  // プロダクション用のファイル出力を追加
+  if (!kDebugMode) {
+    try {
+      final appDir = await getApplicationSupportDirectory();
+      final logsDir = '${appDir.path}${Platform.pathSeparator}logs';
+      outputs.add(
+        FileOutput(
+          directoryPath: logsDir,
+          maxFileSize: 5 * 1024 * 1024, // 5MB
+          maxFiles: 5,
+        ),
+      );
+    } catch (e) {
+      // Fallback: just use console if file logging fails
+      debugPrint('Failed to initialize file logging: $e');
+    }
+  }
+
+  // Initialize the log service with custom outputs
+  // Note: outputs パラメータを渡すとデフォルト出力は追加されない
+  await LogService.instance.init(minLevel: logLevel, outputs: outputs);
 }
 
 class SynapseApp extends ConsumerStatefulWidget {

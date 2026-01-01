@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:synapse_core/synapse_core.dart';
 
 import '../../data/database/database.dart';
 import '../../providers/memo_providers.dart';
@@ -223,6 +224,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           const SizedBox(height: 24),
 
+          // Logs Section
+          _buildSectionHeader(context, 'ログ', Icons.bug_report),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.visibility),
+                  title: const Text('ログを表示'),
+                  subtitle: const Text('アプリの動作ログを確認'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _showLogViewer(context),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.delete_sweep),
+                  title: const Text('ログをクリア'),
+                  subtitle: const Text('メモリ内のログを削除'),
+                  onTap: () => _clearLogs(context),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
           // About Section
           _buildSectionHeader(context, 'アプリについて', Icons.info_outline),
           const SizedBox(height: 8),
@@ -316,5 +343,258 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         );
       }
     }
+  }
+
+  void _showLogViewer(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const _LogViewerScreen(),
+      ),
+    );
+  }
+
+  void _clearLogs(BuildContext context) {
+    // Find MemoryOutput and clear it
+    for (final output in LogService.instance.outputs) {
+      if (output is MemoryOutput) {
+        output.clear();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('ログをクリアしました'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        return;
+      }
+    }
+  }
+}
+
+/// Log viewer screen
+class _LogViewerScreen extends StatefulWidget {
+  const _LogViewerScreen();
+
+  @override
+  State<_LogViewerScreen> createState() => _LogViewerScreenState();
+}
+
+class _LogViewerScreenState extends State<_LogViewerScreen> {
+  LogLevel? _filterLevel;
+  LogCategory? _filterCategory;
+  String _searchQuery = '';
+  List<LogEntry> _entries = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLogs();
+  }
+
+  void _loadLogs() {
+    for (final output in LogService.instance.outputs) {
+      if (output is MemoryOutput) {
+        setState(() {
+          _entries = output.getEntries(
+            minLevel: _filterLevel,
+            category: _filterCategory,
+            search: _searchQuery.isEmpty ? null : _searchQuery,
+          );
+        });
+        return;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('ログビューア'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _loadLogs,
+            tooltip: '更新',
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Filter bar
+          Container(
+            padding: const EdgeInsets.all(8),
+            color: theme.colorScheme.surfaceContainerHighest,
+            child: Row(
+              children: [
+                // Level filter
+                DropdownButton<LogLevel?>(
+                  value: _filterLevel,
+                  hint: const Text('レベル'),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('すべて')),
+                    ...LogLevel.values.map((l) => DropdownMenuItem(
+                      value: l,
+                      child: Text(l.name.toUpperCase()),
+                    )),
+                  ],
+                  onChanged: (value) {
+                    setState(() => _filterLevel = value);
+                    _loadLogs();
+                  },
+                ),
+                const SizedBox(width: 16),
+                // Category filter
+                DropdownButton<LogCategory?>(
+                  value: _filterCategory,
+                  hint: const Text('カテゴリ'),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('すべて')),
+                    ...LogCategory.values.map((c) => DropdownMenuItem(
+                      value: c,
+                      child: Text(c.name),
+                    )),
+                  ],
+                  onChanged: (value) {
+                    setState(() => _filterCategory = value);
+                    _loadLogs();
+                  },
+                ),
+                const SizedBox(width: 16),
+                // Search
+                Expanded(
+                  child: TextField(
+                    decoration: const InputDecoration(
+                      hintText: '検索...',
+                      prefixIcon: Icon(Icons.search),
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) {
+                      setState(() => _searchQuery = value);
+                      _loadLogs();
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text('${_entries.length} 件'),
+              ],
+            ),
+          ),
+          // Log list
+          Expanded(
+            child: _entries.isEmpty
+                ? const Center(child: Text('ログがありません'))
+                : ListView.builder(
+                    itemCount: _entries.length,
+                    itemBuilder: (context, index) {
+                      // Reverse order (newest first)
+                      final entry = _entries[_entries.length - 1 - index];
+                      return _LogEntryTile(entry: entry);
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Single log entry tile
+class _LogEntryTile extends StatelessWidget {
+  final LogEntry entry;
+
+  const _LogEntryTile({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = _getLevelColor(entry.level);
+    final icon = _getLevelIcon(entry.level);
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      child: ExpansionTile(
+        leading: Icon(icon, color: color, size: 20),
+        title: Text(
+          entry.message,
+          style: theme.textTheme.bodyMedium,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          '${_formatTime(entry.timestamp)} | ${entry.loggerName} [${entry.category.name}]',
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+        ),
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('メッセージ: ${entry.message}'),
+                if (entry.data != null) ...[
+                  const SizedBox(height: 8),
+                  Text('データ: ${entry.data}'),
+                ],
+                if (entry.error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'エラー: ${entry.error}',
+                    style: TextStyle(color: Colors.red.shade300),
+                  ),
+                ],
+                if (entry.stackTrace != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      entry.stackTrace.toString(),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _getLevelColor(LogLevel level) {
+    return switch (level) {
+      LogLevel.trace => Colors.grey,
+      LogLevel.debug => Colors.blue,
+      LogLevel.info => Colors.green,
+      LogLevel.warning => Colors.orange,
+      LogLevel.error => Colors.red,
+      LogLevel.fatal => Colors.purple,
+    };
+  }
+
+  IconData _getLevelIcon(LogLevel level) {
+    return switch (level) {
+      LogLevel.trace => Icons.remove,
+      LogLevel.debug => Icons.bug_report,
+      LogLevel.info => Icons.info,
+      LogLevel.warning => Icons.warning,
+      LogLevel.error => Icons.error,
+      LogLevel.fatal => Icons.dangerous,
+    };
+  }
+
+  String _formatTime(DateTime time) {
+    return '${time.hour.toString().padLeft(2, '0')}:'
+        '${time.minute.toString().padLeft(2, '0')}:'
+        '${time.second.toString().padLeft(2, '0')}.'
+        '${time.millisecond.toString().padLeft(3, '0')}';
   }
 }

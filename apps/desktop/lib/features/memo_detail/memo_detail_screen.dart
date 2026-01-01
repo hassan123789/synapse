@@ -10,6 +10,9 @@ import 'package:synapse_core/synapse_core.dart';
 
 import '../../providers/memo_providers.dart';
 
+/// UI層のLogger
+final _logger = Logger.ui('MemoDetail');
+
 /// 会話詳細画面 - 全メッセージを表示
 class MemoDetailScreen extends ConsumerStatefulWidget {
   final AIMemo memo;
@@ -31,6 +34,11 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
   void initState() {
     super.initState();
     _memo = widget.memo;
+    _logger.info('Opened memo detail', data: {
+      'memoId': _memo.id,
+      'title': _memo.title,
+      'messageCount': _memo.messages.length,
+    });
   }
 
   @override
@@ -120,6 +128,7 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
 
   /// 色ラベル変更
   Future<void> _handleColorChange(MemoColor color) async {
+    _logger.debug('Color changed', data: {'memoId': _memo.id, 'color': color.name});
     final repo = ref.read(memoRepositoryProvider);
     await repo.updateColor(_memo.id, color);
     _updateMemo(_memo.copyWith(color: color));
@@ -128,6 +137,7 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
 
   /// アーカイブ切り替え
   Future<void> _handleToggleArchive() async {
+    _logger.info('Toggle archive', data: {'memoId': _memo.id, 'wasArchived': _memo.isArchived});
     final repo = ref.read(memoRepositoryProvider);
     await repo.toggleArchive(_memo.id);
     final newArchived = !_memo.isArchived;
@@ -146,6 +156,9 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
 
   /// Markdownファイルとしてエクスポート
   Future<void> _exportToMarkdown(BuildContext context) async {
+    _logger.info('Exporting memo to Markdown', data: {'memoId': _memo.id});
+    final stopwatch = Stopwatch()..start();
+
     final content = _generateMarkdownExport();
     final fileName = '${_memo.title.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_')}.md';
 
@@ -160,10 +173,20 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
       ],
     );
 
-    if (location == null) return;
+    if (location == null) {
+      _logger.debug('Export cancelled by user');
+      return;
+    }
 
     final file = File(location.path);
     await file.writeAsString(content);
+    stopwatch.stop();
+
+    _logger.info('Memo exported successfully', data: {
+      'path': location.path,
+      'sizeBytes': content.length,
+      'durationMs': stopwatch.elapsedMilliseconds,
+    });
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -626,9 +649,14 @@ class _MarkdownContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // コードブロックのシンタックスハイライト設定
-    final codeConfig = isDark
-        ? const PreConfig(theme: {'root': TextStyle(color: Colors.white70)})
-        : const PreConfig(theme: {'root': TextStyle(color: Colors.black87)});
+    // language が null の場合のエラーを防ぐため、language パラメータを 'text' に設定
+    final codeConfig = PreConfig(
+      theme: isDark
+          ? const {'root': TextStyle(color: Colors.white70)}
+          : const {'root': TextStyle(color: Colors.black87)},
+      // 言語が指定されていない場合のデフォルト（null エラー防止）
+      language: 'text',
+    );
 
     return MarkdownWidget(
       data: content,

@@ -15,5 +15,5 @@ export 'src/repositories/memo_repository.dart';
 export 'src/services/watcher_service.dart';
 export 'src/services/parser_service.dart';
 
-// Utils
-export 'src/utils/logger.dart';
+// Logging (professional logging system)
+export 'src/utils/logger/logging.dart';

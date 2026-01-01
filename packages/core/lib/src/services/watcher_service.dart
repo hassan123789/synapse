@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:watcher/watcher.dart';
 import 'package:path/path.dart' as p;
 
+import '../utils/logger/logging.dart';
+
 /// Configuration for file watching
 class WatcherConfig {
   final String path;
@@ -34,62 +36,93 @@ class WatcherService {
   final List<WatcherConfig> configs;
   final StreamController<FileChangeEvent> _controller =
       StreamController.broadcast();
+  final Logger _logger = Logger.watcher('WatcherService');
 
   final Map<String, DirectoryWatcher> _watchers = {};
   Timer? _debounceTimer;
   final Set<String> _pendingPaths = {};
 
-  WatcherService(this.configs);
+  WatcherService(this.configs) {
+    _logger.debug('Initialized with ${configs.length} configs');
+  }
 
   /// Stream of file change events
   Stream<FileChangeEvent> get changes => _controller.stream;
 
   /// Start watching all configured paths
   Future<void> start() async {
+    _logger.info('Starting file watchers', data: {
+      'configCount': configs.length,
+      'paths': configs.map((c) => c.path).toList(),
+    });
+
     for (final config in configs) {
       await _watchPath(config);
     }
+
+    _logger.info('All watchers started successfully');
   }
 
   Future<void> _watchPath(WatcherConfig config) async {
     final dir = Directory(config.path);
     if (!await dir.exists()) {
-      // Create directory if it doesn't exist
+      _logger.debug('Creating directory', data: {'path': config.path});
       await dir.create(recursive: true);
     }
 
     final watcher = DirectoryWatcher(config.path);
     _watchers[config.path] = watcher;
-
-    watcher.events.listen((event) {
-      // Filter by extension
-      final ext = p.extension(event.path).toLowerCase();
-      if (!config.extensions.contains(ext)) return;
-
-      // Debounce rapid changes
-      _pendingPaths.add(event.path);
-      _debounceTimer?.cancel();
-      _debounceTimer = Timer(config.debounce, () {
-        for (final path in _pendingPaths) {
-          _controller.add(FileChangeEvent(
-            path: path,
-            type: event.type,
-            timestamp: DateTime.now(),
-          ));
-        }
-        _pendingPaths.clear();
-      });
+    _logger.debug('Watcher created', data: {
+      'path': config.path,
+      'extensions': config.extensions,
     });
+
+    watcher.events.listen(
+      (event) {
+        // Filter by extension
+        final ext = p.extension(event.path).toLowerCase();
+        if (!config.extensions.contains(ext)) return;
+
+        _logger.trace('File event detected', data: {
+          'path': event.path,
+          'type': event.type.toString(),
+        });
+
+        // Debounce rapid changes
+        _pendingPaths.add(event.path);
+        _debounceTimer?.cancel();
+        _debounceTimer = Timer(config.debounce, () {
+          _logger.debug('Processing ${_pendingPaths.length} pending file changes');
+          for (final path in _pendingPaths) {
+            _controller.add(FileChangeEvent(
+              path: path,
+              type: event.type,
+              timestamp: DateTime.now(),
+            ));
+          }
+          _pendingPaths.clear();
+        });
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        _logger.error(
+          'Watcher error',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      },
+    );
   }
 
   /// Stop watching and cleanup
   Future<void> stop() async {
+    _logger.info('Stopping file watchers');
     _debounceTimer?.cancel();
     for (final watcher in _watchers.values) {
       // Watchers auto-cleanup when their streams are closed
     }
     _watchers.clear();
     await _controller.close();
+    _logger.debug('All watchers stopped');
   }
 
   /// Get default Copilot Chat paths based on platform

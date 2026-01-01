@@ -6,6 +6,9 @@ import 'package:synapse_core/synapse_core.dart';
 import '../data/database/database.dart';
 import '../data/repositories/drift_memo_repository.dart';
 
+/// Provider層のLogger
+final _logger = Logger('MemoProviders', category: LogCategory.general);
+
 /// ソートオプション
 enum MemoSortOption {
   updatedDesc('更新日（新しい順）'),
@@ -73,13 +76,25 @@ final memoRepositoryProvider = Provider<MemoRepository>((ref) {
 /// Watch all memos stream
 final memosStreamProvider = StreamProvider<List<AIMemo>>((ref) {
   final db = ref.watch(databaseProvider);
-  return db.watchAllMemos();
+  _logger.debug('Subscribing to memos stream');
+  return db.watchAllMemos().map((memos) {
+    _logger.trace('Memos stream update', data: {'count': memos.length});
+    return memos;
+  });
 });
 
 /// Memos state - refreshable
 final memosProvider = FutureProvider<List<AIMemo>>((ref) async {
+  _logger.debug('Fetching all memos');
+  final stopwatch = Stopwatch()..start();
   final repo = ref.watch(memoRepositoryProvider);
-  return repo.getAll();
+  final result = await repo.getAll();
+  stopwatch.stop();
+  _logger.debug('Fetched all memos', data: {
+    'count': result.length,
+    'durationMs': stopwatch.elapsedMilliseconds,
+  });
+  return result;
 });
 
 /// Pinned memos
@@ -127,7 +142,17 @@ final filteredMemosProvider = FutureProvider<List<AIMemo>>((ref) async {
   if (query.isEmpty) {
     return repo.getAll();
   }
-  return repo.search(query);
+
+  _logger.debug('Searching memos in DB', data: {'query': query});
+  final stopwatch = Stopwatch()..start();
+  final results = await repo.search(query);
+  stopwatch.stop();
+  _logger.debug('Search completed', data: {
+    'query': query,
+    'resultCount': results.length,
+    'durationMs': stopwatch.elapsedMilliseconds,
+  });
+  return results;
 });
 
 /// All tags

@@ -6,9 +6,11 @@ import 'package:path/path.dart' as p;
 import 'package:synapse_core/synapse_core.dart';
 
 import '../core/constants.dart';
-import '../services/logger_service.dart';
 import '../services/notification_service.dart';
 import 'memo_providers.dart';
+
+/// Logger for watcher operations
+final _logger = Logger.watcher('CopilotWatcher');
 
 /// Watcher service state
 enum WatcherState {
@@ -118,19 +120,19 @@ class CopilotWatcherService {
     try {
       final memo = await _parser.parseCopilotChat(filePath);
       if (memo == null) {
-        logger.debug('Parse returned null for: $filePath', tag: 'Watcher');
+        _logger.trace('Parse returned null for: $filePath');
         return false;
       }
 
       final sessionId = memo.source.sessionId;
       if (sessionId == null) {
-        logger.debug('No sessionId for: ${memo.title}', tag: 'Watcher');
+        _logger.debug('No sessionId for: ${memo.title}');
         return false;
       }
 
       // Skip if already processed
       if (_processedSessions.contains(sessionId)) {
-        logger.debug('Already processed in memory: $sessionId', tag: 'Watcher');
+        _logger.trace('Already processed in memory: $sessionId');
         return false;
       }
 
@@ -138,14 +140,17 @@ class CopilotWatcherService {
       final exists = await repository.existsBySessionId(sessionId);
       if (exists) {
         _processedSessions.add(sessionId);
-        logger.debug('Already in DB: $sessionId - ${memo.title}', tag: 'Watcher');
+        _logger.trace('Already in DB: $sessionId - ${memo.title}');
         return false;
       }
 
       // Save new memo
       await repository.save(memo);
       _processedSessions.add(sessionId);
-      logger.info('NEW memo saved: $sessionId - ${memo.title}', tag: 'Watcher');
+      _logger.info('NEW memo saved', data: {
+        'sessionId': sessionId,
+        'title': memo.title,
+      });
 
       // Queue notification for batching
       if (showNotification) {
@@ -153,7 +158,7 @@ class CopilotWatcherService {
       }
       return true;
     } catch (e, stackTrace) {
-      logger.error('Error processing $filePath', tag: 'Watcher', error: e, stackTrace: stackTrace);
+      _logger.error('Error processing file', error: e, stackTrace: stackTrace);
       return false;
     }
   }
@@ -213,9 +218,8 @@ class CopilotWatcherService {
           if (wasNew) count++;
         }
       }
-    } catch (e, stackTrace) {
-      logger.warning('Failed to scan directory: $dirPath', tag: 'Watcher');
-      logger.debug('Scan error details', tag: 'Watcher');
+    } catch (e) {
+      _logger.warning('Failed to scan directory', data: {'path': dirPath}, error: e);
     }
     return count;
   }
