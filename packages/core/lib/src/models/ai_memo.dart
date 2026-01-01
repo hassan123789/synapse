@@ -46,6 +46,7 @@ abstract class AIMemo with _$AIMemo {
 
     // Sync
     @Default(SyncStatus.local) SyncStatus syncStatus,
+    DateTime? lastSyncedAt,
   }) = _AIMemo;
 
   factory AIMemo.fromJson(Map<String, dynamic> json) =>

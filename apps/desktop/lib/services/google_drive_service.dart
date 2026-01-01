@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:crypto/crypto.dart';
 
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:synapse_core/synapse_core.dart';
@@ -67,6 +68,16 @@ class GoogleDriveService {
   SyncResult? _lastResult;
   final _stateController = StreamController<DriveSyncState>.broadcast();
 
+  // TODO(future): Delta Sync実装時に読み取りで使用
+  // ignore: unused_field
+  String? _lastUploadedHash;
+
+  // TODO(future): Delta Sync実装時に使用
+  // ignore: unused_field
+  String? _lastDownloadedHash;
+  // ignore: unused_field
+  DateTime? _lastSyncTime;
+
   /// 現在の同期状態
   DriveSyncState get state => _state;
 
@@ -82,6 +93,30 @@ class GoogleDriveService {
   void _setState(DriveSyncState newState) {
     _state = newState;
     _stateController.add(newState);
+  }
+
+  /// メモリストのコンテンツハッシュを計算（SHA-256）
+  ///
+  /// sessionIdでソートしてから計算することで、順序に依存しない一貫したハッシュを生成
+  String _computeContentHash(List<AIMemo> memos) {
+    // sessionIdでソートして順序を統一
+    final sortedMemos = List<AIMemo>.from(memos)
+      ..sort((a, b) {
+        final aKey = a.source.sessionId ?? a.id;
+        final bKey = b.source.sessionId ?? b.id;
+        return aKey.compareTo(bKey);
+      });
+
+    // ハッシュ計算用の文字列を生成（id, updatedAt, messagesLength のみ使用）
+    final buffer = StringBuffer();
+    for (final memo in sortedMemos) {
+      buffer.write('${memo.source.sessionId ?? memo.id}:');
+      buffer.write('${memo.updatedAt.millisecondsSinceEpoch}:');
+      buffer.write('${memo.messages.length};');
+    }
+
+    final bytes = utf8.encode(buffer.toString());
+    return sha256.convert(bytes).toString();
   }
 
   /// メモを Google Drive にアップロード
@@ -136,8 +171,10 @@ class GoogleDriveService {
         _logger.debug('Created new file in appDataFolder');
       }
 
-      // メタデータも保存
-      await _saveMetadata(driveApi, memos.length);
+      // メタデータも保存（contentHash含む）
+      final contentHash = _computeContentHash(memos);
+      await _saveMetadata(driveApi, memos.length, contentHash: contentHash);
+      _lastUploadedHash = contentHash;
 
       _setState(DriveSyncState.idle);
       _lastResult = SyncResult.success(uploadedCount: memos.length);
@@ -211,10 +248,10 @@ class GoogleDriveService {
 
   /// ローカルと Drive のメモをマージして同期
   ///
-  /// 戦略:
-  /// 1. Drive からダウンロード
-  /// 2. ローカルとマージ (updatedAt が新しい方を採用)
-  /// 3. マージ結果を Drive と ローカル両方に保存
+  /// 最適化戦略:
+  /// 1. まずメタデータをチェック（contentHash比較）
+  /// 2. ローカルに変更がなく、リモートも変更なしならスキップ
+  /// 3. 変更がある場合のみダウンロード→マージ→アップロード
   Future<List<AIMemo>?> syncMemos(List<AIMemo> localMemos) async {
     if (!isAvailable) {
       _logger.warning('Sync skipped: not signed in');
@@ -225,16 +262,55 @@ class GoogleDriveService {
       _setState(DriveSyncState.syncing);
       _logger.info('Starting sync with ${localMemos.length} local memos...');
 
+      // ローカルのハッシュを計算
+      final localHash = _computeContentHash(localMemos);
+      _logger.debug('Local content hash: ${localHash.substring(0, 16)}...');
+
+      // リモートメタデータを取得してハッシュ比較
+      final remoteMetadata = await getRemoteMetadata();
+      final remoteHash = remoteMetadata?['contentHash'] as String?;
+      _logger.debug('Remote content hash: ${remoteHash?.substring(0, 16) ?? 'null'}...');
+
+      // ローカルハッシュとリモートハッシュが一致 → 変更なし、完全スキップ
+      if (remoteHash != null && localHash == remoteHash) {
+        _logger.info('⚡ Sync skipped: no changes detected (local=$localHash == remote)');
+        _lastUploadedHash = localHash;
+        _setState(DriveSyncState.idle);
+        _lastResult = SyncResult.success(
+          uploadedCount: 0,
+          downloadedCount: 0,
+        );
+        return localMemos;
+      }
+
       // Drive からダウンロード
       final remoteMemos = await downloadMemos() ?? [];
       _logger.debug('Downloaded ${remoteMemos.length} remote memos');
+      final downloadedHash = _computeContentHash(remoteMemos);
 
       // マージ
       final merged = _mergeMemos(localMemos, remoteMemos);
+      final mergedHash = _computeContentHash(merged);
       _logger.debug('Merged result: ${merged.length} memos');
 
-      // Drive にアップロード
+      // マージ後のハッシュがリモートと同じなら、アップロードをスキップ
+      if (mergedHash == remoteHash) {
+        _logger.info('⚡ Upload skipped: merged result unchanged');
+        _lastDownloadedHash = downloadedHash;
+        _lastSyncTime = DateTime.now();
+        _setState(DriveSyncState.idle);
+        _lastResult = SyncResult.success(
+          uploadedCount: 0,
+          downloadedCount: remoteMemos.length,
+        );
+        return merged;
+      }
+
+      // Drive にアップロード（変更がある場合のみ）
       await uploadMemos(merged);
+      _lastUploadedHash = mergedHash;
+      _lastDownloadedHash = downloadedHash;
+      _lastSyncTime = DateTime.now();
 
       _setState(DriveSyncState.idle);
       _lastResult = SyncResult.success(
@@ -309,12 +385,17 @@ class GoogleDriveService {
     return null;
   }
 
-  /// メタデータを保存 (最終同期日時など)
-  Future<void> _saveMetadata(drive.DriveApi api, int memoCount) async {
+  /// メタデータを保存 (最終同期日時、コンテンツハッシュなど)
+  Future<void> _saveMetadata(
+    drive.DriveApi api,
+    int memoCount, {
+    String? contentHash,
+  }) async {
     try {
       final metadata = {
         'lastSync': DateTime.now().toIso8601String(),
         'memoCount': memoCount,
+        'contentHash': contentHash,
         'version': '1.0.0',
         'device': 'windows_desktop',
       };
