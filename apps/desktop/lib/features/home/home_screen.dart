@@ -144,12 +144,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
                       const SizedBox(height: 24),
 
                       // Sort and filter options
-                      Row(
-                        children: [
-                          const _SortDropdown(),
-                          const SizedBox(width: 16),
-                          const _FilterDropdown(),
-                        ],
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            const _SortDropdown(),
+                            const SizedBox(width: 16),
+                            const _SourceFilterDropdown(),
+                            const SizedBox(width: 16),
+                            const _DateRangeFilterDropdown(),
+                            const SizedBox(width: 16),
+                            const _FilterDropdown(),
+                          ],
+                        ),
                       ),
 
                       const SizedBox(height: 16),
@@ -165,26 +172,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
                           ),
                           data: (allMemos) {
                             // 検索フィルタリング
-                            final filtered = _filterMemos(allMemos, searchQuery);
+                            final searched = _filterMemos(allMemos, searchQuery);
 
-                            // アーカイブフィルタリング
-                            final filterOption = ref.watch(filterOptionProvider);
-                            final filteredByArchive = switch (filterOption) {
-                              MemoFilterOption.active => filtered.where((m) => !m.isArchived).toList(),
-                              MemoFilterOption.archived => filtered.where((m) => m.isArchived).toList(),
-                              MemoFilterOption.all => filtered,
-                            };
+                            // 全フィルターを適用
+                            final sourceFilter = ref.watch(sourceFilterProvider);
+                            final dateFilter = ref.watch(dateRangeFilterProvider);
+                            final archiveFilter = ref.watch(filterOptionProvider);
 
-                            if (filteredByArchive.isEmpty) {
+                            final filtered = applyAllFilters(
+                              searched,
+                              sourceFilter: sourceFilter,
+                              dateFilter: dateFilter,
+                              archiveFilter: archiveFilter,
+                            );
+
+                            if (filtered.isEmpty) {
                               return const EmptyMemoState();
                             }
 
                             // Apply sort
                             final sortOption = ref.watch(sortOptionProvider);
-                            final memos = sortMemos(filteredByArchive, sortOption);
+                            final memos = sortMemos(filtered, sortOption);
 
                             // アーカイブ表示時はピン止めセクションをスキップ
-                            if (filterOption == MemoFilterOption.archived) {
+                            if (archiveFilter == MemoFilterOption.archived) {
                               return CustomScrollView(
                                 cacheExtent: 500,
                                 slivers: [
@@ -524,6 +535,131 @@ class _FilterDropdown extends ConsumerWidget {
       MemoFilterOption.archived => Icons.archive,
       MemoFilterOption.all => Icons.all_inbox,
     };
+  }
+}
+
+/// ソース別フィルタードロップダウン
+class _SourceFilterDropdown extends ConsumerWidget {
+  const _SourceFilterDropdown();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentFilter = ref.watch(sourceFilterProvider);
+
+    return Row(
+      children: [
+        Icon(
+          Icons.source,
+          size: 18,
+          color: Theme.of(context).hintColor,
+        ),
+        const SizedBox(width: 8),
+        Text(
+          'ソース:',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).hintColor,
+              ),
+        ),
+        const SizedBox(width: 8),
+        DropdownButton<SourceFilterOption>(
+          value: currentFilter,
+          underline: const SizedBox.shrink(),
+          isDense: true,
+          borderRadius: BorderRadius.circular(8),
+          items: SourceFilterOption.values.map((option) {
+            return DropdownMenuItem(
+              value: option,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _getSourceIcon(option),
+                    size: 16,
+                    color: _getSourceColor(option),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    option.label,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+          onChanged: (value) {
+            if (value != null) {
+              _logger.debug('Source filter changed', data: {'option': value.name});
+              ref.read(sourceFilterProvider.notifier).set(value);
+            }
+          },
+        ),
+      ],
+    );
+  }
+
+  IconData _getSourceIcon(SourceFilterOption option) {
+    return switch (option) {
+      SourceFilterOption.all => Icons.all_inclusive,
+      SourceFilterOption.copilot => Icons.assistant,
+      SourceFilterOption.claudeDesktop => Icons.chat_bubble_outline,
+    };
+  }
+
+  Color _getSourceColor(SourceFilterOption option) {
+    return switch (option) {
+      SourceFilterOption.all => Colors.grey,
+      SourceFilterOption.copilot => Colors.blue,
+      SourceFilterOption.claudeDesktop => Colors.orange,
+    };
+  }
+}
+
+/// 日付範囲フィルタードロップダウン
+class _DateRangeFilterDropdown extends ConsumerWidget {
+  const _DateRangeFilterDropdown();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentFilter = ref.watch(dateRangeFilterProvider);
+
+    return Row(
+      children: [
+        Icon(
+          Icons.calendar_today,
+          size: 18,
+          color: Theme.of(context).hintColor,
+        ),
+        const SizedBox(width: 8),
+        Text(
+          '期間:',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).hintColor,
+              ),
+        ),
+        const SizedBox(width: 8),
+        DropdownButton<DateRangeFilterOption>(
+          value: currentFilter,
+          underline: const SizedBox.shrink(),
+          isDense: true,
+          borderRadius: BorderRadius.circular(8),
+          items: DateRangeFilterOption.values.map((option) {
+            return DropdownMenuItem(
+              value: option,
+              child: Text(
+                option.label,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            );
+          }).toList(),
+          onChanged: (value) {
+            if (value != null) {
+              _logger.debug('Date range filter changed', data: {'option': value.name});
+              ref.read(dateRangeFilterProvider.notifier).set(value);
+            }
+          },
+        ),
+      ],
+    );
   }
 }
 

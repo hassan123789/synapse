@@ -188,3 +188,106 @@ final memoCountProvider = FutureProvider<int>((ref) async {
   final db = ref.watch(databaseProvider);
   return db.getMemoCount();
 });
+
+// ===== ソース別フィルター =====
+
+/// ソースフィルターオプション
+enum SourceFilterOption {
+  all('すべて', null),
+  copilot('Copilot', AIPlatform.copilot),
+  claudeDesktop('Claude', AIPlatform.claudeDesktop);
+
+  final String label;
+  final AIPlatform? platform;
+  const SourceFilterOption(this.label, this.platform);
+}
+
+/// ソースフィルター Notifier
+class SourceFilterNotifier extends Notifier<SourceFilterOption> {
+  @override
+  SourceFilterOption build() => SourceFilterOption.all;
+
+  void set(SourceFilterOption option) => state = option;
+}
+
+/// ソースフィルター provider
+final sourceFilterProvider =
+    NotifierProvider<SourceFilterNotifier, SourceFilterOption>(
+        SourceFilterNotifier.new);
+
+// ===== 日付範囲フィルター =====
+
+/// 日付範囲フィルターオプション
+enum DateRangeFilterOption {
+  all('すべて'),
+  today('今日'),
+  thisWeek('今週'),
+  thisMonth('今月'),
+  last3Months('過去3ヶ月');
+
+  final String label;
+  const DateRangeFilterOption(this.label);
+
+  /// フィルター対象の開始日時を取得
+  DateTime? get startDate {
+    final now = DateTime.now();
+    return switch (this) {
+      DateRangeFilterOption.all => null,
+      DateRangeFilterOption.today => DateTime(now.year, now.month, now.day),
+      DateRangeFilterOption.thisWeek =>
+        DateTime(now.year, now.month, now.day).subtract(
+          Duration(days: now.weekday - 1),
+        ),
+      DateRangeFilterOption.thisMonth => DateTime(now.year, now.month, 1),
+      DateRangeFilterOption.last3Months =>
+        DateTime(now.year, now.month - 2, 1),
+    };
+  }
+}
+
+/// 日付範囲フィルター Notifier
+class DateRangeFilterNotifier extends Notifier<DateRangeFilterOption> {
+  @override
+  DateRangeFilterOption build() => DateRangeFilterOption.all;
+
+  void set(DateRangeFilterOption option) => state = option;
+}
+
+/// 日付範囲フィルター provider
+final dateRangeFilterProvider =
+    NotifierProvider<DateRangeFilterNotifier, DateRangeFilterOption>(
+        DateRangeFilterNotifier.new);
+
+// ===== 統合フィルタリング関数 =====
+
+/// すべてのフィルターを適用
+List<AIMemo> applyAllFilters(
+  List<AIMemo> memos, {
+  required SourceFilterOption sourceFilter,
+  required DateRangeFilterOption dateFilter,
+  required MemoFilterOption archiveFilter,
+}) {
+  var result = memos;
+
+  // ソースフィルター
+  if (sourceFilter.platform != null) {
+    result = result
+        .where((m) => m.source.platform == sourceFilter.platform)
+        .toList();
+  }
+
+  // 日付範囲フィルター
+  final startDate = dateFilter.startDate;
+  if (startDate != null) {
+    result = result.where((m) => m.updatedAt.isAfter(startDate)).toList();
+  }
+
+  // アーカイブフィルター
+  result = switch (archiveFilter) {
+    MemoFilterOption.active => result.where((m) => !m.isArchived).toList(),
+    MemoFilterOption.archived => result.where((m) => m.isArchived).toList(),
+    MemoFilterOption.all => result,
+  };
+
+  return result;
+}
