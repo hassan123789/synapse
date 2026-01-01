@@ -31,7 +31,7 @@ class ClaudeDesktopImportNotifier extends AsyncNotifier<ImportResult?> {
   @override
   Future<ImportResult?> build() async => null;
 
-  /// ファイルからインポートを実行
+  /// ファイルからインポートを実行（スマートマージ対応）
   Future<ImportResult> importFromFile(String filePath) async {
     state = const AsyncLoading();
 
@@ -41,14 +41,16 @@ class ClaudeDesktopImportNotifier extends AsyncNotifier<ImportResult?> {
       final service = ref.read(claudeDesktopImportServiceProvider);
       final db = ref.read(databaseProvider);
 
-      // 既存のセッションIDを取得（重複防止）
+      // 既存のメモデータを取得（ID → updated_at のマップ）
       final existingMemos = await db.getAllMemos();
-      final existingSessionIds = existingMemos
-          .where((m) => m.source.platform == AIPlatform.claudeDesktop)
-          .map((m) => m.id)
-          .toSet();
+      final existingMemoData = <String, DateTime>{};
+      for (final memo in existingMemos) {
+        if (memo.source.platform == AIPlatform.claudeDesktop) {
+          existingMemoData[memo.id] = memo.updatedAt;
+        }
+      }
 
-      _logger.debug('Found ${existingSessionIds.length} existing Claude memos');
+      _logger.debug('Found ${existingMemoData.length} existing Claude memos');
 
       // ファイルを検証
       final isValid = await service.validateFile(filePath);
@@ -58,24 +60,37 @@ class ClaudeDesktopImportNotifier extends AsyncNotifier<ImportResult?> {
         return result;
       }
 
-      // インポート実行
+      // インポート実行（スマートマージ）
       final result = await service.importFromFile(
         filePath,
-        existingSessionIds: existingSessionIds,
+        existingMemoData: existingMemoData,
       );
 
-      if (result.success && result.memos.isNotEmpty) {
-        // データベースに保存
-        _logger.info('Saving ${result.memos.length} memos to database');
-        await db.saveAllMemos(result.memos);
+      if (result.success) {
+        // 新規メモを保存
+        if (result.newMemos.isNotEmpty) {
+          _logger.info('Saving ${result.newMemos.length} new memos');
+          await db.saveAllMemos(result.newMemos);
+        }
+
+        // 更新メモを保存（既存を上書き）
+        if (result.updatedMemos.isNotEmpty) {
+          _logger.info('Updating ${result.updatedMemos.length} existing memos');
+          await db.saveAllMemos(result.updatedMemos);
+        }
 
         // メモ一覧を更新
-        ref.invalidate(memosProvider);
-        ref.invalidate(memosStreamProvider);
+        if (result.memos.isNotEmpty) {
+          ref.invalidate(memosProvider);
+          ref.invalidate(memosStreamProvider);
+        }
       }
 
       state = AsyncData(result);
-      _logger.info('Import completed: ${result.memos.length} imported, ${result.skippedCount} skipped');
+      _logger.info(
+        'Import completed: ${result.newMemos.length} new, '
+        '${result.updatedMemos.length} updated, ${result.skippedCount} skipped',
+      );
 
       return result;
     } catch (e, stack) {

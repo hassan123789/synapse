@@ -80,21 +80,31 @@ class ImportProgress {
 /// インポート結果
 class ImportResult {
   final bool success;
-  final List<AIMemo> memos;
-  final int skippedCount;
+  final List<AIMemo> newMemos;      // 新規追加
+  final List<AIMemo> updatedMemos;  // 更新（メッセージ増加）
+  final int skippedCount;           // スキップ（変更なし）
   final String? error;
 
   const ImportResult({
     required this.success,
-    this.memos = const [],
+    this.newMemos = const [],
+    this.updatedMemos = const [],
     this.skippedCount = 0,
     this.error,
   });
 
-  factory ImportResult.success(List<AIMemo> memos, {int skippedCount = 0}) =>
+  /// 全メモ（新規 + 更新）
+  List<AIMemo> get memos => [...newMemos, ...updatedMemos];
+
+  factory ImportResult.success({
+    List<AIMemo> newMemos = const [],
+    List<AIMemo> updatedMemos = const [],
+    int skippedCount = 0,
+  }) =>
       ImportResult(
         success: true,
-        memos: memos,
+        newMemos: newMemos,
+        updatedMemos: updatedMemos,
         skippedCount: skippedCount,
       );
 
@@ -162,9 +172,10 @@ class ClaudeDesktopImportService {
   /// conversations.json をインポート
   ///
   /// 大きなファイルは Isolate で処理して UI をブロックしない
+  /// [existingMemoData] は既存メモの Map<ID, updated_at>
   Future<ImportResult> importFromFile(
     String filePath, {
-    Set<String>? existingSessionIds,
+    Map<String, DateTime>? existingMemoData,
   }) async {
     try {
       _updateProgress(ImportProgress(
@@ -186,37 +197,45 @@ class ClaudeDesktopImportService {
       _updateProgress(_progress.copyWith(state: ImportState.parsing));
 
       // 大きなファイルは Isolate で処理
-      final List<AIMemo> memos;
+      final List<AIMemo> newMemos;
+      final List<AIMemo> updatedMemos;
       int skippedCount = 0;
 
       if (fileSize > 5 * 1024 * 1024) {
         // 5MB以上は Isolate で処理
         _logger.debug('Using Isolate for large file');
-        final result = await _parseInIsolate(filePath, existingSessionIds);
-        memos = result.$1;
-        skippedCount = result.$2;
+        final result = await _parseInIsolate(filePath, existingMemoData);
+        newMemos = result.$1;
+        updatedMemos = result.$2;
+        skippedCount = result.$3;
       } else {
         // 小さいファイルはメインスレッドで処理
         final content = await file.readAsString();
-        final result = _parseConversationsJson(content, existingSessionIds);
-        memos = result.$1;
-        skippedCount = result.$2;
+        final result = _parseConversationsJson(content, existingMemoData);
+        newMemos = result.$1;
+        updatedMemos = result.$2;
+        skippedCount = result.$3;
       }
 
+      final totalImported = newMemos.length + updatedMemos.length;
       _updateProgress(_progress.copyWith(
         state: ImportState.completed,
-        totalConversations: memos.length + skippedCount,
-        processedConversations: memos.length + skippedCount,
-        importedMemos: memos.length,
+        totalConversations: totalImported + skippedCount,
+        processedConversations: totalImported + skippedCount,
+        importedMemos: totalImported,
         skippedMemos: skippedCount,
         completedAt: DateTime.now(),
       ));
 
       _logger.info(
-        'Import completed: ${memos.length} imported, $skippedCount skipped',
+        'Import completed: ${newMemos.length} new, ${updatedMemos.length} updated, $skippedCount skipped',
       );
 
-      return ImportResult.success(memos, skippedCount: skippedCount);
+      return ImportResult.success(
+        newMemos: newMemos,
+        updatedMemos: updatedMemos,
+        skippedCount: skippedCount,
+      );
     } catch (e, stack) {
       _logger.error('Import failed', error: e, stackTrace: stack);
       _updateProgress(_progress.copyWith(
@@ -229,17 +248,22 @@ class ClaudeDesktopImportService {
   }
 
   /// Isolate でパース処理を実行
-  Future<(List<AIMemo>, int)> _parseInIsolate(
+  Future<(List<AIMemo>, List<AIMemo>, int)> _parseInIsolate(
     String filePath,
-    Set<String>? existingSessionIds,
+    Map<String, DateTime>? existingMemoData,
   ) async {
     final receivePort = ReceivePort();
+
+    // DateTime を ISO 8601 文字列に変換（Isolate間転送用）
+    final existingDataForIsolate = existingMemoData?.map(
+      (key, value) => MapEntry(key, value.toIso8601String()),
+    );
 
     await Isolate.spawn(
       _isolateParser,
       (
         filePath,
-        existingSessionIds?.toList(),
+        existingDataForIsolate,
         receivePort.sendPort,
       ),
     );
@@ -253,32 +277,42 @@ class ClaudeDesktopImportService {
 
     // JSON文字列として受信し、デコード
     final data = jsonDecode(result as String) as Map<String, dynamic>;
-    final memosJson = data['memos'] as List;
+    final newMemosJson = data['newMemos'] as List;
+    final updatedMemosJson = data['updatedMemos'] as List;
     final skipped = data['skipped'] as int;
 
-    final memos = memosJson
+    final newMemos = newMemosJson
+        .map((json) => AIMemo.fromJson(json as Map<String, dynamic>))
+        .toList();
+    final updatedMemos = updatedMemosJson
         .map((json) => AIMemo.fromJson(json as Map<String, dynamic>))
         .toList();
 
-    return (memos, skipped);
+    return (newMemos, updatedMemos, skipped);
   }
 
   /// Isolate 用のパーサー関数
   static void _isolateParser(
-    (String, List<String>?, SendPort) args,
+    (String, Map<String, String>?, SendPort) args,
   ) {
-    final (filePath, existingIds, sendPort) = args;
+    final (filePath, existingDataStrings, sendPort) = args;
 
     try {
       final file = File(filePath);
       final content = file.readAsStringSync();
-      final existingSet = existingIds?.toSet();
 
-      final (memos, skipped) = _parseConversationsJson(content, existingSet);
+      // ISO 8601 文字列を DateTime に復元
+      final existingMemoData = existingDataStrings?.map(
+        (key, value) => MapEntry(key, DateTime.parse(value)),
+      );
+
+      final (newMemos, updatedMemos, skipped) =
+          _parseConversationsJson(content, existingMemoData);
 
       // AIMemo を JSON 文字列に変換して送信（Isolate 間でオブジェクト共有不可）
       final jsonString = jsonEncode({
-        'memos': memos.map((m) => m.toJson()).toList(),
+        'newMemos': newMemos.map((m) => m.toJson()).toList(),
+        'updatedMemos': updatedMemos.map((m) => m.toJson()).toList(),
         'skipped': skipped,
       });
       sendPort.send(jsonString);
@@ -287,36 +321,71 @@ class ClaudeDesktopImportService {
     }
   }
 
-  /// JSON をパースして AIMemo リストに変換
-  static (List<AIMemo>, int) _parseConversationsJson(
+  /// JSON をパースして AIMemo リストに変換（スマートマージ対応）
+  ///
+  /// [existingMemoData] は既存メモの Map<ID, updated_at>
+  /// - 新規: IDが存在しない
+  /// - 更新: IDが存在し、updated_at が新しい
+  /// - スキップ: IDが存在し、updated_at が同じか古い
+  static (List<AIMemo>, List<AIMemo>, int) _parseConversationsJson(
     String content,
-    Set<String>? existingSessionIds,
+    Map<String, DateTime>? existingMemoData,
   ) {
     final List<dynamic> conversations = jsonDecode(content);
-    final memos = <AIMemo>[];
+    final newMemos = <AIMemo>[];
+    final updatedMemos = <AIMemo>[];
     var skipped = 0;
 
     for (final conv in conversations) {
       final convMap = conv as Map<String, dynamic>;
       final uuid = convMap['uuid'] as String?;
+      final chatMessages = convMap['chat_messages'] as List? ?? [];
+      final updatedAtStr = convMap['updated_at'] as String?;
 
-      // 既存のセッションIDをスキップ
-      if (uuid != null &&
-          existingSessionIds != null &&
-          existingSessionIds.contains(uuid)) {
+      // メッセージがない会話はスキップ
+      if (chatMessages.isEmpty) {
         skipped++;
         continue;
       }
 
+      // スマートマージ判定（updated_at で比較、秒単位で比較して精度問題を回避）
+      if (uuid != null && existingMemoData != null && existingMemoData.containsKey(uuid)) {
+        final existingUpdatedAt = existingMemoData[uuid]!;
+        final newUpdatedAt = updatedAtStr != null
+            ? DateTime.tryParse(updatedAtStr)
+            : null;
+
+        // 秒単位で比較（ミリ秒/マイクロ秒の精度差を無視）
+        final existingSeconds = existingUpdatedAt.millisecondsSinceEpoch ~/ 1000;
+        final newSeconds = newUpdatedAt != null
+            ? newUpdatedAt.millisecondsSinceEpoch ~/ 1000
+            : 0;
+
+        if (newUpdatedAt != null && newSeconds > existingSeconds) {
+          // updated_at が新しい → 更新対象
+          final memo = _convertToMemo(convMap);
+          if (memo != null) {
+            updatedMemos.add(memo);
+          } else {
+            skipped++;
+          }
+        } else {
+          // updated_at が同じか古い → スキップ
+          skipped++;
+        }
+        continue;
+      }
+
+      // 新規メモ
       final memo = _convertToMemo(convMap);
       if (memo != null) {
-        memos.add(memo);
+        newMemos.add(memo);
       } else {
         skipped++;
       }
     }
 
-    return (memos, skipped);
+    return (newMemos, updatedMemos, skipped);
   }
 
   /// 単一の会話を AIMemo に変換

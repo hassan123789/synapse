@@ -774,12 +774,31 @@ class _ClaudeDesktopImportSectionState
 
   Widget _buildResultTile(ImportResult result, ThemeData theme) {
     if (result.success) {
+      // 結果サマリーを構築
+      final parts = <String>[];
+      if (result.newMemos.isNotEmpty) {
+        parts.add('${result.newMemos.length} 件追加');
+      }
+      if (result.updatedMemos.isNotEmpty) {
+        parts.add('${result.updatedMemos.length} 件更新');
+      }
+      if (result.skippedCount > 0) {
+        parts.add('${result.skippedCount} 件スキップ');
+      }
+
+      final totalImported = result.newMemos.length + result.updatedMemos.length;
+
       return ListTile(
-        leading: const Icon(Icons.check_circle, color: Colors.green),
-        title: Text('${result.memos.length} 件インポート完了'),
-        subtitle: result.skippedCount > 0
-            ? Text('${result.skippedCount} 件スキップ（既存または無効）')
-            : null,
+        leading: Icon(
+          totalImported > 0 ? Icons.check_circle : Icons.info_outline,
+          color: totalImported > 0 ? Colors.green : Colors.blue,
+        ),
+        title: Text(
+          totalImported > 0
+              ? '$totalImported 件インポート完了'
+              : '変更なし',
+        ),
+        subtitle: parts.isNotEmpty ? Text(parts.join(' / ')) : null,
         trailing: TextButton(
           onPressed: () {
             ref.read(claudeDesktopImportProvider.notifier).reset();
