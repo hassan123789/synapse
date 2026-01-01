@@ -602,6 +602,7 @@ class _SourceFilterDropdown extends ConsumerWidget {
       SourceFilterOption.all => Icons.all_inclusive,
       SourceFilterOption.copilot => Icons.assistant,
       SourceFilterOption.claudeDesktop => Icons.chat_bubble_outline,
+      SourceFilterOption.chatgpt => Icons.smart_toy,
     };
   }
 
@@ -610,6 +611,7 @@ class _SourceFilterDropdown extends ConsumerWidget {
       SourceFilterOption.all => Colors.grey,
       SourceFilterOption.copilot => Colors.blue,
       SourceFilterOption.claudeDesktop => Colors.orange,
+      SourceFilterOption.chatgpt => Colors.teal,
     };
   }
 }

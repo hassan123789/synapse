@@ -195,7 +195,8 @@ final memoCountProvider = FutureProvider<int>((ref) async {
 enum SourceFilterOption {
   all('すべて', null),
   copilot('Copilot', AIPlatform.copilot),
-  claudeDesktop('Claude', AIPlatform.claudeDesktop);
+  claudeDesktop('Claude', AIPlatform.claudeDesktop),
+  chatgpt('ChatGPT', AIPlatform.chatgptWeb);
 
   final String label;
   final AIPlatform? platform;

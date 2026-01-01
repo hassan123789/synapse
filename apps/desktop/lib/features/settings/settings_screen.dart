@@ -9,6 +9,7 @@ import '../../providers/import_providers.dart';
 import '../../providers/memo_providers.dart';
 import '../../providers/sync_providers.dart';
 import '../../services/auto_start_service.dart';
+import '../../services/chatgpt_import_service.dart';
 import '../../services/claude_desktop_import_service.dart';
 import '../../services/google_auth_service.dart';
 import '../../services/google_drive_service.dart';
@@ -172,6 +173,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _buildSectionHeader(context, 'Claude Desktop インポート', Icons.chat_bubble_outline),
           const SizedBox(height: 8),
           const _ClaudeDesktopImportSection(),
+
+          const SizedBox(height: 24),
+
+          // ChatGPT Import Section
+          _buildSectionHeader(context, 'ChatGPT インポート', Icons.smart_toy),
+          const SizedBox(height: 8),
+          const _ChatGPTImportSection(),
 
           const SizedBox(height: 24),
 
@@ -850,6 +858,264 @@ class _ClaudeDesktopImportSectionState
 
       final importResult = await ref
           .read(claudeDesktopImportProvider.notifier)
+          .importFromFile(filePath);
+
+      if (mounted) {
+        setState(() => _isImporting = false);
+
+        // 結果をスナックバーでも表示
+        final messenger = ScaffoldMessenger.of(context);
+        if (importResult.success) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                '${importResult.memos.length} 件のメモをインポートしました',
+              ),
+              backgroundColor: Colors.green,
+            ),
+          );
+        } else {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text('インポート失敗: ${importResult.error}'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isImporting = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('エラー: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+}
+
+/// ChatGPT インポートセクション
+class _ChatGPTImportSection extends ConsumerStatefulWidget {
+  const _ChatGPTImportSection();
+
+  @override
+  ConsumerState<_ChatGPTImportSection> createState() =>
+      _ChatGPTImportSectionState();
+}
+
+class _ChatGPTImportSectionState extends ConsumerState<_ChatGPTImportSection> {
+  bool _isImporting = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final importResult = ref.watch(chatGPTImportProvider);
+    final chatGPTMemoCount = ref.watch(chatGPTMemoCountProvider);
+    final progress = ref.watch(chatGPTImportProgressProvider);
+
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 説明セクション
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      size: 20,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'ChatGPT からチャット履歴をインポート',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '1. chatgpt.com → 左上の自分の名前 → 設定\n'
+                  '2. データコントロール → データをエクスポート\n'
+                  '3. メールで届いたダウンロードリンクからZIPを取得\n'
+                  '4. 解凍して conversations.json を選択',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.hintColor,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _openChatGPTSettings,
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('ブラウザで設定を開く'),
+                ),
+              ],
+            ),
+          ),
+
+          const Divider(height: 1),
+
+          // インポート済みメモ数
+          chatGPTMemoCount.when(
+            loading: () => const ListTile(
+              leading: Icon(Icons.article),
+              title: Text('インポート済みメモ'),
+              trailing: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+            error: (e, _) => ListTile(
+              leading: const Icon(Icons.error, color: Colors.red),
+              title: const Text('エラー'),
+              subtitle: Text(e.toString()),
+            ),
+            data: (count) => ListTile(
+              leading: const Icon(Icons.article),
+              title: const Text('インポート済みメモ'),
+              trailing: Text(
+                '$count 件',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: count > 0 ? Colors.green : theme.hintColor,
+                  fontWeight: count > 0 ? FontWeight.bold : null,
+                ),
+              ),
+            ),
+          ),
+
+          const Divider(height: 1),
+
+          // インポートボタン / 進捗表示
+          if (_isImporting || progress.isActive)
+            _buildProgressTile(progress, theme)
+          else
+            ListTile(
+              leading: const Icon(Icons.file_upload),
+              title: const Text('ファイルを選択してインポート'),
+              subtitle: const Text('conversations.json を選択'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: _pickAndImportFile,
+            ),
+
+          // 結果表示
+          if (importResult.hasValue && importResult.value != null) ...[
+            const Divider(height: 1),
+            _buildResultTile(importResult.value!, theme),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProgressTile(ChatGPTImportProgress progress, ThemeData theme) {
+    final stateText = switch (progress.state) {
+      ChatGPTImportState.reading => 'ファイル読み込み中...',
+      ChatGPTImportState.parsing => 'データ解析中...',
+      ChatGPTImportState.importing => 'インポート中...',
+      _ => '処理中...',
+    };
+
+    return ListTile(
+      leading: const SizedBox(
+        width: 24,
+        height: 24,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      ),
+      title: Text(stateText),
+      subtitle: progress.totalConversations > 0
+          ? LinearProgressIndicator(value: progress.progressPercent)
+          : null,
+    );
+  }
+
+  Widget _buildResultTile(ChatGPTImportResult result, ThemeData theme) {
+    if (result.success) {
+      // 結果サマリーを構築
+      final parts = <String>[];
+      if (result.newMemos.isNotEmpty) {
+        parts.add('${result.newMemos.length} 件追加');
+      }
+      if (result.updatedMemos.isNotEmpty) {
+        parts.add('${result.updatedMemos.length} 件更新');
+      }
+      if (result.skippedCount > 0) {
+        parts.add('${result.skippedCount} 件スキップ');
+      }
+
+      final totalImported = result.newMemos.length + result.updatedMemos.length;
+
+      return ListTile(
+        leading: Icon(
+          totalImported > 0 ? Icons.check_circle : Icons.info_outline,
+          color: totalImported > 0 ? Colors.green : Colors.blue,
+        ),
+        title: Text(
+          totalImported > 0
+              ? '$totalImported 件インポート完了'
+              : '変更なし',
+        ),
+        subtitle: parts.isNotEmpty ? Text(parts.join(' / ')) : null,
+        trailing: TextButton(
+          onPressed: () {
+            ref.read(chatGPTImportProvider.notifier).reset();
+          },
+          child: const Text('閉じる'),
+        ),
+      );
+    } else {
+      return ListTile(
+        leading: const Icon(Icons.error, color: Colors.red),
+        title: const Text('インポート失敗'),
+        subtitle: Text(result.error ?? '不明なエラー'),
+        trailing: TextButton(
+          onPressed: () {
+            ref.read(chatGPTImportProvider.notifier).reset();
+          },
+          child: const Text('閉じる'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _openChatGPTSettings() async {
+    // ChatGPT のデータエクスポート設定ページをブラウザで開く
+    final url = Uri.parse('https://chatgpt.com/#settings/DataControls');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  Future<void> _pickAndImportFile() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['json'],
+        dialogTitle: 'ChatGPT のエクスポートファイルを選択',
+      );
+
+      if (result == null || result.files.isEmpty) {
+        return;
+      }
+
+      final filePath = result.files.first.path;
+      if (filePath == null) {
+        return;
+      }
+
+      setState(() => _isImporting = true);
+
+      final importResult = await ref
+          .read(chatGPTImportProvider.notifier)
           .importFromFile(filePath);
 
       if (mounted) {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_core/synapse_core.dart';
 
+import '../services/chatgpt_import_service.dart';
 import '../services/claude_desktop_import_service.dart';
 import 'memo_providers.dart';
 
@@ -118,5 +119,121 @@ final claudeDesktopMemoCountProvider = FutureProvider<int>((ref) async {
   final memos = await ref.watch(memosProvider.future);
   return memos
       .where((m) => m.source.platform == AIPlatform.claudeDesktop)
+      .length;
+});
+
+// ========================================
+// ChatGPT Import Providers
+// ========================================
+
+/// ChatGPT インポートサービスのプロバイダー
+final chatGPTImportServiceProvider = Provider<ChatGPTImportService>((ref) {
+  return ChatGPTImportService.instance;
+});
+
+/// ChatGPT インポート進捗のストリームプロバイダー
+final chatGPTImportProgressStreamProvider = StreamProvider<ChatGPTImportProgress>((ref) {
+  final service = ref.watch(chatGPTImportServiceProvider);
+  return service.progressStream;
+});
+
+/// 現在のChatGPTインポート進捗
+final chatGPTImportProgressProvider = Provider<ChatGPTImportProgress>((ref) {
+  final asyncProgress = ref.watch(chatGPTImportProgressStreamProvider);
+  return asyncProgress.value ?? const ChatGPTImportProgress();
+});
+
+/// ChatGPT インポート処理を実行する Notifier
+class ChatGPTImportNotifier extends AsyncNotifier<ChatGPTImportResult?> {
+  @override
+  Future<ChatGPTImportResult?> build() async => null;
+
+  /// ファイルからインポートを実行（スマートマージ対応）
+  Future<ChatGPTImportResult> importFromFile(String filePath) async {
+    state = const AsyncLoading();
+
+    try {
+      _logger.info('Starting ChatGPT import from: $filePath');
+
+      final service = ref.read(chatGPTImportServiceProvider);
+      final db = ref.read(databaseProvider);
+
+      // 既存のメモデータを取得（ID → updated_at のマップ）
+      final existingMemos = await db.getAllMemos();
+      final existingMemoData = <String, DateTime>{};
+      for (final memo in existingMemos) {
+        if (memo.source.platform == AIPlatform.chatgptWeb) {
+          existingMemoData[memo.id] = memo.updatedAt;
+        }
+      }
+
+      _logger.debug('Found ${existingMemoData.length} existing ChatGPT memos');
+
+      // ファイルを検証
+      final isValid = await service.validateFile(filePath);
+      if (!isValid) {
+        final result = ChatGPTImportResult.failure('無効なファイル形式です');
+        state = AsyncData(result);
+        return result;
+      }
+
+      // インポート実行（スマートマージ）
+      final result = await service.importFromFile(
+        filePath,
+        existingMemoData: existingMemoData,
+      );
+
+      if (result.success) {
+        // 新規メモを保存
+        if (result.newMemos.isNotEmpty) {
+          _logger.info('Saving ${result.newMemos.length} new ChatGPT memos');
+          await db.saveAllMemos(result.newMemos);
+        }
+
+        // 更新メモを保存（既存を上書き）
+        if (result.updatedMemos.isNotEmpty) {
+          _logger.info('Updating ${result.updatedMemos.length} existing ChatGPT memos');
+          await db.saveAllMemos(result.updatedMemos);
+        }
+
+        // メモ一覧を更新
+        if (result.memos.isNotEmpty) {
+          ref.invalidate(memosProvider);
+          ref.invalidate(memosStreamProvider);
+        }
+      }
+
+      state = AsyncData(result);
+      _logger.info(
+        'ChatGPT import completed: ${result.newMemos.length} new, '
+        '${result.updatedMemos.length} updated, ${result.skippedCount} skipped',
+      );
+
+      return result;
+    } catch (e, stack) {
+      _logger.error('ChatGPT import failed', error: e, stackTrace: stack);
+      final result = ChatGPTImportResult.failure(e.toString());
+      state = AsyncData(result);
+      return result;
+    }
+  }
+
+  /// 結果をリセット
+  void reset() {
+    state = const AsyncData(null);
+  }
+}
+
+/// ChatGPT インポート処理のプロバイダー
+final chatGPTImportProvider =
+    AsyncNotifierProvider<ChatGPTImportNotifier, ChatGPTImportResult?>(
+  ChatGPTImportNotifier.new,
+);
+
+/// ChatGPT メモ数のプロバイダー
+final chatGPTMemoCountProvider = FutureProvider<int>((ref) async {
+  final memos = await ref.watch(memosProvider.future);
+  return memos
+      .where((m) => m.source.platform == AIPlatform.chatgptWeb)
       .length;
 });
