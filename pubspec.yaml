@@ -8,5 +8,6 @@ environment:
 
 workspace:
   - apps/desktop
+  - apps/web
   - packages/core
   - packages/ui

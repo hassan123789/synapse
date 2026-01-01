@@ -1,0 +1,60 @@
+name: synapse_web
+description: Synapse - AI Memos Web App
+
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.10.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Workspace packages
+  synapse_core:
+    path: ../../packages/core
+  synapse_ui:
+    path: ../../packages/ui
+
+  # State management
+  flutter_riverpod: ^3.1.0
+  riverpod_annotation: ^4.0.0
+
+  # Database (Web compatible via sql.js)
+  drift: ^2.30.0
+
+  # Web-specific storage
+  shared_preferences: ^2.5.3
+
+  # HTTP & API
+  http: ^1.4.0
+  googleapis: ^15.0.0
+  googleapis_auth: ^2.0.0
+
+  # URL handling
+  url_launcher: ^6.3.1
+
+  # Hash computation
+  crypto: ^3.0.6
+
+  # Markdown rendering
+  markdown_widget: ^2.3.2+8
+
+  # Icons
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+  # Code generation
+  build_runner: ^2.10.4
+  drift_dev: ^2.30.0
+  riverpod_generator: ^4.0.0
+
+flutter:
+  uses-material-design: true

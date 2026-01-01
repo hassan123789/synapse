@@ -33,6 +33,18 @@ scripts:
     packageFilters:
       dirExists: windows
 
+  run:web:
+    description: Run the web app
+    run: flutter run -d chrome
+    packageFilters:
+      dirExists: web
+
+  build:web:
+    description: Build web app for production
+    run: flutter build web --release
+    packageFilters:
+      dirExists: web
+
   gen:
     description: Run build_runner for code generation
     run: melos exec -- dart run build_runner build --delete-conflicting-outputs
