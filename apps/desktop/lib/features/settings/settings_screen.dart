@@ -309,6 +309,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _showDeleteConfirmation(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -344,14 +345,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ref.invalidate(memosStreamProvider);
       ref.invalidate(memoCountProvider);
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('$count 件のメモを削除しました'),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('$count 件のメモを削除しました'),
+          backgroundColor: Colors.green,
+        ),
+      );
     }
   }
 
@@ -437,15 +437,11 @@ class _GoogleDriveSyncSectionState
               },
             ),
             const Divider(height: 1),
-            // 同期状態
+            // 同期状態 - loading 時は現在の状態を表示
             syncState.when(
-              loading: () => const ListTile(
-                leading: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                title: Text('同期中...'),
+              loading: () => _buildSyncStatusTile(
+                ref.read(currentSyncStateProvider),
+                theme,
               ),
               error: (e, _) => ListTile(
                 leading: const Icon(Icons.cloud_off, color: Colors.red),

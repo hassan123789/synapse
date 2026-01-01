@@ -9,7 +9,6 @@ import '../../core/constants.dart';
 import '../../providers/memo_providers.dart';
 import '../../providers/watcher_providers.dart';
 import '../memo_detail/memo_detail_screen.dart';
-import '../settings/settings_screen.dart';
 import 'widgets/title_bar.dart';
 
 /// UI層のLogger
@@ -71,12 +70,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
   void onWindowClose() async {
     // Hide to tray instead of closing
     await windowManager.hide();
-  }
-
-  void _openSettings() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const SettingsScreen()),
-    );
   }
 
   @override

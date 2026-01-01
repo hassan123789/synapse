@@ -14,8 +14,17 @@ final googleAuthProvider =
 );
 
 /// Google Drive 同期状態の Provider
+/// 初期値は idle、その後はストリームを監視
 final driveSyncStateProvider = StreamProvider<DriveSyncState>((ref) {
-  return GoogleDriveService.instance.stateStream;
+  // 初期値として idle を返す
+  return Stream.value(GoogleDriveService.instance.state)
+      .asyncExpand((_) => GoogleDriveService.instance.stateStream)
+      .asBroadcastStream();
+});
+
+/// 同期状態（シンプルバージョン）
+final currentSyncStateProvider = Provider<DriveSyncState>((ref) {
+  return GoogleDriveService.instance.state;
 });
 
 /// 最後の同期結果の Provider
@@ -34,15 +43,35 @@ class GoogleAuthNotifier extends AsyncNotifier<GoogleAccount?> {
   final GoogleAuthService _authService = GoogleAuthService.instance;
   final GoogleDriveService _driveService = GoogleDriveService.instance;
   final _logger = Logger('GoogleAuthNotifier');
+  Timer? _periodicSyncTimer;
 
   @override
   Future<GoogleAccount?> build() async {
     // 保存されたセッションを復元
     final restored = await _authService.restoreSession();
     if (restored) {
-      return _authService.currentAccount;
+      final account = _authService.currentAccount;
+
+      // 起動時に自動同期を実行（少し遅延させてUIの準備を待つ）
+      Future.delayed(const Duration(seconds: 2), () {
+        _performInitialSync();
+        _startPeriodicSync();
+      });
+
+      return account;
     }
     return null;
+  }
+
+  /// 定期同期を開始（5分ごと）
+  void _startPeriodicSync() {
+    _periodicSyncTimer?.cancel();
+    _periodicSyncTimer = Timer.periodic(const Duration(minutes: 5), (_) {
+      if (_authService.isSignedIn) {
+        _logger.debug('Periodic sync triggered');
+        ref.read(memoSyncProvider.notifier).sync();
+      }
+    });
   }
 
   /// Google アカウントにサインイン
@@ -53,9 +82,10 @@ class GoogleAuthNotifier extends AsyncNotifier<GoogleAccount?> {
       final account = await _authService.signIn();
       state = AsyncValue.data(account);
 
-      // サインイン成功したら初回同期
+      // サインイン成功したら初回同期と定期同期を開始
       if (account != null) {
         await _performInitialSync();
+        _startPeriodicSync();
       }
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
@@ -65,6 +95,7 @@ class GoogleAuthNotifier extends AsyncNotifier<GoogleAccount?> {
   /// サインアウト
   Future<void> signOut() async {
     try {
+      _periodicSyncTimer?.cancel();
       await _authService.signOut();
       state = const AsyncValue.data(null);
     } catch (e, stack) {
