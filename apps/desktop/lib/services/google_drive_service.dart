@@ -252,23 +252,40 @@ class GoogleDriveService {
     }
   }
 
-  /// メモをマージ (updatedAt が新しい方を採用)
+  /// メモをマージ (sessionId で識別、updatedAt が新しい方を採用)
+  ///
+  /// ベストプラクティス: Merge + Last Write Wins (LWW)
+  /// - sessionId が同じ = 同じ会話 → updatedAt で比較
+  /// - sessionId が異なる = 異なる会話 → 両方保持
+  /// - sessionId がない = id で代用
   List<AIMemo> _mergeMemos(List<AIMemo> local, List<AIMemo> remote) {
     final Map<String, AIMemo> merged = {};
 
+    /// メモの一意キーを取得 (sessionId優先、なければid)
+    String getKey(AIMemo memo) => memo.source.sessionId ?? memo.id;
+
     // まずリモートを追加
     for (final memo in remote) {
-      merged[memo.id] = memo;
+      merged[getKey(memo)] = memo;
     }
 
-    // ローカルで上書き (新しい場合のみ)
+    // ローカルで上書き (新しい場合のみ = LWW)
     for (final memo in local) {
-      final existing = merged[memo.id];
-      if (existing == null ||
-          memo.updatedAt.isAfter(existing.updatedAt)) {
-        merged[memo.id] = memo.copyWith(syncStatus: SyncStatus.synced);
+      final key = getKey(memo);
+      final existing = merged[key];
+      if (existing == null) {
+        // 新しいメモ → 追加
+        merged[key] = memo.copyWith(syncStatus: SyncStatus.synced);
+      } else if (memo.updatedAt.isAfter(existing.updatedAt)) {
+        // 既存より新しい → 上書き (LWW)
+        merged[key] = memo.copyWith(syncStatus: SyncStatus.synced);
+      } else {
+        // 既存の方が新しい → リモート版を保持（syncedにマーク）
+        merged[key] = existing.copyWith(syncStatus: SyncStatus.synced);
       }
     }
+
+    _logger.debug('Merge: local=${local.length}, remote=${remote.length}, merged=${merged.length}');
 
     return merged.values.toList()
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));

@@ -6,6 +6,7 @@ import 'package:synapse_core/synapse_core.dart';
 import '../services/google_auth_service.dart';
 import '../services/google_drive_service.dart';
 import 'memo_providers.dart';
+import 'watcher_providers.dart';
 
 /// Google アカウント認証状態の Provider
 final googleAuthProvider =
@@ -104,21 +105,34 @@ class GoogleAuthNotifier extends AsyncNotifier<GoogleAccount?> {
   }
 
   /// 初回同期を実行
+  ///
+  /// 3層データソース同期 (ベストプラクティス):
+  /// 1. VS Code Copilot Chat (読み取り専用) → DBに追加
+  /// 2. Google Drive ↔ ローカルDB マージ (LWW)
+  /// 3. マージ結果を両方に保存
   Future<void> _performInitialSync() async {
     try {
-      // ローカルのメモを取得
+      // ステップ1: VS Code Copilot Chatから新しいセッションをスキャン
+      final watcher = ref.read(watcherServiceProvider);
+      final newCount = await watcher.scanExistingFiles();
+      if (newCount > 0) {
+        _logger.info('Imported $newCount new memos from VS Code');
+      }
+
+      // ステップ2: ローカルDBのメモを取得
       final db = ref.read(databaseProvider);
       final localMemos = await db.getAllMemos();
 
-      // Drive と同期
+      // ステップ3: Drive と同期 (マージ + LWW)
       final merged = await _driveService.syncMemos(localMemos);
 
       if (merged != null && merged.isNotEmpty) {
-        // マージ結果をローカルに保存
+        // ステップ4: マージ結果をローカルに保存
         await db.saveAllMemos(merged);
 
         // UI を更新
         ref.invalidate(memosStreamProvider);
+        _logger.info('Initial sync completed: ${merged.length} memos');
       }
     } catch (e) {
       // 同期エラーはログに記録するが、サインイン自体は成功扱い
