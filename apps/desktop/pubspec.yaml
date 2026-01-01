@@ -59,6 +59,7 @@ dependencies:
 
   # File save dialog for export
   file_selector: ^1.0.3
+  file_picker: ^10.3.8
 
   # Icons
   cupertino_icons: ^1.0.8
