@@ -89,11 +89,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
     ref.read(searchQueryProvider.notifier).set(query);
   }
 
+  /// ピン留め切り替え - Undo機能付き
+  ///
+  /// 世界基準: Flutter Accessibility Checklist
+  /// "Important actions should be able to be undone"
   Future<void> _togglePin(AIMemo memo) async {
     _logger.info('Toggle pin', data: {'memoId': memo.id, 'title': memo.title, 'wasPinned': memo.isPinned});
     final repo = ref.read(memoRepositoryProvider);
+    final wasPinned = memo.isPinned;
+
     await repo.togglePin(memo.id);
     ref.invalidate(memosStreamProvider);
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(wasPinned ? 'ピン留めを解除しました' : 'ピン留めしました'),
+          duration: const Duration(seconds: 4),
+          action: SnackBarAction(
+            label: '取り消し',
+            onPressed: () async {
+              // Undo: 元の状態に戻す
+              await repo.togglePin(memo.id);
+              ref.invalidate(memosStreamProvider);
+              _logger.info('Pin action undone', data: {'memoId': memo.id});
+            },
+          ),
+        ),
+      );
+    }
   }
 
   @override

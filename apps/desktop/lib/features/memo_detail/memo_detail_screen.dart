@@ -135,20 +135,36 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
     ref.invalidate(memosProvider);
   }
 
-  /// アーカイブ切り替え
+  /// アーカイブ切り替え - Undo機能付き
+  ///
+  /// 世界基準: Flutter Accessibility Checklist
+  /// "Important actions should be able to be undone"
   Future<void> _handleToggleArchive() async {
     _logger.info('Toggle archive', data: {'memoId': _memo.id, 'wasArchived': _memo.isArchived});
     final repo = ref.read(memoRepositoryProvider);
+    final wasArchived = _memo.isArchived;
+
     await repo.toggleArchive(_memo.id);
-    final newArchived = !_memo.isArchived;
+    final newArchived = !wasArchived;
     _updateMemo(_memo.copyWith(isArchived: newArchived));
     ref.invalidate(memosProvider);
 
     if (mounted) {
+      ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(newArchived ? 'アーカイブしました' : 'アーカイブを解除しました'),
-          duration: const Duration(seconds: 2),
+          duration: const Duration(seconds: 4),
+          action: SnackBarAction(
+            label: '取り消し',
+            onPressed: () async {
+              // Undo: 元の状態に戻す
+              await repo.toggleArchive(_memo.id);
+              _updateMemo(_memo.copyWith(isArchived: wasArchived));
+              ref.invalidate(memosProvider);
+              _logger.info('Archive action undone', data: {'memoId': _memo.id});
+            },
+          ),
         ),
       );
     }
