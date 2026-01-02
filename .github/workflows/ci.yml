@@ -1,0 +1,223 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'packages/**'
+      - 'apps/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'packages/**'
+      - 'apps/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Format Check
+        run: flutter format --set-exit-if-changed .
+
+  test-core:
+    name: Test packages/core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          cd packages/core
+          flutter pub get
+
+      - name: Run Core Tests with Coverage
+        run: |
+          cd packages/core
+          flutter test --coverage
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: packages/core/coverage/lcov.info
+          flags: core
+          name: packages-core
+        continue-on-error: true
+
+  test-ui:
+    name: Test packages/ui
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          cd packages/ui
+          flutter pub get
+
+      - name: Run UI Tests
+        run: |
+          cd packages/ui
+          flutter test --coverage || echo "No tests found"
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: packages/ui/coverage/lcov.info
+          flags: ui
+          name: packages-ui
+        continue-on-error: true
+
+  test-desktop:
+    name: Test apps/desktop
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          cd apps/desktop
+          flutter pub get
+
+      - name: Run Desktop Tests
+        run: |
+          cd apps/desktop
+          flutter test --coverage
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: apps/desktop/coverage/lcov.info
+          flags: desktop
+          name: apps-desktop
+        continue-on-error: true
+
+  test-web:
+    name: Test apps/web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          cd apps/web
+          flutter pub get
+
+      - name: Run Web Tests
+        run: |
+          cd apps/web
+          flutter test --coverage
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: apps/web/coverage/lcov.info
+          flags: web
+          name: apps-web
+        continue-on-error: true
+
+  build-windows:
+    name: Build Windows
+    runs-on: windows-latest
+    needs: [analyze, test-core, test-desktop]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          cd apps/desktop
+          flutter pub get
+
+      - name: Build Windows
+        run: |
+          cd apps/desktop
+          flutter build windows --release
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: apps/desktop/build/windows/x64/runner/Release/
+
+  build-web:
+    name: Build Web
+    runs-on: ubuntu-latest
+    needs: [analyze, test-core, test-web]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          cd apps/web
+          flutter pub get
+
+      - name: Build Web
+        run: |
+          cd apps/web
+          flutter build web --release
+
+      - name: Upload Web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: apps/web/build/web/

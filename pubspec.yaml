@@ -6,6 +6,9 @@ publish_to: none
 environment:
   sdk: ^3.10.0
 
+dev_dependencies:
+  very_good_analysis: ^10.0.0
+
 workspace:
   - apps/desktop
   - apps/web

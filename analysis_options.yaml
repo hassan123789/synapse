@@ -1,33 +1,24 @@
-include: package:flutter_lints/flutter.yaml
+# Production-grade analysis options based on very_good_analysis
+# One of the strictest analysis standards in the Flutter ecosystem
+include: package:very_good_analysis/analysis_options.yaml
 
 analyzer:
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+    - "**/generated/**"
+    - "**/build/**"
   errors:
     invalid_annotation_target: ignore
-    avoid_slow_async_io: ignore  # Desktop版のファイルI/Oに必要
+    avoid_slow_async_io: ignore # Desktop版のファイルI/Oに必要
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
 
 linter:
   rules:
-    - always_declare_return_types
-    - avoid_empty_else
-    - avoid_print
-    - avoid_relative_lib_imports
-    - avoid_returning_null_for_future
-    - avoid_types_as_parameter_names
-    - avoid_unused_constructor_parameters
-    - cancel_subscriptions
-    - close_sinks
-    - prefer_const_constructors
-    - prefer_const_declarations
-    - prefer_final_fields
-    - prefer_final_locals
-    - prefer_single_quotes
-    - sort_child_properties_last
-    - unawaited_futures
-    - unnecessary_await_in_return
-    - unnecessary_lambdas
-    - unnecessary_parenthesis
-    - unnecessary_statements
-    - use_build_context_synchronously
+    # Very Good Analysis includes strict rules, customize as needed
+    public_member_api_docs: false # Disable mandatory docs for faster iteration
+    lines_longer_than_80_chars: false # Modern monitors can handle longer lines
+    flutter_style_todos: false # TODOs don't need issue links during development
