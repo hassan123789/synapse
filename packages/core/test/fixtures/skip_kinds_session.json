@@ -1,0 +1,34 @@
+{
+	"sessionId": "skip-kinds-session",
+	"requests": [
+		{
+			"message": "What is MCP?",
+			"response": [
+				{
+					"kind": "mcpServersStarting",
+					"value": "Starting MCP servers..."
+				},
+				{
+					"kind": "prepareToolInvocation",
+					"value": "Preparing tool..."
+				},
+				{
+					"kind": "text",
+					"value": "MCP stands for Model Context Protocol."
+				},
+				{
+					"kind": "toolInvocationSerialized",
+					"value": "Tool result"
+				},
+				{
+					"kind": "text",
+					"value": "It's a protocol for AI tool integration."
+				},
+				{
+					"kind": "thinking",
+					"value": "This is internal thinking..."
+				}
+			]
+		}
+	]
+}

@@ -15,6 +15,9 @@ part 'database.g.dart';
 class SynapseDatabase extends _$SynapseDatabase {
   SynapseDatabase() : super(_openConnection());
 
+  /// Constructor for testing with custom executor
+  SynapseDatabase.forTesting(super.e);
+
   @override
   int get schemaVersion => 1;
 
@@ -76,8 +79,9 @@ class SynapseDatabase extends _$SynapseDatabase {
   Future<List<AIMemo>> searchMemos(String query) async {
     final searchPattern = '%$query%';
     final q = select(memos)
-      ..where((t) =>
-          t.title.like(searchPattern) | t.messagesJson.like(searchPattern))
+      ..where(
+        (t) => t.title.like(searchPattern) | t.messagesJson.like(searchPattern),
+      )
       ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]);
     final rows = await q.get();
     return rows.map(_memoFromRow).toList();
@@ -265,12 +269,14 @@ class SynapseDatabase extends _$SynapseDatabase {
 
   MemosCompanion _memoToCompanion(AIMemo memo) {
     final messagesJson = memo.messages
-        .map((m) => {
-              'role': m.role.name,
-              'content': m.content,
-              'timestamp': m.timestamp?.toIso8601String(),
-              'model': m.model,
-            })
+        .map(
+          (m) => {
+            'role': m.role.name,
+            'content': m.content,
+            'timestamp': m.timestamp?.toIso8601String(),
+            'model': m.model,
+          },
+        )
         .toList();
 
     return MemosCompanion(

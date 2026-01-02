@@ -1,0 +1,11 @@
+{
+	"sessionId": "minimal-session",
+	"requests": [
+		{
+			"message": "Simple question",
+			"response": {
+				"value": "Simple answer"
+			}
+		}
+	]
+}
