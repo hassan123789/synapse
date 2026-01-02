@@ -26,11 +26,11 @@
 /// ```
 library;
 
-export 'log_level.dart';
-export 'log_entry.dart';
-export 'log_output.dart';
 export 'console_output.dart';
-export 'memory_output.dart';
 export 'file_output.dart';
+export 'log_entry.dart';
+export 'log_level.dart';
+export 'log_output.dart';
 export 'log_service.dart';
 export 'logger.dart';
+export 'memory_output.dart';

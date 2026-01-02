@@ -1,12 +1,19 @@
 import 'dart:io';
 
-import 'log_entry.dart';
-import 'log_output.dart';
+import 'package:synapse_core/src/utils/logger/log_entry.dart';
+import 'package:synapse_core/src/utils/logger/log_output.dart';
 
 /// ファイル出力（永続化用）
 ///
 /// ログローテーション対応
 class FileOutput extends LogOutput {
+
+  FileOutput({
+    required this.directoryPath,
+    this.filePrefix = 'synapse',
+    this.maxFileSize = 5 * 1024 * 1024, // 5MB
+    this.maxFiles = 5,
+  });
   /// ログディレクトリのパス
   final String directoryPath;
 
@@ -24,13 +31,6 @@ class FileOutput extends LogOutput {
 
   /// 書き込み用シンク
   IOSink? _sink;
-
-  FileOutput({
-    required this.directoryPath,
-    this.filePrefix = 'synapse',
-    this.maxFileSize = 5 * 1024 * 1024, // 5MB
-    this.maxFiles = 5,
-  });
 
   @override
   String get name => 'File';

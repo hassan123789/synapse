@@ -1,23 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:synapse_core/synapse_core.dart';
-import 'memo_card.dart';
+import 'package:synapse_ui/src/widgets/memo_card.dart';
 
 /// A responsive grid layout for memo cards (Keep-style)
 class CardGrid extends StatelessWidget {
-  final List<AIMemo> memos;
-  final Function(AIMemo memo)? onMemoTap;
-  final Function(AIMemo memo)? onPinToggle;
-  final double minCardWidth;
-  final double spacing;
 
   const CardGrid({
-    super.key,
-    required this.memos,
+    required this.memos, super.key,
     this.onMemoTap,
     this.onPinToggle,
     this.minCardWidth = 250,
     this.spacing = 16,
   });
+  final List<AIMemo> memos;
+  final Function(AIMemo memo)? onMemoTap;
+  final Function(AIMemo memo)? onPinToggle;
+  final double minCardWidth;
+  final double spacing;
 
   @override
   Widget build(BuildContext context) {
@@ -51,9 +50,6 @@ class CardGrid extends StatelessWidget {
 
 /// Empty state widget when no memos exist
 class EmptyMemoState extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
 
   const EmptyMemoState({
     super.key,
@@ -61,6 +57,9 @@ class EmptyMemoState extends StatelessWidget {
     this.subtitle = 'Start a conversation with an AI to capture it here',
     this.icon = Icons.lightbulb_outline,
   });
+  final String title;
+  final String subtitle;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {

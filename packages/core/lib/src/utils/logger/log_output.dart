@@ -1,4 +1,4 @@
-import 'log_entry.dart';
+import 'package:synapse_core/src/utils/logger/log_entry.dart';
 
 /// ログ出力先の抽象インターフェース
 abstract class LogOutput {

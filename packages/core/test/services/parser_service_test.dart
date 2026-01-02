@@ -163,7 +163,7 @@ void main() {
           Message(role: MessageRole.user, content: longContent),
         ];
 
-        final title = parserService.extractTitle(messages, maxLength: 50);
+        final title = parserService.extractTitle(messages);
 
         expect(title.length, 50);
         expect(title, endsWith('...'));

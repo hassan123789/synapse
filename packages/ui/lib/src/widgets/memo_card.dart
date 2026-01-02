@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:synapse_core/synapse_core.dart';
-import '../theme/synapse_theme.dart';
+import 'package:synapse_ui/src/theme/synapse_theme.dart';
 
 /// 軽量版メモカード - パフォーマンス最適化済み
 ///
@@ -16,18 +16,17 @@ import '../theme/synapse_theme.dart';
 /// - アクセシビリティ: Semanticsラベル完備
 /// - CLS防止: 固定高さで使用を推奨
 class MemoCard extends StatelessWidget {
-  final AIMemo memo;
-  final VoidCallback? onTap;
-  final VoidCallback? onPinToggle;
-  final VoidCallback? onArchive;
 
   const MemoCard({
-    super.key,
-    required this.memo,
+    required this.memo, super.key,
     this.onTap,
     this.onPinToggle,
     this.onArchive,
   });
+  final AIMemo memo;
+  final VoidCallback? onTap;
+  final VoidCallback? onPinToggle;
+  final VoidCallback? onArchive;
 
   @override
   Widget build(BuildContext context) {

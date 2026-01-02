@@ -1,38 +1,42 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:watcher/watcher.dart';
-import 'package:path/path.dart' as p;
 
-import '../utils/logger/logging.dart';
+import 'package:path/path.dart' as p;
+import 'package:synapse_core/src/utils/logger/logging.dart';
+import 'package:watcher/watcher.dart';
 
 /// Configuration for file watching
 class WatcherConfig {
-  final String path;
-  final List<String> extensions;
-  final Duration debounce;
 
   const WatcherConfig({
     required this.path,
     this.extensions = const ['.json'],
     this.debounce = const Duration(milliseconds: 500),
   });
+  final String path;
+  final List<String> extensions;
+  final Duration debounce;
 }
 
 /// Event emitted when files change
 class FileChangeEvent {
-  final String path;
-  final ChangeType type;
-  final DateTime timestamp;
 
   const FileChangeEvent({
     required this.path,
     required this.type,
     required this.timestamp,
   });
+  final String path;
+  final ChangeType type;
+  final DateTime timestamp;
 }
 
 /// Service to watch file system for AI conversation files
 class WatcherService {
+
+  WatcherService(this.configs) {
+    _logger.debug('Initialized with ${configs.length} configs');
+  }
   final List<WatcherConfig> configs;
   final StreamController<FileChangeEvent> _controller =
       StreamController.broadcast();
@@ -41,10 +45,6 @@ class WatcherService {
   final Map<String, DirectoryWatcher> _watchers = {};
   Timer? _debounceTimer;
   final Set<String> _pendingPaths = {};
-
-  WatcherService(this.configs) {
-    _logger.debug('Initialized with ${configs.length} configs');
-  }
 
   /// Stream of file change events
   Stream<FileChangeEvent> get changes => _controller.stream;

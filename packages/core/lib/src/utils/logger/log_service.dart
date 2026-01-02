@@ -1,15 +1,17 @@
 import 'dart:async';
 
-import 'log_entry.dart';
-import 'log_level.dart';
-import 'log_output.dart';
-import 'console_output.dart';
-import 'memory_output.dart';
+import 'package:synapse_core/src/utils/logger/console_output.dart';
+import 'package:synapse_core/src/utils/logger/log_entry.dart';
+import 'package:synapse_core/src/utils/logger/log_level.dart';
+import 'package:synapse_core/src/utils/logger/log_output.dart';
+import 'package:synapse_core/src/utils/logger/memory_output.dart';
 
 /// 中央ログサービス（シングルトン）
 ///
 /// アプリ全体のログを管理し、複数の出力先に配信
 class LogService {
+
+  LogService._();
   static LogService? _instance;
 
   /// シングルトンインスタンス
@@ -17,8 +19,6 @@ class LogService {
     _instance ??= LogService._();
     return _instance!;
   }
-
-  LogService._();
 
   /// 出力先リスト
   final List<LogOutput> _outputs = [];

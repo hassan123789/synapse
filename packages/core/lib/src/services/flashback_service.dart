@@ -1,5 +1,5 @@
 import 'dart:math';
-import '../models/flashback_card.dart';
+import 'package:synapse_core/src/models/flashback_card.dart';
 
 /// Flashback（間隔反復）タイプ
 enum FlashbackType {
@@ -18,6 +18,13 @@ enum FlashbackType {
 
 /// Daily Flashback に表示するアイテム
 class FlashbackItem {
+
+  const FlashbackItem({
+    required this.memoId,
+    required this.type,
+    this.label,
+    this.priority = 1.0,
+  });
   /// メモID
   final String memoId;
 
@@ -29,19 +36,18 @@ class FlashbackItem {
 
   /// 優先度スコア（並べ替え用）
   final double priority;
-
-  const FlashbackItem({
-    required this.memoId,
-    required this.type,
-    this.label,
-    this.priority = 1.0,
-  });
 }
 
 /// FSRS-6 ライクな間隔反復スケジューラ
 ///
 /// 参考: https://github.com/open-spaced-repetition/fsrs4anki
 class FlashbackService {
+
+  FlashbackService({
+    this.desiredRetention = 0.9,
+    this.learningSteps = const [1, 10],
+    this.enableFuzzing = true,
+  });
   // FSRS パラメータ（デフォルト値）
   static const double _w0 = 0.4;
   static const double _w1 = 0.6;
@@ -60,9 +66,9 @@ class FlashbackService {
   static const double _w14 = 1.26;
   static const double _w15 = 0.29;
   static const double _w16 = 2.61;
-  static const double _w17 = 0.0;
-  static const double _w18 = 0.0;
-  static const double _w19 = 0.0;
+  static const double _w17 = 0;
+  static const double _w18 = 0;
+  static const double _w19 = 0;
   static const double _decay = -0.5;
   static const double _factor = 0.9;
 
@@ -76,12 +82,6 @@ class FlashbackService {
   final bool enableFuzzing;
 
   final Random _random = Random();
-
-  FlashbackService({
-    this.desiredRetention = 0.9,
-    this.learningSteps = const [1, 10],
-    this.enableFuzzing = true,
-  });
 
   /// カードを復習し、次回のスケジュールを計算
   FlashbackCard reviewCard(FlashbackCard card, ReviewRating rating) {
@@ -293,7 +293,7 @@ class FlashbackService {
 
   /// 記憶定着率を取得
   double _getRetrievability(FlashbackCard card) {
-    if (card.lastReview == null || card.stability == 0) return 1.0;
+    if (card.lastReview == null || card.stability == 0) return 1;
 
     final elapsed = DateTime.now().difference(card.lastReview!).inDays;
     return pow(1 + _factor * elapsed / card.stability, _decay).toDouble();

@@ -29,11 +29,11 @@ class SynapseTheme {
 
   // アクセシビリティ: 最小タッチターゲットサイズ
   // Material Design: 48dp / Apple HIG: 44pt
-  static const double minTouchTargetSize = 48.0;
+  static const double minTouchTargetSize = 48;
 
   // アクセシビリティ: 最小コントラスト比
   static const double minContrastRatioNormal = 4.5; // 通常テキスト
-  static const double minContrastRatioLarge = 3.0;  // 大テキスト/太字
+  static const double minContrastRatioLarge = 3;  // 大テキスト/太字
 
   /// Light theme
   static ThemeData light() {
@@ -42,7 +42,6 @@ class SynapseTheme {
       brightness: Brightness.light,
       colorScheme: ColorScheme.fromSeed(
         seedColor: primaryColor,
-        brightness: Brightness.light,
         // WCAG AA準拠のコントラスト確保
         onSurface: const Color(0xFF1E293B), // 暗めのテキスト
         onSurfaceVariant: const Color(0xFF475569), // サブテキスト
@@ -176,10 +175,6 @@ class SynapseTheme {
         secondary: Colors.cyan,
         surface: Colors.black,
         error: Colors.red,
-        onPrimary: Colors.black,
-        onSecondary: Colors.black,
-        onSurface: Colors.white,
-        onError: Colors.black,
       ),
       scaffoldBackgroundColor: Colors.black,
       cardTheme: CardThemeData(

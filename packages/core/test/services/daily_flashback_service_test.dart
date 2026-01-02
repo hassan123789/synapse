@@ -1,5 +1,5 @@
-import 'package:test/test.dart';
 import 'package:synapse_core/synapse_core.dart';
+import 'package:test/test.dart';
 
 void main() {
   group('DailyFlashbackService', () {
@@ -9,7 +9,7 @@ void main() {
       service = DailyFlashbackService();
     });
 
-    AIMemo _createMemo({
+    AIMemo createMemo({
       required String id,
       required DateTime capturedAt,
       bool isArchived = false,
@@ -41,8 +41,8 @@ void main() {
       test('includes spaced repetition items for due cards', () {
         final now = DateTime.now();
         final memos = [
-          _createMemo(id: 'memo-1', capturedAt: now),
-          _createMemo(id: 'memo-2', capturedAt: now),
+          createMemo(id: 'memo-1', capturedAt: now),
+          createMemo(id: 'memo-2', capturedAt: now),
         ];
         final dueCards = {'memo-1'};
 
@@ -61,8 +61,8 @@ void main() {
       test('gives higher priority to pinned memos in SR', () {
         final now = DateTime.now();
         final memos = [
-          _createMemo(id: 'memo-1', capturedAt: now),
-          _createMemo(id: 'memo-2', capturedAt: now),
+          createMemo(id: 'memo-1', capturedAt: now),
+          createMemo(id: 'memo-2', capturedAt: now),
         ];
         final dueCards = {'memo-1', 'memo-2'};
         final pinnedMemoIds = {'memo-1'};
@@ -85,7 +85,7 @@ void main() {
         final now = DateTime.now();
         final memos = List.generate(
           10,
-          (i) => _createMemo(
+          (i) => createMemo(
             id: 'memo-$i',
             capturedAt: now.subtract(Duration(days: i + 30)),
           ),
@@ -106,12 +106,12 @@ void main() {
       test('excludes archived memos from serendipity', () {
         final now = DateTime.now();
         final memos = [
-          _createMemo(
+          createMemo(
             id: 'archived-1',
             capturedAt: now.subtract(const Duration(days: 30)),
             isArchived: true,
           ),
-          _createMemo(
+          createMemo(
             id: 'active-1',
             capturedAt: now.subtract(const Duration(days: 30)),
           ),
@@ -125,7 +125,7 @@ void main() {
       test('includes time capsule items for one year ago', () {
         final now = DateTime.now();
         final oneYearAgo = DateTime(now.year - 1, now.month, now.day);
-        final memos = [_createMemo(id: 'year-old', capturedAt: oneYearAgo)];
+        final memos = [createMemo(id: 'year-old', capturedAt: oneYearAgo)];
 
         final result = service.generateDailyFlashback(memos: memos);
 
@@ -142,7 +142,7 @@ void main() {
       test('includes time capsule items for one month ago', () {
         final now = DateTime.now();
         final oneMonthAgo = DateTime(now.year, now.month - 1, now.day);
-        final memos = [_createMemo(id: 'month-old', capturedAt: oneMonthAgo)];
+        final memos = [createMemo(id: 'month-old', capturedAt: oneMonthAgo)];
 
         final result = service.generateDailyFlashback(memos: memos);
 
@@ -159,7 +159,7 @@ void main() {
       test('includes time capsule items for one week ago', () {
         final now = DateTime.now();
         final oneWeekAgo = now.subtract(const Duration(days: 7));
-        final memos = [_createMemo(id: 'week-old', capturedAt: oneWeekAgo)];
+        final memos = [createMemo(id: 'week-old', capturedAt: oneWeekAgo)];
 
         final result = service.generateDailyFlashback(memos: memos);
 
@@ -176,7 +176,7 @@ void main() {
       test('does not duplicate memos across categories', () {
         final now = DateTime.now();
         final oneYearAgo = DateTime(now.year - 1, now.month, now.day);
-        final memos = [_createMemo(id: 'multi-match', capturedAt: oneYearAgo)];
+        final memos = [createMemo(id: 'multi-match', capturedAt: oneYearAgo)];
         final dueCards = {'multi-match'};
 
         final result = service.generateDailyFlashback(
@@ -192,7 +192,7 @@ void main() {
         final now = DateTime.now();
         final memos = List.generate(
           50,
-          (i) => _createMemo(
+          (i) => createMemo(
             id: 'memo-$i',
             capturedAt: now.subtract(Duration(days: i)),
           ),
@@ -214,9 +214,9 @@ void main() {
         final now = DateTime.now();
         final oneYearAgo = DateTime(now.year - 1, now.month, now.day);
         final memos = [
-          _createMemo(id: 'sr-memo', capturedAt: now),
-          _createMemo(id: 'year-old', capturedAt: oneYearAgo),
-          _createMemo(
+          createMemo(id: 'sr-memo', capturedAt: now),
+          createMemo(id: 'year-old', capturedAt: oneYearAgo),
+          createMemo(
             id: 'random',
             capturedAt: now.subtract(const Duration(days: 100)),
           ),
@@ -275,7 +275,7 @@ void main() {
 
   group('FlashbackItem', () {
     test('creates with required fields', () {
-      final item = FlashbackItem(
+      const item = FlashbackItem(
         memoId: 'test-memo',
         type: FlashbackType.spacedRepetition,
       );
@@ -287,7 +287,7 @@ void main() {
     });
 
     test('creates with all optional fields', () {
-      final item = FlashbackItem(
+      const item = FlashbackItem(
         memoId: 'test-memo',
         type: FlashbackType.timeCapsule,
         label: '1年前の今日',

@@ -9,12 +9,6 @@ import 'package:flutter/services.dart';
 /// - キーボードナビゲーション: Tab/Escapeサポート
 /// - ハイコントラスト: システム設定対応
 class SynapseSearchBar extends StatefulWidget {
-  final TextEditingController? controller;
-  final ValueChanged<String>? onChanged;
-  final VoidCallback? onClear;
-  final FocusNode? focusNode;
-  final String hintText;
-  final String? shortcutHint;
 
   const SynapseSearchBar({
     super.key,
@@ -25,6 +19,12 @@ class SynapseSearchBar extends StatefulWidget {
     this.hintText = 'Search memos...',
     this.shortcutHint = 'Ctrl+K',
   });
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
+  final VoidCallback? onClear;
+  final FocusNode? focusNode;
+  final String hintText;
+  final String? shortcutHint;
 
   @override
   State<SynapseSearchBar> createState() => _SynapseSearchBarState();
@@ -97,7 +97,7 @@ class _SynapseSearchBarState extends State<SynapseSearchBar> {
                     width: isHighContrast ? 2 : 1.5,
                   )
                 : (isHighContrast
-                    ? Border.all(color: colorScheme.outline, width: 1)
+                    ? Border.all(color: colorScheme.outline)
                     : null),
             boxShadow: isHighContrast
                 ? null

@@ -8,9 +8,7 @@ import 'package:flutter/material.dart';
 /// - CLS（Cumulative Layout Shift）の防止
 class SkeletonLoader extends StatefulWidget {
   const SkeletonLoader({
-    super.key,
-    required this.width,
-    required this.height,
+    required this.width, required this.height, super.key,
     this.borderRadius = 8.0,
   });
 
@@ -39,7 +37,7 @@ class _SkeletonLoaderState extends State<SkeletonLoader>
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     )..repeat();
-    _animation = Tween<double>(begin: -1.0, end: 2.0).animate(
+    _animation = Tween<double>(begin: -1, end: 2).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
     );
   }
@@ -71,8 +69,6 @@ class _SkeletonLoaderState extends State<SkeletonLoader>
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.borderRadius),
             gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
               colors: [baseColor, shimmerColor, baseColor],
               stops: [
                 (_animation.value - 0.3).clamp(0.0, 1.0),

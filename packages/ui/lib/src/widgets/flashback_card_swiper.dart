@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:synapse_core/synapse_core.dart';
-import 'flashback_card.dart';
+import 'package:synapse_ui/src/widgets/flashback_card.dart';
 
 /// Flashback カードスワイパー
 ///
 /// Tinder風のスワイプUIでFlashbackカードを表示
 class FlashbackCardSwiper extends StatefulWidget {
+
+  const FlashbackCardSwiper({
+    required this.memos, required this.items, super.key,
+    this.onRating,
+    this.onMemoTap,
+    this.onComplete,
+  });
   /// 表示するメモリスト
   final List<AIMemo> memos;
 
@@ -20,15 +27,6 @@ class FlashbackCardSwiper extends StatefulWidget {
 
   /// すべて完了時コールバック
   final VoidCallback? onComplete;
-
-  const FlashbackCardSwiper({
-    super.key,
-    required this.memos,
-    required this.items,
-    this.onRating,
-    this.onMemoTap,
-    this.onComplete,
-  });
 
   @override
   State<FlashbackCardSwiper> createState() => _FlashbackCardSwiperState();

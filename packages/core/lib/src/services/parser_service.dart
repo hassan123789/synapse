@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'package:path/path.dart' as p;
-import '../models/ai_memo.dart';
-import '../models/ai_source.dart';
-import '../models/message.dart';
-import '../utils/logger/logging.dart';
+import 'package:synapse_core/src/models/ai_memo.dart';
+import 'package:synapse_core/src/models/ai_source.dart';
+import 'package:synapse_core/src/models/message.dart';
+import 'package:synapse_core/src/utils/logger/logging.dart';
 
 /// Response kinds to skip when extracting AI text responses
 const _skipKinds = <String>{

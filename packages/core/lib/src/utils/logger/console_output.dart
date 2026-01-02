@@ -2,22 +2,22 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-import 'log_entry.dart';
-import 'log_level.dart';
-import 'log_output.dart';
+import 'package:synapse_core/src/utils/logger/log_entry.dart';
+import 'package:synapse_core/src/utils/logger/log_level.dart';
+import 'package:synapse_core/src/utils/logger/log_output.dart';
 
 /// コンソール出力（デバッグ用）
 class ConsoleOutput extends LogOutput {
-  /// ANSIカラーを使用するか
-  final bool useColors;
-
-  /// ターミナル（stdout）にも出力するか
-  final bool printToStdout;
 
   ConsoleOutput({
     this.useColors = true,
     this.printToStdout = true,
   });
+  /// ANSIカラーを使用するか
+  final bool useColors;
+
+  /// ターミナル（stdout）にも出力するか
+  final bool printToStdout;
 
   @override
   String get name => 'Console';

@@ -1,7 +1,18 @@
-import 'log_level.dart';
+import 'package:synapse_core/src/utils/logger/log_level.dart';
 
 /// 構造化ログエントリ
 class LogEntry {
+
+  const LogEntry({
+    required this.timestamp,
+    required this.level,
+    required this.category,
+    required this.loggerName,
+    required this.message,
+    this.error,
+    this.stackTrace,
+    this.data,
+  });
   /// ログ発生時刻
   final DateTime timestamp;
 
@@ -25,17 +36,6 @@ class LogEntry {
 
   /// 追加データ（構造化ログ用）
   final Map<String, dynamic>? data;
-
-  const LogEntry({
-    required this.timestamp,
-    required this.level,
-    required this.category,
-    required this.loggerName,
-    required this.message,
-    this.error,
-    this.stackTrace,
-    this.data,
-  });
 
   /// コンソール用フォーマット
   String toConsoleString() {
@@ -65,7 +65,7 @@ class LogEntry {
   /// ファイル用フォーマット（タブ区切り）
   String toFileString() {
     final time = timestamp.toIso8601String();
-    final errorStr = error?.toString().replaceAll('\n', '\\n') ?? '';
+    final errorStr = error?.toString().replaceAll('\n', r'\n') ?? '';
     final dataStr = data?.toString() ?? '';
 
     return '$time\t${level.label}\t${category.label}\t$loggerName\t$message\t$errorStr\t$dataStr';

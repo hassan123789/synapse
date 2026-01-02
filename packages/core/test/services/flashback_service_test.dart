@@ -1,5 +1,5 @@
-import 'package:test/test.dart';
 import 'package:synapse_core/synapse_core.dart';
+import 'package:test/test.dart';
 
 void main() {
   group('FlashbackService', () {
@@ -7,7 +7,6 @@ void main() {
 
     setUp(() {
       service = FlashbackService(
-        desiredRetention: 0.9,
         learningSteps: [1, 10],
         enableFuzzing: false, // Disable for deterministic tests
       );
@@ -61,7 +60,7 @@ void main() {
         final card = FlashbackCard.create(memoId: 'test-5').copyWith(
           due: now,
           state: CardState.learning,
-          stability: 1.0,
+          stability: 1,
           difficulty: 0.5,
           reps: 1,
           lapses: 0,
@@ -78,7 +77,7 @@ void main() {
         final card = FlashbackCard.create(memoId: 'test-6').copyWith(
           due: now,
           state: CardState.learning,
-          stability: 5.0, // Higher stability to ensure interval > 0
+          stability: 5, // Higher stability to ensure interval > 0
           difficulty: 0.5,
           reps: 1,
           lapses: 0,
@@ -96,7 +95,7 @@ void main() {
         final card = FlashbackCard.create(memoId: 'test-7').copyWith(
           due: now,
           state: CardState.learning,
-          stability: 1.0,
+          stability: 1,
           difficulty: 0.5,
           reps: 1,
           lapses: 0,
@@ -115,7 +114,7 @@ void main() {
         final card = FlashbackCard.create(memoId: 'test-8').copyWith(
           due: now,
           state: CardState.review,
-          stability: 10.0,
+          stability: 10,
           difficulty: 0.5,
           reps: 5,
           lapses: 0,
@@ -133,7 +132,7 @@ void main() {
         final card = FlashbackCard.create(memoId: 'test-9').copyWith(
           due: now,
           state: CardState.review,
-          stability: 10.0,
+          stability: 10,
           difficulty: 0.5,
           reps: 5,
           lapses: 0,
@@ -153,7 +152,7 @@ void main() {
         final card = FlashbackCard.create(memoId: 'test-10').copyWith(
           due: now,
           state: CardState.review,
-          stability: 10.0,
+          stability: 10,
           difficulty: 0.5,
           reps: 5,
           lapses: 0,
@@ -171,7 +170,7 @@ void main() {
         final card = FlashbackCard.create(memoId: 'test-11').copyWith(
           due: now,
           state: CardState.review,
-          stability: 10.0,
+          stability: 10,
           difficulty: 0.5,
           reps: 5,
           lapses: 0,
@@ -199,7 +198,7 @@ void main() {
         final card = FlashbackCard.create(memoId: 'test-13').copyWith(
           due: now,
           state: CardState.review,
-          stability: 10.0,
+          stability: 10,
           difficulty: 0.5,
           reps: 5,
           lapses: 0,
@@ -219,7 +218,7 @@ void main() {
         final card = FlashbackCard.create(memoId: 'test-14').copyWith(
           due: now,
           state: CardState.review,
-          stability: 10.0,
+          stability: 10,
           difficulty: 0.5,
           reps: 5,
           lapses: 0,
@@ -233,7 +232,7 @@ void main() {
         final card = FlashbackCard.create(memoId: 'test-15').copyWith(
           due: now.subtract(const Duration(days: 5)),
           state: CardState.review,
-          stability: 10.0,
+          stability: 10,
           difficulty: 0.5,
           reps: 5,
           lapses: 0,
@@ -247,7 +246,7 @@ void main() {
         final card = FlashbackCard.create(memoId: 'test-16').copyWith(
           due: now.add(const Duration(days: 1)),
           state: CardState.review,
-          stability: 10.0,
+          stability: 10,
           difficulty: 0.5,
           reps: 5,
           lapses: 0,
@@ -295,7 +294,7 @@ void main() {
       final original = FlashbackCard.create(memoId: 'test-memo');
       final copied = original.copyWith(
         state: CardState.learning,
-        stability: 5.0,
+        stability: 5,
         reps: 3,
       );
 

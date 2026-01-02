@@ -30,7 +30,9 @@ abstract class FlashbackCard with _$FlashbackCard {
     /// 次回復習予定日
     required DateTime due,
 
-    /// 安定性 (Stability) - 記憶の安定度
+    /// 作成日
+    required DateTime createdAt, /// 更新日
+    required DateTime updatedAt, /// 安定性 (Stability) - 記憶の安定度
     /// 高いほど忘れにくい
     @Default(0.0) double stability,
 
@@ -55,12 +57,6 @@ abstract class FlashbackCard with _$FlashbackCard {
 
     /// 最終復習日
     DateTime? lastReview,
-
-    /// 作成日
-    required DateTime createdAt,
-
-    /// 更新日
-    required DateTime updatedAt,
   }) = _FlashbackCard;
 
   factory FlashbackCard.fromJson(Map<String, dynamic> json) =>

@@ -1,4 +1,4 @@
-import '../models/flashback_card.dart';
+import 'package:synapse_core/src/models/flashback_card.dart';
 
 /// Abstract repository for Flashback cards (FSRS-6 spaced repetition)
 abstract class FlashbackCardRepository {

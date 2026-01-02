@@ -1,16 +1,11 @@
-import 'log_entry.dart';
-import 'log_level.dart';
-import 'log_service.dart';
+import 'package:synapse_core/src/utils/logger/log_entry.dart';
+import 'package:synapse_core/src/utils/logger/log_level.dart';
+import 'package:synapse_core/src/utils/logger/log_service.dart';
 
 /// カテゴリ別ロガー
 ///
 /// 各クラス/モジュールで使用する軽量なロガーインスタンス
 class Logger {
-  /// ロガー名（通常はクラス名）
-  final String name;
-
-  /// ログカテゴリ
-  final LogCategory category;
 
   const Logger(this.name, {this.category = LogCategory.general});
 
@@ -21,6 +16,11 @@ class Logger {
   factory Logger.watcher(String name) => Logger(name, category: LogCategory.watcher);
   factory Logger.ui(String name) => Logger(name, category: LogCategory.ui);
   factory Logger.export(String name) => Logger(name, category: LogCategory.export);
+  /// ロガー名（通常はクラス名）
+  final String name;
+
+  /// ログカテゴリ
+  final LogCategory category;
 
   /// TRACE レベル
   void trace(String message, {Map<String, dynamic>? data}) {

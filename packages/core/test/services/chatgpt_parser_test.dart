@@ -1,6 +1,7 @@
 import 'dart:convert';
-import 'package:test/test.dart';
+
 import 'package:synapse_core/synapse_core.dart';
+import 'package:test/test.dart';
 
 void main() {
   group('ChatGPTParser', () {
@@ -35,7 +36,6 @@ void main() {
       test('parses basic conversation successfully', () {
         final conversation = _createConversation(
           id: 'conv-1',
-          title: 'Test Conversation',
           messages: [
             _createNode(
               id: 'node-1',
@@ -117,7 +117,7 @@ void main() {
 
       test('parses update_time correctly', () {
         final updateTime =
-            DateTime(2024, 2, 20, 15, 0).millisecondsSinceEpoch / 1000;
+            DateTime(2024, 2, 20, 15).millisecondsSinceEpoch / 1000;
         final conversation = _createConversation(
           id: 'conv-1',
           updateTime: updateTime,
@@ -410,7 +410,7 @@ void main() {
       test('skips existing unchanged memos', () {
         final conversation = _createConversation(
           id: 'conv-1',
-          updateTime: 1704067200.0,
+          updateTime: 1704067200,
           messages: [
             _createNode(id: 'n1', role: 'user', content: 'Q', parent: null),
           ],
@@ -426,8 +426,8 @@ void main() {
       });
 
       test('includes updated memos when update time is newer', () {
-        final oldTime = DateTime(2024, 1, 1);
-        final newTime = DateTime(2024, 2, 1).millisecondsSinceEpoch / 1000;
+        final oldTime = DateTime(2024);
+        final newTime = DateTime(2024, 2).millisecondsSinceEpoch / 1000;
 
         final conversation = _createConversation(
           id: 'conv-1',
@@ -631,11 +631,10 @@ void main() {
 /// Helper to create a conversation structure
 Map<String, dynamic> _createConversation({
   required String id,
-  String title = 'Test Conversation',
+  required List<Map<String, dynamic>> messages, String title = 'Test Conversation',
   double? createTime,
   double? updateTime,
   String? gizmoId,
-  required List<Map<String, dynamic>> messages,
 }) {
   final mapping = <String, dynamic>{};
   String? currentNode;
@@ -652,7 +651,7 @@ Map<String, dynamic> _createConversation({
     'update_time': updateTime ?? DateTime.now().millisecondsSinceEpoch / 1000,
     'current_node': currentNode,
     'mapping': mapping,
-    if (gizmoId != null) 'gizmo_id': gizmoId,
+    'gizmo_id': ?gizmoId,
   };
 }
 

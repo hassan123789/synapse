@@ -8,11 +8,6 @@ enum ImportState { idle, reading, parsing, importing, completed, error }
 
 /// Import progress tracking
 class ImportProgress {
-  final ImportState state;
-  final int totalConversations;
-  final int processedConversations;
-  final String? currentFile;
-  final String? statusMessage;
 
   const ImportProgress({
     this.state = ImportState.idle,
@@ -21,6 +16,11 @@ class ImportProgress {
     this.currentFile,
     this.statusMessage,
   });
+  final ImportState state;
+  final int totalConversations;
+  final int processedConversations;
+  final String? currentFile;
+  final String? statusMessage;
 
   /// Check if import is currently active
   bool get isActive =>
@@ -56,13 +56,6 @@ class ImportProgress {
 
 /// Import result
 class ImportResult<T> {
-  final bool success;
-  final List<T> memos;
-  final List<T> newMemos;
-  final List<T> updatedMemos;
-  final int skippedCount;
-  final String? error;
-  final Duration? duration;
 
   const ImportResult({
     required this.success,
@@ -79,12 +72,21 @@ class ImportResult<T> {
   }
 
   factory ImportResult.empty() {
-    return const ImportResult(success: true, skippedCount: 0);
+    return const ImportResult(success: true);
   }
+  final bool success;
+  final List<T> memos;
+  final List<T> newMemos;
+  final List<T> updatedMemos;
+  final int skippedCount;
+  final String? error;
+  final Duration? duration;
 }
 
 /// Import constants
 class ImportConstants {
+
+  ImportConstants._();
   /// Maximum file size for web import (10MB)
   static const int maxWebFileSizeBytes = 10 * 1024 * 1024;
 
@@ -93,12 +95,12 @@ class ImportConstants {
 
   /// Batch size for database operations
   static const int batchSize = 100;
-
-  ImportConstants._();
 }
 
 /// Import utilities
 class ImportUtils {
+
+  ImportUtils._();
   /// Format duration for display
   static String formatDuration(Duration duration) {
     if (duration.inSeconds < 60) {
@@ -119,6 +121,4 @@ class ImportUtils {
         .padLeft(4, '0');
     return '$timestamp$random';
   }
-
-  ImportUtils._();
 }

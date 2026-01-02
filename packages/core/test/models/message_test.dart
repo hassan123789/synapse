@@ -9,7 +9,6 @@ void main() {
           role: MessageRole.user,
           content: 'Hello, how are you?',
           timestamp: DateTime(2024, 1, 15, 10, 30),
-          model: null,
         );
 
         final json = message.toJson();

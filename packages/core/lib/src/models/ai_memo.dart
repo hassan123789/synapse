@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'message.dart';
-import 'ai_source.dart';
+import 'package:synapse_core/src/models/ai_source.dart';
+import 'package:synapse_core/src/models/message.dart';
 
 part 'ai_memo.freezed.dart';
 part 'ai_memo.g.dart';
@@ -31,12 +31,8 @@ abstract class AIMemo with _$AIMemo {
     required String title,
     required AISource source,
     required List<Message> messages,
-    String? summary,
-
     // Metadata
-    required DateTime createdAt,
-    required DateTime updatedAt,
-    required DateTime capturedAt,
+    required DateTime createdAt, required DateTime updatedAt, required DateTime capturedAt, String? summary,
 
     // Organization
     @Default([]) List<String> tags,

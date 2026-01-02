@@ -1,13 +1,15 @@
 import 'dart:collection';
 
-import 'log_entry.dart';
-import 'log_level.dart';
-import 'log_output.dart';
+import 'package:synapse_core/src/utils/logger/log_entry.dart';
+import 'package:synapse_core/src/utils/logger/log_level.dart';
+import 'package:synapse_core/src/utils/logger/log_output.dart';
 
 /// メモリ内ログ出力（UIで表示用）
 ///
 /// リングバッファで最新N件のログを保持
 class MemoryOutput extends LogOutput {
+
+  MemoryOutput({this.maxEntries = 1000, this.onLogAdded});
   /// 保持する最大ログ数
   final int maxEntries;
 
@@ -16,8 +18,6 @@ class MemoryOutput extends LogOutput {
 
   /// ログ追加時のコールバック
   void Function(LogEntry entry)? onLogAdded;
-
-  MemoryOutput({this.maxEntries = 1000, this.onLogAdded});
 
   @override
   String get name => 'Memory';

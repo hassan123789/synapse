@@ -1,4 +1,4 @@
-import '../models/ai_memo.dart';
+import 'package:synapse_core/src/models/ai_memo.dart';
 
 /// ソートオプション
 enum MemoSortOption {

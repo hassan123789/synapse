@@ -14,10 +14,6 @@ enum HomeDestination {
 
 /// ホームナビゲーション設定
 class HomeNavigationItem {
-  final HomeDestination destination;
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
 
   const HomeNavigationItem({
     required this.destination,
@@ -25,6 +21,10 @@ class HomeNavigationItem {
     required this.selectedIcon,
     required this.label,
   });
+  final HomeDestination destination;
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
 }
 
 /// デフォルトのナビゲーションアイテム
@@ -54,6 +54,13 @@ const kDefaultHomeNavigationItems = [
 /// デスクトップ: NavigationRail（左サイドバー）
 /// モバイル/Web狭い: BottomNavigationBar
 class HomeNavigationShell extends StatelessWidget {
+
+  const HomeNavigationShell({
+    required this.selectedDestination, required this.onDestinationChanged, required this.contentBuilder, super.key,
+    this.items = kDefaultHomeNavigationItems,
+    this.railBreakpoint = 600,
+    this.appBar,
+  });
   /// 現在選択中の目的地
   final HomeDestination selectedDestination;
 
@@ -71,16 +78,6 @@ class HomeNavigationShell extends StatelessWidget {
 
   /// カスタムAppBar（オプション）
   final PreferredSizeWidget? appBar;
-
-  const HomeNavigationShell({
-    super.key,
-    required this.selectedDestination,
-    required this.onDestinationChanged,
-    required this.contentBuilder,
-    this.items = kDefaultHomeNavigationItems,
-    this.railBreakpoint = 600,
-    this.appBar,
-  });
 
   @override
   Widget build(BuildContext context) {

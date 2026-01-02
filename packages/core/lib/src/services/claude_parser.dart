@@ -1,9 +1,10 @@
 import 'dart:convert';
-import '../models/ai_memo.dart';
-import '../models/ai_source.dart';
-import '../models/message.dart';
-import '../utils/logger/logging.dart';
-import 'import_types.dart';
+
+import 'package:synapse_core/src/models/ai_memo.dart';
+import 'package:synapse_core/src/models/ai_source.dart';
+import 'package:synapse_core/src/models/message.dart';
+import 'package:synapse_core/src/services/import_types.dart';
+import 'package:synapse_core/src/utils/logger/logging.dart';
 
 /// Parser for Claude Desktop/Web export format (conversations.json)
 ///
@@ -155,8 +156,8 @@ class ClaudeParser {
       if (messages.isEmpty) return null;
 
       // Parse dates
-      DateTime parsedCreatedAt = DateTime.now();
-      DateTime parsedUpdatedAt = DateTime.now();
+      var parsedCreatedAt = DateTime.now();
+      var parsedUpdatedAt = DateTime.now();
 
       if (createdAt != null) {
         parsedCreatedAt = DateTime.tryParse(createdAt) ?? DateTime.now();
@@ -288,8 +289,8 @@ class _ClaudeIsolateParser {
 
     if (messages.isEmpty) return null;
 
-    DateTime parsedCreatedAt = DateTime.now();
-    DateTime parsedUpdatedAt = DateTime.now();
+    var parsedCreatedAt = DateTime.now();
+    var parsedUpdatedAt = DateTime.now();
 
     if (createdAt != null) {
       parsedCreatedAt = DateTime.tryParse(createdAt) ?? DateTime.now();

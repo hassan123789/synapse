@@ -24,7 +24,7 @@ void main() {
     late DateTime baseTime;
 
     setUp(() {
-      baseTime = DateTime(2024, 1, 15, 10, 0);
+      baseTime = DateTime(2024, 1, 15, 10);
 
       testMemos = [
         _createMemo(

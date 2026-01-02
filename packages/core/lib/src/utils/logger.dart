@@ -12,10 +12,10 @@ enum LogLevel {
 ///
 /// Can be replaced with a more sophisticated logger in the app layer
 class Logger {
-  final String name;
-  final bool enabled;
 
   const Logger(this.name, {this.enabled = true});
+  final String name;
+  final bool enabled;
 
   void debug(String message) => _log(LogLevel.debug, message);
   void info(String message) => _log(LogLevel.info, message);

@@ -29,7 +29,6 @@ void main() {
         tags: ['test', 'sample'],
         color: MemoColor.blue,
         isPinned: true,
-        isArchived: false,
         syncStatus: SyncStatus.synced,
         lastSyncedAt: now,
       );

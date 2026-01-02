@@ -1,12 +1,15 @@
 import 'dart:math';
-import '../models/ai_memo.dart';
-import 'flashback_service.dart';
+import 'package:synapse_core/src/models/ai_memo.dart';
+import 'package:synapse_core/src/services/flashback_service.dart';
 
 /// Daily Flashback を生成するサービス
 ///
 /// 複数のソースから再発見アイテムを収集し、
 /// 優先度に基づいてソートして返す
 class DailyFlashbackService {
+
+  DailyFlashbackService({FlashbackService? flashbackService})
+    : _flashbackService = flashbackService ?? FlashbackService();
   final FlashbackService _flashbackService;
   final Random _random = Random();
 
@@ -17,9 +20,6 @@ class DailyFlashbackService {
   static const int serendipitySlots = 3;
   static const int timeCapsuleSlots = 3;
   static const int spacedRepetitionSlots = 4;
-
-  DailyFlashbackService({FlashbackService? flashbackService})
-    : _flashbackService = flashbackService ?? FlashbackService();
 
   /// Daily Flashback アイテムを生成
   ///
