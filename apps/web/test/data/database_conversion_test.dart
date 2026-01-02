@@ -16,7 +16,7 @@ void main() {
           id: 'web-memo-1',
           title: 'Web Test Memo',
           source: AISource(
-            platform: AIPlatform.chatgptWeb,
+            platform: AIPlatform.chatgpt,
             client: AIClient.browser,
             sessionId: 'web-session-123',
           ),
@@ -66,8 +66,8 @@ void main() {
     group('Platform and client enums', () {
       test('should handle web platform types', () {
         final webPlatforms = [
-          AIPlatform.chatgptWeb,
-          AIPlatform.claudeWeb,
+          AIPlatform.chatgpt,
+          AIPlatform.claude,
           AIPlatform.gemini,
         ];
 
@@ -129,7 +129,7 @@ void main() {
 
       test('should handle null optional fields', () {
         final source = AISource(
-          platform: AIPlatform.chatgptWeb,
+          platform: AIPlatform.chatgpt,
           client: AIClient.browser,
           sessionId: null,
           model: null,

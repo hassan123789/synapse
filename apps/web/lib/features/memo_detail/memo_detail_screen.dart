@@ -27,11 +27,14 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
   void initState() {
     super.initState();
     _memo = widget.memo;
-    _logger.info('Opened memo detail', data: {
-      'memoId': _memo.id,
-      'title': _memo.title,
-      'messageCount': _memo.messages.length,
-    });
+    _logger.info(
+      'Opened memo detail',
+      data: {
+        'memoId': _memo.id,
+        'title': _memo.title,
+        'messageCount': _memo.messages.length,
+      },
+    );
   }
 
   @override
@@ -62,7 +65,9 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
           ),
           // アーカイブ
           IconButton(
-            icon: Icon(_memo.isArchived ? Icons.unarchive : Icons.archive_outlined),
+            icon: Icon(
+              _memo.isArchived ? Icons.unarchive : Icons.archive_outlined,
+            ),
             tooltip: _memo.isArchived ? 'アーカイブ解除' : 'アーカイブ',
             onPressed: _handleToggleArchive,
           ),
@@ -115,7 +120,10 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
 
   /// 色ラベル変更
   Future<void> _handleColorChange(MemoColor color) async {
-    _logger.debug('Color changed', data: {'memoId': _memo.id, 'color': color.name});
+    _logger.debug(
+      'Color changed',
+      data: {'memoId': _memo.id, 'color': color.name},
+    );
     final repo = ref.read(memoRepositoryProvider);
     await repo.updateColor(_memo.id, color);
     _updateMemo(_memo.copyWith(color: color));
@@ -124,7 +132,10 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
 
   /// アーカイブ切り替え
   Future<void> _handleToggleArchive() async {
-    _logger.info('Toggle archive', data: {'memoId': _memo.id, 'wasArchived': _memo.isArchived});
+    _logger.info(
+      'Toggle archive',
+      data: {'memoId': _memo.id, 'wasArchived': _memo.isArchived},
+    );
     final repo = ref.read(memoRepositoryProvider);
     await repo.toggleArchive(_memo.id);
     final newArchived = !_memo.isArchived;
@@ -177,9 +188,7 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
 
     if (!mounted) return;
     navigator.pop();
-    messenger.showSnackBar(
-      const SnackBar(content: Text('メモを削除しました')),
-    );
+    messenger.showSnackBar(const SnackBar(content: Text('メモを削除しました')));
   }
 
   /// 全文をクリップボードにコピー
@@ -189,7 +198,9 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
     buffer.writeln();
 
     for (final message in _memo.messages) {
-      final role = message.role == MessageRole.user ? '## User' : '## Assistant';
+      final role = message.role == MessageRole.user
+          ? '## User'
+          : '## Assistant';
       buffer.writeln(role);
       buffer.writeln();
       buffer.writeln(message.content);
@@ -242,9 +253,9 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
                 const SizedBox(width: 4),
                 Text(
                   source.model!,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
                 ),
               ],
             ],
@@ -319,9 +330,8 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
   IconData _getSourceIcon(AIPlatform platform) {
     return switch (platform) {
       AIPlatform.copilot => Icons.rocket_launch,
-      AIPlatform.claudeDesktop => Icons.auto_awesome,
-      AIPlatform.chatgptWeb => Icons.chat,
-      AIPlatform.claudeWeb => Icons.auto_awesome,
+      AIPlatform.claude => Icons.auto_awesome,
+      AIPlatform.chatgpt => Icons.chat,
       AIPlatform.gemini => Icons.diamond,
       AIPlatform.other => Icons.smart_toy,
     };
@@ -353,10 +363,7 @@ class _ColorLabelButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<MemoColor>(
-      icon: Icon(
-        Icons.palette_outlined,
-        color: _getIconColor(currentColor),
-      ),
+      icon: Icon(Icons.palette_outlined, color: _getIconColor(currentColor)),
       tooltip: '色ラベル',
       onSelected: onColorChanged,
       itemBuilder: (context) => MemoColor.values.map((color) {
@@ -443,12 +450,15 @@ class _MessageBubble extends StatelessWidget {
           // アイコン
           CircleAvatar(
             radius: 16,
-            backgroundColor:
-                isUser ? colorScheme.primaryContainer : colorScheme.secondaryContainer,
+            backgroundColor: isUser
+                ? colorScheme.primaryContainer
+                : colorScheme.secondaryContainer,
             child: Icon(
               isUser ? Icons.person : Icons.smart_toy,
               size: 18,
-              color: isUser ? colorScheme.onPrimaryContainer : colorScheme.onSecondaryContainer,
+              color: isUser
+                  ? colorScheme.onPrimaryContainer
+                  : colorScheme.onSecondaryContainer,
             ),
           ),
           const SizedBox(width: 12),
@@ -460,9 +470,9 @@ class _MessageBubble extends StatelessWidget {
                 Text(
                   isUser ? 'You' : 'Assistant',
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).hintColor,
-                      ),
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).hintColor,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Container(
@@ -488,7 +498,8 @@ class _MessageBubble extends StatelessWidget {
                         CodeConfig(
                           style: TextStyle(
                             fontFamily: 'monospace',
-                            backgroundColor: colorScheme.surfaceContainerHighest,
+                            backgroundColor:
+                                colorScheme.surfaceContainerHighest,
                           ),
                         ),
                       ],

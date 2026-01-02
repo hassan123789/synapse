@@ -11,7 +11,7 @@ class Memos extends Table {
   TextColumn get summary => text().nullable()();
 
   // Source info
-  TextColumn get platform => text()(); // copilot, claudeDesktop, etc.
+  TextColumn get platform => text()(); // copilot, claude, etc.
   TextColumn get client => text()(); // vscode, desktop, browser
   TextColumn get sessionId => text().nullable()();
   TextColumn get model => text().nullable()();
@@ -23,7 +23,8 @@ class Memos extends Table {
   DateTimeColumn get capturedAt => dateTime()();
 
   // Organization
-  TextColumn get tagsJson => text().withDefault(const Constant('[]'))(); // JSON array
+  TextColumn get tagsJson =>
+      text().withDefault(const Constant('[]'))(); // JSON array
   TextColumn get color => text().withDefault(const Constant('none'))();
   BoolColumn get isPinned => boolean().withDefault(const Constant(false))();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();

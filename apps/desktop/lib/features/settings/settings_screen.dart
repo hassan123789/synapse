@@ -72,10 +72,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('設定'),
-        centerTitle: false,
-      ),
+      appBar: AppBar(title: const Text('設定'), centerTitle: false),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -152,7 +149,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     style: theme.textTheme.bodySmall,
                   ),
                   trailing: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.green.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
@@ -169,8 +169,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           const SizedBox(height: 24),
 
-          // Claude Desktop Import Section
-          _buildSectionHeader(context, 'Claude Desktop インポート', Icons.chat_bubble_outline),
+          // Claude Import Section
+          _buildSectionHeader(
+            context,
+            'Claude インポート',
+            Icons.chat_bubble_outline,
+          ),
           const SizedBox(height: 8),
           const _ClaudeDesktopImportSection(),
 
@@ -226,7 +230,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   hint: 'すべてのメモを削除して初期状態に戻します。この操作は取り消せません',
                   button: true,
                   child: ListTile(
-                    leading: const Icon(Icons.delete_forever, color: Colors.red),
+                    leading: const Icon(
+                      Icons.delete_forever,
+                      color: Colors.red,
+                    ),
                     title: const Text('全データを削除'),
                     subtitle: const Text('すべてのメモを削除して初期状態に戻します'),
                     onTap: () => _showDeleteConfirmation(context),
@@ -331,7 +338,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// プライバシーポリシーを開く (MS Store Policy 10.5.1)
   Future<void> _openPrivacyPolicy() async {
     // TODO: 実際のプライバシーポリシーURLに置き換え
-    final url = Uri.parse('https://github.com/YOUR_USERNAME/synapse/blob/main/PRIVACY.md');
+    final url = Uri.parse(
+      'https://github.com/YOUR_USERNAME/synapse/blob/main/PRIVACY.md',
+    );
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     }
@@ -340,7 +349,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// 利用規約を開く
   Future<void> _openTermsOfService() async {
     // TODO: 実際の利用規約URLに置き換え
-    final url = Uri.parse('https://github.com/YOUR_USERNAME/synapse/blob/main/TERMS.md');
+    final url = Uri.parse(
+      'https://github.com/YOUR_USERNAME/synapse/blob/main/TERMS.md',
+    );
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     }
@@ -372,21 +383,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   ///
   /// 世界基準: WCAG 2.2 - 1.3.1 Info and Relationships (A)
   /// スクリーンリーダーがセクションの構造を認識できるよう Semantics.header を使用
-  Widget _buildSectionHeader(BuildContext context, String title, IconData icon) {
+  Widget _buildSectionHeader(
+    BuildContext context,
+    String title,
+    IconData icon,
+  ) {
     return Semantics(
       header: true,
       label: title,
       child: Row(
         children: [
           ExcludeSemantics(
-            child: Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
+            child: Icon(
+              icon,
+              size: 20,
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
           const SizedBox(width: 8),
           Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -408,9 +427,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
           ),
         ),
-        content: const Text(
-          'すべてのメモが完全に削除されます。\nこの操作は取り消せません。\n\n本当に削除しますか？',
-        ),
+        content: const Text('すべてのメモが完全に削除されます。\nこの操作は取り消せません。\n\n本当に削除しますか？'),
         actions: [
           Semantics(
             label: 'キャンセル',
@@ -427,9 +444,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             button: true,
             child: FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.red,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
               child: const Text('削除する'),
             ),
           ),
@@ -454,11 +469,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _showLogViewer(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const _LogViewerScreen(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const _LogViewerScreen()));
   }
 
   void _clearLogs(BuildContext context) {
@@ -582,10 +595,7 @@ class _GoogleDriveSyncSectionState
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: theme.colorScheme.primaryContainer,
-        child: Icon(
-          Icons.cloud_off,
-          color: theme.colorScheme.primary,
-        ),
+        child: Icon(Icons.cloud_off, color: theme.colorScheme.primary),
       ),
       title: const Text('Google Drive に接続'),
       subtitle: const Text('メモをクラウドにバックアップ'),
@@ -731,7 +741,7 @@ class _GoogleDriveSyncSectionState
   }
 }
 
-/// Claude Desktop インポートセクション
+/// Claude インポートセクション
 class _ClaudeDesktopImportSection extends ConsumerStatefulWidget {
   const _ClaudeDesktopImportSection();
 
@@ -900,11 +910,7 @@ class _ClaudeDesktopImportSectionState
           totalImported > 0 ? Icons.check_circle : Icons.info_outline,
           color: totalImported > 0 ? Colors.green : Colors.blue,
         ),
-        title: Text(
-          totalImported > 0
-              ? '$totalImported 件インポート完了'
-              : '変更なし',
-        ),
+        title: Text(totalImported > 0 ? '$totalImported 件インポート完了' : '変更なし'),
         subtitle: parts.isNotEmpty ? Text(parts.join(' / ')) : null,
         trailing: TextButton(
           onPressed: () {
@@ -941,7 +947,7 @@ class _ClaudeDesktopImportSectionState
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['json'],
-        dialogTitle: 'Claude Desktop のエクスポートファイルを選択',
+        dialogTitle: 'Claude のエクスポートファイルを選択',
       );
 
       if (result == null || result.files.isEmpty) {
@@ -967,9 +973,7 @@ class _ClaudeDesktopImportSectionState
         if (importResult.success) {
           messenger.showSnackBar(
             SnackBar(
-              content: Text(
-                '${importResult.memos.length} 件のメモをインポートしました',
-              ),
+              content: Text('${importResult.memos.length} 件のメモをインポートしました'),
               backgroundColor: Colors.green,
             ),
           );
@@ -986,10 +990,7 @@ class _ClaudeDesktopImportSectionState
       if (mounted) {
         setState(() => _isImporting = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('エラー: $e'),
-            backgroundColor: Colors.red,
-          ),
+          SnackBar(content: Text('エラー: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -1158,11 +1159,7 @@ class _ChatGPTImportSectionState extends ConsumerState<_ChatGPTImportSection> {
           totalImported > 0 ? Icons.check_circle : Icons.info_outline,
           color: totalImported > 0 ? Colors.green : Colors.blue,
         ),
-        title: Text(
-          totalImported > 0
-              ? '$totalImported 件インポート完了'
-              : '変更なし',
-        ),
+        title: Text(totalImported > 0 ? '$totalImported 件インポート完了' : '変更なし'),
         subtitle: parts.isNotEmpty ? Text(parts.join(' / ')) : null,
         trailing: TextButton(
           onPressed: () {
@@ -1225,9 +1222,7 @@ class _ChatGPTImportSectionState extends ConsumerState<_ChatGPTImportSection> {
         if (importResult.success) {
           messenger.showSnackBar(
             SnackBar(
-              content: Text(
-                '${importResult.memos.length} 件のメモをインポートしました',
-              ),
+              content: Text('${importResult.memos.length} 件のメモをインポートしました'),
               backgroundColor: Colors.green,
             ),
           );
@@ -1244,10 +1239,7 @@ class _ChatGPTImportSectionState extends ConsumerState<_ChatGPTImportSection> {
       if (mounted) {
         setState(() => _isImporting = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('エラー: $e'),
-            backgroundColor: Colors.red,
-          ),
+          SnackBar(content: Text('エラー: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -1318,10 +1310,12 @@ class _LogViewerScreenState extends State<_LogViewerScreen> {
                   hint: const Text('レベル'),
                   items: [
                     const DropdownMenuItem(value: null, child: Text('すべて')),
-                    ...LogLevel.values.map((l) => DropdownMenuItem(
-                      value: l,
-                      child: Text(l.name.toUpperCase()),
-                    )),
+                    ...LogLevel.values.map(
+                      (l) => DropdownMenuItem(
+                        value: l,
+                        child: Text(l.name.toUpperCase()),
+                      ),
+                    ),
                   ],
                   onChanged: (value) {
                     setState(() => _filterLevel = value);
@@ -1335,10 +1329,9 @@ class _LogViewerScreenState extends State<_LogViewerScreen> {
                   hint: const Text('カテゴリ'),
                   items: [
                     const DropdownMenuItem(value: null, child: Text('すべて')),
-                    ...LogCategory.values.map((c) => DropdownMenuItem(
-                      value: c,
-                      child: Text(c.name),
-                    )),
+                    ...LogCategory.values.map(
+                      (c) => DropdownMenuItem(value: c, child: Text(c.name)),
+                    ),
                   ],
                   onChanged: (value) {
                     setState(() => _filterCategory = value);

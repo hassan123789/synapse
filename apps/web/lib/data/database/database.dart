@@ -57,8 +57,9 @@ class SynapseWebDatabase extends _$SynapseWebDatabase {
   Future<List<AIMemo>> searchMemos(String query) async {
     final searchPattern = '%$query%';
     final q = select(memos)
-      ..where((t) =>
-          t.title.like(searchPattern) | t.messagesJson.like(searchPattern))
+      ..where(
+        (t) => t.title.like(searchPattern) | t.messagesJson.like(searchPattern),
+      )
       ..orderBy([
         (t) => OrderingTerm.desc(t.isPinned),
         (t) => OrderingTerm.desc(t.updatedAt),
@@ -121,14 +122,15 @@ class SynapseWebDatabase extends _$SynapseWebDatabase {
       // Get or create tags in batch
       final tagIdMap = <String, int>{};
       for (final tagName in allTags) {
-        final existingTag = await (select(tags)
-              ..where((t) => t.name.equals(tagName)))
-            .getSingleOrNull();
+        final existingTag = await (select(
+          tags,
+        )..where((t) => t.name.equals(tagName))).getSingleOrNull();
         if (existingTag != null) {
           tagIdMap[tagName] = existingTag.id;
         } else {
           final id = await into(tags).insert(
-              TagsCompanion.insert(name: tagName, usageCount: const Value(1)));
+            TagsCompanion.insert(name: tagName, usageCount: const Value(1)),
+          );
           tagIdMap[tagName] = id;
         }
       }
@@ -141,7 +143,9 @@ class SynapseWebDatabase extends _$SynapseWebDatabase {
             final tagId = tagIdMap[tagName];
             if (tagId != null) {
               batch.insert(
-                  memoTags, MemoTagsCompanion.insert(memoId: memoId, tagId: tagId));
+                memoTags,
+                MemoTagsCompanion.insert(memoId: memoId, tagId: tagId),
+              );
             }
           }
         }
@@ -159,14 +163,16 @@ class SynapseWebDatabase extends _$SynapseWebDatabase {
 
   /// Update pin status
   Future<void> updatePinStatus(String id, bool isPinned) async {
-    await (update(memos)..where((t) => t.id.equals(id)))
-        .write(MemosCompanion(isPinned: Value(isPinned)));
+    await (update(memos)..where((t) => t.id.equals(id))).write(
+      MemosCompanion(isPinned: Value(isPinned)),
+    );
   }
 
   /// Update archive status
   Future<void> updateArchiveStatus(String id, bool isArchived) async {
-    await (update(memos)..where((t) => t.id.equals(id)))
-        .write(MemosCompanion(isArchived: Value(isArchived)));
+    await (update(memos)..where((t) => t.id.equals(id))).write(
+      MemosCompanion(isArchived: Value(isArchived)),
+    );
   }
 
   /// Watch all memos stream
@@ -183,7 +189,8 @@ class SynapseWebDatabase extends _$SynapseWebDatabase {
 
   /// Get all tags
   Future<List<String>> getAllTags() async {
-    final query = select(tags)..orderBy([(t) => OrderingTerm.desc(t.usageCount)]);
+    final query = select(tags)
+      ..orderBy([(t) => OrderingTerm.desc(t.usageCount)]);
     final rows = await query.get();
     return rows.map((t) => t.name).toList();
   }
@@ -197,22 +204,31 @@ class SynapseWebDatabase extends _$SynapseWebDatabase {
     // Insert new associations
     for (final tagName in memo.tags) {
       // Get or create tag
-      final existingTag = await (select(tags)..where((t) => t.name.equals(tagName))).getSingleOrNull();
+      final existingTag = await (select(
+        tags,
+      )..where((t) => t.name.equals(tagName))).getSingleOrNull();
       int tagId;
       if (existingTag != null) {
         tagId = existingTag.id;
-        await (update(tags)..where((t) => t.id.equals(tagId)))
-            .write(TagsCompanion(usageCount: Value(existingTag.usageCount + 1)));
+        await (update(tags)..where((t) => t.id.equals(tagId))).write(
+          TagsCompanion(usageCount: Value(existingTag.usageCount + 1)),
+        );
       } else {
-        tagId = await into(tags).insert(TagsCompanion.insert(name: tagName, usageCount: const Value(1)));
+        tagId = await into(tags).insert(
+          TagsCompanion.insert(name: tagName, usageCount: const Value(1)),
+        );
       }
-      await into(memoTags).insert(MemoTagsCompanion.insert(memoId: memo.id, tagId: tagId));
+      await into(
+        memoTags,
+      ).insert(MemoTagsCompanion.insert(memoId: memo.id, tagId: tagId));
     }
   }
 
   AIMemo _memoFromRow(Memo row) {
     final messagesJson = jsonDecode(row.messagesJson) as List;
-    final messages = messagesJson.map((m) => Message.fromJson(m as Map<String, dynamic>)).toList();
+    final messages = messagesJson
+        .map((m) => Message.fromJson(m as Map<String, dynamic>))
+        .toList();
     final tagsJson = jsonDecode(row.tagsJson) as List;
 
     return AIMemo(
@@ -275,20 +291,22 @@ class SynapseWebDatabase extends _$SynapseWebDatabase {
 
 /// Open WASM-based connection for web
 QueryExecutor _openConnection() {
-  return DatabaseConnection.delayed(Future(() async {
-    final result = await WasmDatabase.open(
-      databaseName: 'synapse_db',
-      sqlite3Uri: Uri.parse('sqlite3.wasm'),
-      driftWorkerUri: Uri.parse('drift_worker.js'),
-    );
-
-    if (result.missingFeatures.isNotEmpty) {
-      Logger.db('Database').warning(
-        'Missing web features',
-        data: {'features': result.missingFeatures.toString()},
+  return DatabaseConnection.delayed(
+    Future(() async {
+      final result = await WasmDatabase.open(
+        databaseName: 'synapse_db',
+        sqlite3Uri: Uri.parse('sqlite3.wasm'),
+        driftWorkerUri: Uri.parse('drift_worker.js'),
       );
-    }
 
-    return result.resolvedExecutor;
-  }));
+      if (result.missingFeatures.isNotEmpty) {
+        Logger.db('Database').warning(
+          'Missing web features',
+          data: {'features': result.missingFeatures.toString()},
+        );
+      }
+
+      return result.resolvedExecutor;
+    }),
+  );
 }

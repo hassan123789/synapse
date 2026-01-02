@@ -25,14 +25,14 @@ void main() {
 
       test('should serialize and deserialize with minimal fields', () {
         const source = AISource(
-          platform: AIPlatform.claudeDesktop,
+          platform: AIPlatform.claude,
           client: AIClient.desktop,
         );
 
         final json = source.toJson();
         final restored = AISource.fromJson(json);
 
-        expect(restored.platform, AIPlatform.claudeDesktop);
+        expect(restored.platform, AIPlatform.claude);
         expect(restored.client, AIClient.desktop);
         expect(restored.sessionId, isNull);
         expect(restored.model, isNull);
@@ -70,10 +70,10 @@ void main() {
           model: 'gpt-4',
         );
 
-        final updated = original.copyWith(platform: AIPlatform.claudeDesktop);
+        final updated = original.copyWith(platform: AIPlatform.claude);
 
         expect(original.platform, AIPlatform.copilot);
-        expect(updated.platform, AIPlatform.claudeDesktop);
+        expect(updated.platform, AIPlatform.claude);
         expect(updated.client, AIClient.vscode);
         expect(updated.model, 'gpt-4');
       });
@@ -104,7 +104,7 @@ void main() {
           client: AIClient.vscode,
         );
         const s2 = AISource(
-          platform: AIPlatform.claudeDesktop,
+          platform: AIPlatform.claude,
           client: AIClient.vscode,
         );
 
@@ -116,9 +116,8 @@ void main() {
   group('AIPlatform', () {
     test('should have expected values', () {
       expect(AIPlatform.values, contains(AIPlatform.copilot));
-      expect(AIPlatform.values, contains(AIPlatform.claudeDesktop));
-      expect(AIPlatform.values, contains(AIPlatform.chatgptWeb));
-      expect(AIPlatform.values, contains(AIPlatform.claudeWeb));
+      expect(AIPlatform.values, contains(AIPlatform.claude));
+      expect(AIPlatform.values, contains(AIPlatform.chatgpt));
       expect(AIPlatform.values, contains(AIPlatform.gemini));
       expect(AIPlatform.values, contains(AIPlatform.other));
     });

@@ -21,7 +21,8 @@ class ChatGPTImportService {
   ChatGPTImportService();
 
   final _logger = Logger('ChatGPTImportService');
-  final _progressController = StreamController<ChatGPTImportProgress>.broadcast();
+  final _progressController =
+      StreamController<ChatGPTImportProgress>.broadcast();
 
   ChatGPTImportProgress _progress = const ChatGPTImportProgress();
 
@@ -29,7 +30,8 @@ class ChatGPTImportService {
   ChatGPTImportProgress get progress => _progress;
 
   /// 進捗ストリーム
-  Stream<ChatGPTImportProgress> get progressStream => _progressController.stream;
+  Stream<ChatGPTImportProgress> get progressStream =>
+      _progressController.stream;
 
   void _updateProgress(ChatGPTImportProgress newProgress) {
     _progress = newProgress;
@@ -75,10 +77,12 @@ class ChatGPTImportService {
     Map<String, DateTime>? existingMemoData,
   }) async {
     try {
-      _updateProgress(ChatGPTImportProgress(
-        state: ChatGPTImportState.reading,
-        startedAt: DateTime.now(),
-      ));
+      _updateProgress(
+        ChatGPTImportProgress(
+          state: ChatGPTImportState.reading,
+          startedAt: DateTime.now(),
+        ),
+      );
 
       _logger.info('Starting ChatGPT import from: $filePath');
 
@@ -89,7 +93,9 @@ class ChatGPTImportService {
       }
 
       final fileSize = await file.length();
-      _logger.debug('File size: ${(fileSize / 1024 / 1024).toStringAsFixed(2)} MB');
+      _logger.debug(
+        'File size: ${(fileSize / 1024 / 1024).toStringAsFixed(2)} MB',
+      );
 
       _updateProgress(_progress.copyWith(state: ChatGPTImportState.parsing));
 
@@ -115,14 +121,16 @@ class ChatGPTImportService {
       }
 
       final totalImported = newMemos.length + updatedMemos.length;
-      _updateProgress(_progress.copyWith(
-        state: ChatGPTImportState.completed,
-        totalConversations: totalImported + skippedCount,
-        processedConversations: totalImported + skippedCount,
-        importedMemos: totalImported,
-        skippedMemos: skippedCount,
-        completedAt: DateTime.now(),
-      ));
+      _updateProgress(
+        _progress.copyWith(
+          state: ChatGPTImportState.completed,
+          totalConversations: totalImported + skippedCount,
+          processedConversations: totalImported + skippedCount,
+          importedMemos: totalImported,
+          skippedMemos: skippedCount,
+          completedAt: DateTime.now(),
+        ),
+      );
 
       _logger.info(
         'Import completed: ${newMemos.length} new, ${updatedMemos.length} updated, $skippedCount skipped',
@@ -135,11 +143,13 @@ class ChatGPTImportService {
       );
     } catch (e, stack) {
       _logger.error('Import failed', error: e, stackTrace: stack);
-      _updateProgress(_progress.copyWith(
-        state: ChatGPTImportState.error,
-        error: e.toString(),
-        completedAt: DateTime.now(),
-      ));
+      _updateProgress(
+        _progress.copyWith(
+          state: ChatGPTImportState.error,
+          error: e.toString(),
+          completedAt: DateTime.now(),
+        ),
+      );
       return ChatGPTImportResult.failure(e.toString());
     }
   }
@@ -156,14 +166,11 @@ class ChatGPTImportService {
       (key, value) => MapEntry(key, value.toIso8601String()),
     );
 
-    await Isolate.spawn(
-      _isolateParser,
-      (
-        filePath,
-        existingDataForIsolate,
-        receivePort.sendPort,
-      ),
-    );
+    await Isolate.spawn(_isolateParser, (
+      filePath,
+      existingDataForIsolate,
+      receivePort.sendPort,
+    ));
 
     final result = await receivePort.first;
 
@@ -188,9 +195,7 @@ class ChatGPTImportService {
   }
 
   /// Isolate 用のパーサー関数
-  static void _isolateParser(
-    (String, Map<String, String>?, SendPort) args,
-  ) {
+  static void _isolateParser((String, Map<String, String>?, SendPort) args) {
     final (filePath, existingDataStrings, sendPort) = args;
 
     try {
@@ -202,8 +207,10 @@ class ChatGPTImportService {
         (key, value) => MapEntry(key, DateTime.parse(value)),
       );
 
-      final (newMemos, updatedMemos, skipped) =
-          _parseConversationsJson(content, existingMemoData);
+      final (newMemos, updatedMemos, skipped) = _parseConversationsJson(
+        content,
+        existingMemoData,
+      );
 
       // AIMemo を JSON 文字列に変換して送信（Isolate 間でオブジェクト共有不可）
       final jsonString = jsonEncode({
@@ -257,11 +264,14 @@ class ChatGPTImportService {
       }
 
       // スマートマージ判定（update_time で比較、秒単位で比較して精度問題を回避）
-      if (id != null && existingMemoData != null && existingMemoData.containsKey(id)) {
+      if (id != null &&
+          existingMemoData != null &&
+          existingMemoData.containsKey(id)) {
         final existingUpdatedAt = existingMemoData[id]!;
 
         // 秒単位で比較（ミリ秒/マイクロ秒の精度差を無視）
-        final existingSeconds = existingUpdatedAt.millisecondsSinceEpoch ~/ 1000;
+        final existingSeconds =
+            existingUpdatedAt.millisecondsSinceEpoch ~/ 1000;
         final newSeconds = newUpdatedAt != null
             ? newUpdatedAt.millisecondsSinceEpoch ~/ 1000
             : 0;
@@ -350,7 +360,7 @@ class ChatGPTImportService {
         id: id.isNotEmpty ? id : _generateId(),
         title: finalTitle,
         source: AISource(
-          platform: AIPlatform.chatgptWeb,
+          platform: AIPlatform.chatgpt,
           client: AIClient.browser,
           model: model,
         ),
@@ -438,7 +448,7 @@ class ChatGPTImportService {
         'user' => MessageRole.user,
         'assistant' => MessageRole.assistant,
         'system' => null, // システムメッセージはスキップ
-        'tool' => null,   // ツール呼び出しはスキップ
+        'tool' => null, // ツール呼び出しはスキップ
         _ => null,
       };
 
@@ -476,11 +486,7 @@ class ChatGPTImportService {
         );
       }
 
-      return Message(
-        role: role,
-        content: text,
-        timestamp: timestamp,
-      );
+      return Message(role: role, content: text, timestamp: timestamp);
     } catch (e) {
       return null;
     }

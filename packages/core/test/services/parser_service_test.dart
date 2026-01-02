@@ -6,14 +6,48 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:synapse_core/synapse_core.dart';
 
+/// Find the fixtures directory regardless of current working directory
+String _findFixturesPath() {
+  // Try relative to current directory first (when run from packages/core)
+  var fixturesPath = p.join(Directory.current.path, 'test', 'fixtures');
+  if (Directory(fixturesPath).existsSync()) {
+    return fixturesPath;
+  }
+
+  // Try relative to packages/core (when run from workspace root)
+  fixturesPath = p.join(
+    Directory.current.path,
+    'packages',
+    'core',
+    'test',
+    'fixtures',
+  );
+  if (Directory(fixturesPath).existsSync()) {
+    return fixturesPath;
+  }
+
+  // Fallback: search up from script location
+  var dir = Directory.current;
+  while (dir.path != dir.parent.path) {
+    final testDir = Directory(
+      p.join(dir.path, 'packages', 'core', 'test', 'fixtures'),
+    );
+    if (testDir.existsSync()) {
+      return testDir.path;
+    }
+    dir = dir.parent;
+  }
+
+  throw StateError('Could not find test fixtures directory');
+}
+
 void main() {
   late ParserService parserService;
   late String fixturesPath;
 
   setUp(() {
     parserService = ParserService();
-    // Get the path to the test fixtures directory
-    fixturesPath = p.join(Directory.current.path, 'test', 'fixtures');
+    fixturesPath = _findFixturesPath();
   });
 
   group('ParserService', () {

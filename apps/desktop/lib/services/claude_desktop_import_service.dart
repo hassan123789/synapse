@@ -69,10 +69,9 @@ class ClaudeDesktopImportService {
     Map<String, DateTime>? existingMemoData,
   }) async {
     try {
-      _updateProgress(ImportProgress(
-        state: ImportState.reading,
-        startedAt: DateTime.now(),
-      ));
+      _updateProgress(
+        ImportProgress(state: ImportState.reading, startedAt: DateTime.now()),
+      );
 
       _logger.info('Starting import from: $filePath');
 
@@ -83,7 +82,9 @@ class ClaudeDesktopImportService {
       }
 
       final fileSize = await file.length();
-      _logger.debug('File size: ${(fileSize / 1024 / 1024).toStringAsFixed(2)} MB');
+      _logger.debug(
+        'File size: ${(fileSize / 1024 / 1024).toStringAsFixed(2)} MB',
+      );
 
       _updateProgress(_progress.copyWith(state: ImportState.parsing));
 
@@ -109,14 +110,16 @@ class ClaudeDesktopImportService {
       }
 
       final totalImported = newMemos.length + updatedMemos.length;
-      _updateProgress(_progress.copyWith(
-        state: ImportState.completed,
-        totalConversations: totalImported + skippedCount,
-        processedConversations: totalImported + skippedCount,
-        importedMemos: totalImported,
-        skippedMemos: skippedCount,
-        completedAt: DateTime.now(),
-      ));
+      _updateProgress(
+        _progress.copyWith(
+          state: ImportState.completed,
+          totalConversations: totalImported + skippedCount,
+          processedConversations: totalImported + skippedCount,
+          importedMemos: totalImported,
+          skippedMemos: skippedCount,
+          completedAt: DateTime.now(),
+        ),
+      );
 
       _logger.info(
         'Import completed: ${newMemos.length} new, ${updatedMemos.length} updated, $skippedCount skipped',
@@ -129,11 +132,13 @@ class ClaudeDesktopImportService {
       );
     } catch (e, stack) {
       _logger.error('Import failed', error: e, stackTrace: stack);
-      _updateProgress(_progress.copyWith(
-        state: ImportState.error,
-        error: e.toString(),
-        completedAt: DateTime.now(),
-      ));
+      _updateProgress(
+        _progress.copyWith(
+          state: ImportState.error,
+          error: e.toString(),
+          completedAt: DateTime.now(),
+        ),
+      );
       return ImportResult.failure(e.toString());
     }
   }
@@ -150,14 +155,11 @@ class ClaudeDesktopImportService {
       (key, value) => MapEntry(key, value.toIso8601String()),
     );
 
-    await Isolate.spawn(
-      _isolateParser,
-      (
-        filePath,
-        existingDataForIsolate,
-        receivePort.sendPort,
-      ),
-    );
+    await Isolate.spawn(_isolateParser, (
+      filePath,
+      existingDataForIsolate,
+      receivePort.sendPort,
+    ));
 
     final result = await receivePort.first;
 
@@ -183,9 +185,7 @@ class ClaudeDesktopImportService {
   }
 
   /// Isolate 用のパーサー関数
-  static void _isolateParser(
-    (String, Map<String, String>?, SendPort) args,
-  ) {
+  static void _isolateParser((String, Map<String, String>?, SendPort) args) {
     final (filePath, existingDataStrings, sendPort) = args;
 
     try {
@@ -197,8 +197,10 @@ class ClaudeDesktopImportService {
         (key, value) => MapEntry(key, DateTime.parse(value)),
       );
 
-      final (newMemos, updatedMemos, skipped) =
-          _parseConversationsJson(content, existingMemoData);
+      final (newMemos, updatedMemos, skipped) = _parseConversationsJson(
+        content,
+        existingMemoData,
+      );
 
       // AIMemo を JSON 文字列に変換して送信（Isolate 間でオブジェクト共有不可）
       final jsonString = jsonEncode({
@@ -240,14 +242,17 @@ class ClaudeDesktopImportService {
       }
 
       // スマートマージ判定（updated_at で比較、秒単位で比較して精度問題を回避）
-      if (uuid != null && existingMemoData != null && existingMemoData.containsKey(uuid)) {
+      if (uuid != null &&
+          existingMemoData != null &&
+          existingMemoData.containsKey(uuid)) {
         final existingUpdatedAt = existingMemoData[uuid]!;
         final newUpdatedAt = updatedAtStr != null
             ? DateTime.tryParse(updatedAtStr)
             : null;
 
         // 秒単位で比較（ミリ秒/マイクロ秒の精度差を無視）
-        final existingSeconds = existingUpdatedAt.millisecondsSinceEpoch ~/ 1000;
+        final existingSeconds =
+            existingUpdatedAt.millisecondsSinceEpoch ~/ 1000;
         final newSeconds = newUpdatedAt != null
             ? newUpdatedAt.millisecondsSinceEpoch ~/ 1000
             : 0;
@@ -331,7 +336,7 @@ class ClaudeDesktopImportService {
         id: uuid.isNotEmpty ? uuid : _generateId(),
         title: title,
         source: const AISource(
-          platform: AIPlatform.claudeDesktop,
+          platform: AIPlatform.claude,
           client: AIClient.desktop,
         ),
         messages: messages,
@@ -363,14 +368,11 @@ class ClaudeDesktopImportService {
         return null;
       }
 
-      final timestamp =
-          timestampStr != null ? DateTime.tryParse(timestampStr) : null;
+      final timestamp = timestampStr != null
+          ? DateTime.tryParse(timestampStr)
+          : null;
 
-      return Message(
-        role: role,
-        content: text,
-        timestamp: timestamp,
-      );
+      return Message(role: role, content: text, timestamp: timestamp);
     } catch (e) {
       return null;
     }

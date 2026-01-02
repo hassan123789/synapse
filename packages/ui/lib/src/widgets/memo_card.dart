@@ -72,7 +72,9 @@ class MemoCard extends StatelessWidget {
                           ? memo.messages.first.content
                           : '',
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+                        color: theme.textTheme.bodyMedium?.color?.withValues(
+                          alpha: 0.7,
+                        ),
                       ),
                       maxLines: 4,
                       overflow: TextOverflow.ellipsis,
@@ -130,7 +132,11 @@ class MemoCard extends StatelessWidget {
     );
   }
 
-  Widget _buildFooter(BuildContext context, ThemeData theme, ColorScheme colorScheme) {
+  Widget _buildFooter(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colorScheme,
+  ) {
     return ExcludeSemantics(
       // フッター情報はカード全体のラベルに含まれるので除外
       child: Row(
@@ -141,24 +147,16 @@ class MemoCard extends StatelessWidget {
             color: theme.hintColor,
           ),
           const SizedBox(width: 4),
-          Icon(
-            Icons.chat_bubble_outline,
-            size: 12,
-            color: theme.hintColor,
-          ),
+          Icon(Icons.chat_bubble_outline, size: 12, color: theme.hintColor),
           const SizedBox(width: 2),
           Text(
             '${memo.messages.length}',
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.hintColor,
-            ),
+            style: theme.textTheme.labelSmall?.copyWith(color: theme.hintColor),
           ),
           const Spacer(),
           Text(
             _formatDate(memo.capturedAt),
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.hintColor,
-            ),
+            style: theme.textTheme.labelSmall?.copyWith(color: theme.hintColor),
           ),
         ],
       ),
@@ -169,10 +167,9 @@ class MemoCard extends StatelessWidget {
     switch (platform) {
       case AIPlatform.copilot:
         return Icons.assistant;
-      case AIPlatform.claudeDesktop:
-      case AIPlatform.claudeWeb:
+      case AIPlatform.claude:
         return Icons.chat_bubble_outline;
-      case AIPlatform.chatgptWeb:
+      case AIPlatform.chatgpt:
         return Icons.smart_toy_outlined;
       case AIPlatform.gemini:
         return Icons.auto_awesome;

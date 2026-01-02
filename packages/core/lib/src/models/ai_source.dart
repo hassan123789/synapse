@@ -4,23 +4,10 @@ part 'ai_source.freezed.dart';
 part 'ai_source.g.dart';
 
 /// Supported AI platforms
-enum AIPlatform {
-  copilot,
-  claudeDesktop,
-  chatgptWeb,
-  claudeWeb,
-  gemini,
-  other,
-}
+enum AIPlatform { copilot, claude, chatgpt, gemini, other }
 
 /// Supported AI clients
-enum AIClient {
-  vscode,
-  desktop,
-  browser,
-  api,
-  other,
-}
+enum AIClient { vscode, desktop, browser, api, other }
 
 /// Source information for an AI memo
 @freezed

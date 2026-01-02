@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_core/synapse_core.dart' hide SyncStatus;
 import 'package:google_sign_in_web/web_only.dart' as gsi_web;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../providers/settings_providers.dart';
 import '../../providers/google_drive_providers.dart';
@@ -16,9 +17,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('設定'),
-      ),
+      appBar: AppBar(title: const Text('設定')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -57,9 +56,9 @@ class _SectionHeader extends StatelessWidget {
       child: Text(
         title,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+          fontWeight: FontWeight.w600,
+          color: Theme.of(context).colorScheme.primary,
+        ),
       ),
     );
   }
@@ -88,18 +87,9 @@ class _ThemeModeTile extends ConsumerWidget {
               }
             },
             items: const [
-              DropdownMenuItem(
-                value: ThemeMode.system,
-                child: Text('システム'),
-              ),
-              DropdownMenuItem(
-                value: ThemeMode.light,
-                child: Text('ライト'),
-              ),
-              DropdownMenuItem(
-                value: ThemeMode.dark,
-                child: Text('ダーク'),
-              ),
+              DropdownMenuItem(value: ThemeMode.system, child: Text('システム')),
+              DropdownMenuItem(value: ThemeMode.light, child: Text('ライト')),
+              DropdownMenuItem(value: ThemeMode.dark, child: Text('ダーク')),
             ],
           ),
         ),
@@ -145,15 +135,17 @@ class _GoogleDriveSyncTile extends ConsumerWidget {
             leading: const Icon(Icons.cloud_outlined),
             title: const Text('Google Drive'),
             subtitle: authState.when(
-              data: (user) =>
-                  user != null ? Text('${user.email}でログイン中') : const Text('未接続'),
+              data: (user) => user != null
+                  ? Text('${user.email}でログイン中')
+                  : const Text('未接続'),
               loading: () => const Text('確認中...'),
               error: (error, _) => const Text('エラー'),
             ),
             trailing: authState.when(
               data: (user) => user != null
                   ? TextButton(
-                      onPressed: () => ref.read(googleAuthStateProvider.notifier).signOut(),
+                      onPressed: () =>
+                          ref.read(googleAuthStateProvider.notifier).signOut(),
                       child: const Text('ログアウト'),
                     )
                   : gsi_web.renderButton(),
@@ -170,10 +162,7 @@ class _GoogleDriveSyncTile extends ConsumerWidget {
             data: (user) {
               if (user == null) return const SizedBox.shrink();
               return Column(
-                children: [
-                  const Divider(height: 1),
-                  const _SyncOptionsTile(),
-                ],
+                children: [const Divider(height: 1), const _SyncOptionsTile()],
               );
             },
             loading: () => const SizedBox.shrink(),
@@ -259,7 +248,10 @@ class _ManualSyncButton extends ConsumerWidget {
               enabled: !isSyncing,
               label: isSyncing ? '同期中' : '今すぐ同期を実行',
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
                     // アイコン（INP改善: 即座のビジュアルフィードバック）
@@ -272,13 +264,12 @@ class _ManualSyncButton extends ConsumerWidget {
                               height: 24,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                value: syncState.progress > 0 ? syncState.progress : null,
+                                value: syncState.progress > 0
+                                    ? syncState.progress
+                                    : null,
                               ),
                             )
-                          : const Icon(
-                              Icons.cloud_sync,
-                              key: ValueKey('idle'),
-                            ),
+                          : const Icon(Icons.cloud_sync, key: ValueKey('idle')),
                     ),
                     const SizedBox(width: 16),
                     // コンテンツ
@@ -286,17 +277,14 @@ class _ManualSyncButton extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            '今すぐ同期',
-                            style: TextStyle(fontSize: 16),
-                          ),
+                          const Text('今すぐ同期', style: TextStyle(fontSize: 16)),
                           const SizedBox(height: 2),
                           Text(
                             isSyncing
                                 ? syncState.progressLabel
                                 : syncState.lastSyncTime != null
-                                    ? '最終同期: ${_formatTime(syncState.lastSyncTime!)}'
-                                    : '手動で同期を実行',
+                                ? '最終同期: ${_formatTime(syncState.lastSyncTime!)}'
+                                : '手動で同期を実行',
                             style: TextStyle(
                               fontSize: 12,
                               color: Theme.of(context).hintColor,
@@ -325,7 +313,9 @@ class _ManualSyncButton extends ConsumerWidget {
                   child: LinearProgressIndicator(
                     value: syncState.progress > 0 ? syncState.progress : null,
                     minHeight: 4,
-                    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -372,7 +362,10 @@ class _DataManagementTile extends ConsumerWidget {
           const Divider(height: 1),
           ListTile(
             leading: Icon(Icons.delete_forever, color: Colors.red.shade400),
-            title: Text('すべてのデータを削除', style: TextStyle(color: Colors.red.shade400)),
+            title: Text(
+              'すべてのデータを削除',
+              style: TextStyle(color: Colors.red.shade400),
+            ),
             subtitle: const Text('この操作は取り消せません'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _clearAllData(context, ref),
@@ -385,9 +378,9 @@ class _DataManagementTile extends ConsumerWidget {
   Future<void> _exportData(BuildContext context, WidgetRef ref) async {
     _logger.info('Export data requested');
     // TODO: Implement export functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('エクスポート機能は準備中です')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('エクスポート機能は準備中です')));
   }
 
   Future<void> _clearAllData(BuildContext context, WidgetRef ref) async {
@@ -414,9 +407,9 @@ class _DataManagementTile extends ConsumerWidget {
       _logger.warning('Clearing all data');
       // TODO: Implement clear all data
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('データ削除機能は準備中です')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('データ削除機能は準備中です')));
       }
     }
   }
@@ -438,24 +431,337 @@ class _AppInfoTile extends StatelessWidget {
           ),
           const Divider(height: 1),
           ListTile(
-            leading: const Icon(Icons.code),
-            title: const Text('GitHub'),
-            trailing: const Icon(Icons.open_in_new),
-            onTap: () {
-              // TODO: Open GitHub URL
-            },
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: const Text('プライバシーポリシー'),
+            subtitle: const Text('個人情報の取り扱いについて'),
+            trailing: const Icon(Icons.open_in_new, size: 18),
+            onTap: () => _openPrivacyPolicy(),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.description_outlined),
+            title: const Text('利用規約'),
+            trailing: const Icon(Icons.open_in_new, size: 18),
+            onTap: () => _openTermsOfService(),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.article_outlined),
+            title: const Text('オープンソースライセンス'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _showLicenses(context),
           ),
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.bug_report_outlined),
-            title: const Text('バグを報告'),
-            trailing: const Icon(Icons.open_in_new),
-            onTap: () {
-              // TODO: Open issue tracker
-            },
+            title: const Text('ログを表示'),
+            subtitle: const Text('アプリの動作ログを確認'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _showLogViewer(context),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.code),
+            title: const Text('GitHub'),
+            trailing: const Icon(Icons.open_in_new, size: 18),
+            onTap: () => _openGitHub(),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _openPrivacyPolicy() async {
+    final url = Uri.parse(
+      'https://github.com/YOUR_USERNAME/synapse/blob/main/PRIVACY.md',
+    );
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  Future<void> _openTermsOfService() async {
+    final url = Uri.parse(
+      'https://github.com/YOUR_USERNAME/synapse/blob/main/TERMS.md',
+    );
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  void _showLicenses(BuildContext context) {
+    showLicensePage(
+      context: context,
+      applicationName: 'Synapse',
+      applicationVersion: '0.1.0',
+      applicationIcon: const Padding(
+        padding: EdgeInsets.all(16),
+        child: Icon(Icons.auto_awesome, size: 48),
+      ),
+    );
+  }
+
+  void _showLogViewer(BuildContext context) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const _LogViewerScreen()));
+  }
+
+  Future<void> _openGitHub() async {
+    final url = Uri.parse('https://github.com/YOUR_USERNAME/synapse');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
+  }
+}
+
+/// ログビューア画面
+class _LogViewerScreen extends StatefulWidget {
+  const _LogViewerScreen();
+
+  @override
+  State<_LogViewerScreen> createState() => _LogViewerScreenState();
+}
+
+class _LogViewerScreenState extends State<_LogViewerScreen> {
+  LogLevel? _filterLevel;
+  LogCategory? _filterCategory;
+  String _searchQuery = '';
+  List<LogEntry> _entries = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLogs();
+  }
+
+  void _loadLogs() {
+    for (final output in LogService.instance.outputs) {
+      if (output is MemoryOutput) {
+        setState(() {
+          _entries = output.getEntries(
+            minLevel: _filterLevel,
+            category: _filterCategory,
+            search: _searchQuery.isEmpty ? null : _searchQuery,
+          );
+        });
+        return;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('ログビューア'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _loadLogs,
+            tooltip: '更新',
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_sweep),
+            onPressed: () => _clearLogs(context),
+            tooltip: 'ログをクリア',
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Filter bar
+          Container(
+            padding: const EdgeInsets.all(8),
+            color: theme.colorScheme.surfaceContainerHighest,
+            child: Row(
+              children: [
+                // Level filter
+                DropdownButton<LogLevel?>(
+                  value: _filterLevel,
+                  hint: const Text('レベル'),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('すべて')),
+                    ...LogLevel.values.map(
+                      (l) => DropdownMenuItem(
+                        value: l,
+                        child: Text(l.name.toUpperCase()),
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    setState(() => _filterLevel = value);
+                    _loadLogs();
+                  },
+                ),
+                const SizedBox(width: 16),
+                // Category filter
+                DropdownButton<LogCategory?>(
+                  value: _filterCategory,
+                  hint: const Text('カテゴリ'),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('すべて')),
+                    ...LogCategory.values.map(
+                      (c) => DropdownMenuItem(value: c, child: Text(c.name)),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    setState(() => _filterCategory = value);
+                    _loadLogs();
+                  },
+                ),
+                const SizedBox(width: 16),
+                // Search
+                Expanded(
+                  child: TextField(
+                    decoration: const InputDecoration(
+                      hintText: '検索...',
+                      prefixIcon: Icon(Icons.search),
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) {
+                      setState(() => _searchQuery = value);
+                      _loadLogs();
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text('${_entries.length} 件'),
+              ],
+            ),
+          ),
+          // Log list
+          Expanded(
+            child: _entries.isEmpty
+                ? const Center(child: Text('ログがありません'))
+                : ListView.builder(
+                    itemCount: _entries.length,
+                    itemBuilder: (context, index) {
+                      // Reverse order (newest first)
+                      final entry = _entries[_entries.length - 1 - index];
+                      return _LogEntryTile(entry: entry);
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _clearLogs(BuildContext context) {
+    for (final output in LogService.instance.outputs) {
+      if (output is MemoryOutput) {
+        output.clear();
+        _loadLogs();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('ログをクリアしました'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        return;
+      }
+    }
+  }
+}
+
+/// ログエントリタイル
+class _LogEntryTile extends StatelessWidget {
+  final LogEntry entry;
+
+  const _LogEntryTile({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = _getLevelColor(entry.level);
+    final icon = _getLevelIcon(entry.level);
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      child: ExpansionTile(
+        leading: Icon(icon, color: color, size: 20),
+        title: Text(
+          entry.message,
+          style: theme.textTheme.bodyMedium,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          '${_formatTime(entry.timestamp)} | ${entry.loggerName} [${entry.category.name}]',
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+        ),
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('メッセージ: ${entry.message}'),
+                if (entry.data != null) ...[
+                  const SizedBox(height: 8),
+                  Text('データ: ${entry.data}'),
+                ],
+                if (entry.error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'エラー: ${entry.error}',
+                    style: TextStyle(color: Colors.red.shade300),
+                  ),
+                ],
+                if (entry.stackTrace != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      entry.stackTrace.toString(),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _getLevelColor(LogLevel level) {
+    return switch (level) {
+      LogLevel.trace => Colors.grey,
+      LogLevel.debug => Colors.blue,
+      LogLevel.info => Colors.green,
+      LogLevel.warning => Colors.orange,
+      LogLevel.error => Colors.red,
+      LogLevel.fatal => Colors.purple,
+    };
+  }
+
+  IconData _getLevelIcon(LogLevel level) {
+    return switch (level) {
+      LogLevel.trace => Icons.remove,
+      LogLevel.debug => Icons.bug_report,
+      LogLevel.info => Icons.info,
+      LogLevel.warning => Icons.warning,
+      LogLevel.error => Icons.error,
+      LogLevel.fatal => Icons.dangerous,
+    };
+  }
+
+  String _formatTime(DateTime time) {
+    return '${time.hour.toString().padLeft(2, '0')}:'
+        '${time.minute.toString().padLeft(2, '0')}:'
+        '${time.second.toString().padLeft(2, '0')}.'
+        '${time.millisecond.toString().padLeft(3, '0')}';
   }
 }

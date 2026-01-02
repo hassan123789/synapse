@@ -14,6 +14,9 @@ export 'src/repositories/memo_repository.dart';
 // Services
 export 'src/services/watcher_service.dart';
 export 'src/services/parser_service.dart';
+export 'src/services/claude_parser.dart';
+export 'src/services/chatgpt_parser.dart';
+export 'src/services/import_types.dart';
 
 // Utils
 export 'src/utils/memo_sort.dart';
