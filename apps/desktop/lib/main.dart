@@ -138,8 +138,24 @@ class _SynapseAppState extends ConsumerState<SynapseApp> {
       debugShowCheckedModeBanner: false,
       theme: SynapseTheme.light(),
       darkTheme: SynapseTheme.dark(),
+      // Windows ハイコントラストモード対応
+      highContrastTheme: SynapseTheme.highContrast(),
+      highContrastDarkTheme: SynapseTheme.highContrast(),
       themeMode: ThemeMode.system,
       home: const HomeScreen(),
+      // アクセシビリティ: スクリーンリーダー対応
+      builder: (context, child) {
+        return MediaQuery(
+          // テキストスケールの上限を設定（レイアウト崩れ防止）
+          data: MediaQuery.of(context).copyWith(
+            textScaler: MediaQuery.of(context).textScaler.clamp(
+              minScaleFactor: 1.0,
+              maxScaleFactor: 2.0,
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
   }
 }

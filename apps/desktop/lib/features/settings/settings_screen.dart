@@ -221,11 +221,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   },
                 ),
                 const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.delete_forever, color: Colors.red),
-                  title: const Text('全データを削除'),
-                  subtitle: const Text('すべてのメモを削除して初期状態に戻します'),
-                  onTap: () => _showDeleteConfirmation(context),
+                Semantics(
+                  label: '全データを削除',
+                  hint: 'すべてのメモを削除して初期状態に戻します。この操作は取り消せません',
+                  button: true,
+                  child: ListTile(
+                    leading: const Icon(Icons.delete_forever, color: Colors.red),
+                    title: const Text('全データを削除'),
+                    subtitle: const Text('すべてのメモを削除して初期状態に戻します'),
+                    onTap: () => _showDeleteConfirmation(context),
+                  ),
                 ),
               ],
             ),
@@ -259,7 +264,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           const SizedBox(height: 24),
 
-          // About Section
+          // About Section - MS Store Policy 10.5.1 準拠
           _buildSectionHeader(context, 'アプリについて', Icons.info_outline),
           const SizedBox(height: 8),
           Card(
@@ -276,13 +281,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
                 const Divider(height: 1),
+                // MS Store Policy 10.5.1: プライバシーポリシーへのリンク必須
+                Semantics(
+                  label: 'プライバシーポリシー',
+                  hint: 'ブラウザでプライバシーポリシーを開きます',
+                  button: true,
+                  child: ListTile(
+                    leading: const Icon(Icons.privacy_tip),
+                    title: const Text('プライバシーポリシー'),
+                    subtitle: const Text('個人情報の取り扱いについて'),
+                    trailing: const Icon(Icons.open_in_new, size: 18),
+                    onTap: () => _openPrivacyPolicy(),
+                  ),
+                ),
+                const Divider(height: 1),
+                Semantics(
+                  label: '利用規約',
+                  hint: 'ブラウザで利用規約を開きます',
+                  button: true,
+                  child: ListTile(
+                    leading: const Icon(Icons.description),
+                    title: const Text('利用規約'),
+                    trailing: const Icon(Icons.open_in_new, size: 18),
+                    onTap: () => _openTermsOfService(),
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.article),
+                  title: const Text('オープンソースライセンス'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _showLicenses(context),
+                ),
+                const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.code),
                   title: const Text('GitHub'),
                   trailing: const Icon(Icons.open_in_new, size: 18),
-                  onTap: () {
-                    // TODO: Open GitHub URL
-                  },
+                  onTap: () => _openGitHub(),
                 ),
               ],
             ),
@@ -292,18 +328,68 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  /// プライバシーポリシーを開く (MS Store Policy 10.5.1)
+  Future<void> _openPrivacyPolicy() async {
+    // TODO: 実際のプライバシーポリシーURLに置き換え
+    final url = Uri.parse('https://github.com/YOUR_USERNAME/synapse/blob/main/PRIVACY.md');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  /// 利用規約を開く
+  Future<void> _openTermsOfService() async {
+    // TODO: 実際の利用規約URLに置き換え
+    final url = Uri.parse('https://github.com/YOUR_USERNAME/synapse/blob/main/TERMS.md');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  /// オープンソースライセンスを表示
+  void _showLicenses(BuildContext context) {
+    showLicensePage(
+      context: context,
+      applicationName: 'Synapse',
+      applicationVersion: '0.1.0',
+      applicationIcon: const Padding(
+        padding: EdgeInsets.all(16),
+        child: Icon(Icons.auto_awesome, size: 48),
+      ),
+    );
+  }
+
+  /// GitHubを開く
+  Future<void> _openGitHub() async {
+    // TODO: 実際のGitHubリポジトリURLに置き換え
+    final url = Uri.parse('https://github.com/YOUR_USERNAME/synapse');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  /// セクションヘッダー - アクセシビリティ対応
+  ///
+  /// 世界基準: WCAG 2.2 - 1.3.1 Info and Relationships (A)
+  /// スクリーンリーダーがセクションの構造を認識できるよう Semantics.header を使用
   Widget _buildSectionHeader(BuildContext context, String title, IconData icon) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
+    return Semantics(
+      header: true,
+      label: title,
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            child: Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
           ),
-        ),
-      ],
+          const SizedBox(width: 8),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -312,27 +398,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Row(
-          children: [
-            Icon(Icons.warning, color: Colors.red),
-            SizedBox(width: 8),
-            Text('全データを削除'),
-          ],
+        title: Semantics(
+          label: '警告: 全データを削除',
+          child: const Row(
+            children: [
+              Icon(Icons.warning, color: Colors.red),
+              SizedBox(width: 8),
+              Text('全データを削除'),
+            ],
+          ),
         ),
         content: const Text(
           'すべてのメモが完全に削除されます。\nこの操作は取り消せません。\n\n本当に削除しますか？',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('キャンセル'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.red,
+          Semantics(
+            label: 'キャンセル',
+            hint: '削除せずにダイアログを閉じます',
+            button: true,
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('キャンセル'),
             ),
-            child: const Text('削除する'),
+          ),
+          Semantics(
+            label: '削除する',
+            hint: 'すべてのメモを完全に削除します',
+            button: true,
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red,
+              ),
+              child: const Text('削除する'),
+            ),
           ),
         ],
       ),
