@@ -1,0 +1,157 @@
+import 'package:flutter/material.dart';
+
+/// ホームナビゲーションの目的地
+enum HomeDestination {
+  /// すべてのメモ
+  all,
+
+  /// フラッシュバック（復習）
+  flashback,
+
+  /// 発見
+  discover,
+}
+
+/// ホームナビゲーション設定
+class HomeNavigationItem {
+  final HomeDestination destination;
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+
+  const HomeNavigationItem({
+    required this.destination,
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+  });
+}
+
+/// デフォルトのナビゲーションアイテム
+const kDefaultHomeNavigationItems = [
+  HomeNavigationItem(
+    destination: HomeDestination.all,
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home,
+    label: 'すべて',
+  ),
+  HomeNavigationItem(
+    destination: HomeDestination.flashback,
+    icon: Icons.replay_outlined,
+    selectedIcon: Icons.replay_circle_filled,
+    label: 'フラッシュバック',
+  ),
+  HomeNavigationItem(
+    destination: HomeDestination.discover,
+    icon: Icons.explore_outlined,
+    selectedIcon: Icons.explore,
+    label: '発見',
+  ),
+];
+
+/// レスポンシブホームナビゲーションシェル
+///
+/// デスクトップ: NavigationRail（左サイドバー）
+/// モバイル/Web狭い: BottomNavigationBar
+class HomeNavigationShell extends StatelessWidget {
+  /// 現在選択中の目的地
+  final HomeDestination selectedDestination;
+
+  /// 目的地変更コールバック
+  final ValueChanged<HomeDestination> onDestinationChanged;
+
+  /// ナビゲーションアイテム
+  final List<HomeNavigationItem> items;
+
+  /// コンテンツビルダー
+  final Widget Function(HomeDestination destination) contentBuilder;
+
+  /// NavigationRailを使用する最小幅
+  final double railBreakpoint;
+
+  /// カスタムAppBar（オプション）
+  final PreferredSizeWidget? appBar;
+
+  const HomeNavigationShell({
+    super.key,
+    required this.selectedDestination,
+    required this.onDestinationChanged,
+    required this.contentBuilder,
+    this.items = kDefaultHomeNavigationItems,
+    this.railBreakpoint = 600,
+    this.appBar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final useRail = constraints.maxWidth >= railBreakpoint;
+
+        if (useRail) {
+          return _buildRailLayout(context);
+        } else {
+          return _buildBottomNavLayout(context);
+        }
+      },
+    );
+  }
+
+  Widget _buildRailLayout(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Scaffold(
+      appBar: appBar,
+      body: Row(
+        children: [
+          NavigationRail(
+            selectedIndex: items.indexWhere(
+              (i) => i.destination == selectedDestination,
+            ),
+            onDestinationSelected: (index) {
+              onDestinationChanged(items[index].destination);
+            },
+            labelType: NavigationRailLabelType.all,
+            backgroundColor: colorScheme.surface,
+            destinations: items
+                .map(
+                  (item) => NavigationRailDestination(
+                    icon: Icon(item.icon),
+                    selectedIcon: Icon(item.selectedIcon),
+                    label: Text(item.label),
+                  ),
+                )
+                .toList(),
+          ),
+          const VerticalDivider(thickness: 1, width: 1),
+          Expanded(child: contentBuilder(selectedDestination)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomNavLayout(BuildContext context) {
+    return Scaffold(
+      appBar: appBar,
+      body: contentBuilder(selectedDestination),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: items.indexWhere(
+          (i) => i.destination == selectedDestination,
+        ),
+        onDestinationSelected: (index) {
+          onDestinationChanged(items[index].destination);
+        },
+        destinations: items
+            .map(
+              (item) => NavigationDestination(
+                icon: Icon(item.icon),
+                selectedIcon: Icon(item.selectedIcon),
+                label: item.label,
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
+}

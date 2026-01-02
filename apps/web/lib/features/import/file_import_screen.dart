@@ -315,7 +315,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             const Spacer(),
             Chip(
               label: Text('$totalMemos 件のメモ'),
-              backgroundColor: Colors.green.withOpacity(0.1),
+              backgroundColor: Colors.green.withValues(alpha: 0.1),
             ),
           ],
         ),

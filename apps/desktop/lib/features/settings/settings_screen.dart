@@ -9,10 +9,8 @@ import '../../providers/import_providers.dart';
 import '../../providers/memo_providers.dart';
 import '../../providers/sync_providers.dart';
 import '../../services/auto_start_service.dart';
-import '../../services/chatgpt_import_service.dart';
 import '../../services/google_auth_service.dart';
 import '../../services/google_drive_service.dart';
-import '../../services/import_types.dart';
 
 /// Provider for auto-start enabled state
 final autoStartEnabledProvider = FutureProvider<bool>((ref) async {
@@ -1117,11 +1115,11 @@ class _ChatGPTImportSectionState extends ConsumerState<_ChatGPTImportSection> {
     );
   }
 
-  Widget _buildProgressTile(ChatGPTImportProgress progress, ThemeData theme) {
+  Widget _buildProgressTile(ImportProgress progress, ThemeData theme) {
     final stateText = switch (progress.state) {
-      ChatGPTImportState.reading => 'ファイル読み込み中...',
-      ChatGPTImportState.parsing => 'データ解析中...',
-      ChatGPTImportState.importing => 'インポート中...',
+      ImportState.reading => 'ファイル読み込み中...',
+      ImportState.parsing => 'データ解析中...',
+      ImportState.importing => 'インポート中...',
       _ => '処理中...',
     };
 
@@ -1138,7 +1136,7 @@ class _ChatGPTImportSectionState extends ConsumerState<_ChatGPTImportSection> {
     );
   }
 
-  Widget _buildResultTile(ChatGPTImportResult result, ThemeData theme) {
+  Widget _buildResultTile(ImportResult<AIMemo> result, ThemeData theme) {
     if (result.success) {
       // 結果サマリーを構築
       final parts = <String>[];

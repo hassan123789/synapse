@@ -5,8 +5,6 @@ import 'dart:isolate';
 
 import 'package:synapse_core/synapse_core.dart';
 
-import 'import_types.dart';
-
 /// Claude Desktop エクスポートデータのインポートサービス
 ///
 /// conversations.json をパースして AIMemo に変換します。
@@ -60,18 +58,19 @@ class ClaudeDesktopImportService {
     }
   }
 
+  /// Isolateで処理するファイルサイズの閾値 (50MB)
+  static const int _isolateThresholdBytes = 50 * 1024 * 1024;
+
   /// conversations.json をインポート
   ///
   /// 大きなファイルは Isolate で処理して UI をブロックしない
   /// `existingMemoData` は既存メモの `Map<ID, updated_at>`
-  Future<ImportResult> importFromFile(
+  Future<ImportResult<AIMemo>> importFromFile(
     String filePath, {
     Map<String, DateTime>? existingMemoData,
   }) async {
     try {
-      _updateProgress(
-        ImportProgress(state: ImportState.reading, startedAt: DateTime.now()),
-      );
+      _updateProgress(const ImportProgress(state: ImportState.reading));
 
       _logger.info('Starting import from: $filePath');
 
@@ -93,7 +92,7 @@ class ClaudeDesktopImportService {
       final List<AIMemo> updatedMemos;
       int skippedCount = 0;
 
-      if (fileSize > ImportConstants.isolateThresholdBytes) {
+      if (fileSize > _isolateThresholdBytes) {
         // 大きなファイルは Isolate で処理
         _logger.debug('Using Isolate for large file');
         final result = await _parseInIsolate(filePath, existingMemoData);
@@ -115,9 +114,6 @@ class ClaudeDesktopImportService {
           state: ImportState.completed,
           totalConversations: totalImported + skippedCount,
           processedConversations: totalImported + skippedCount,
-          importedMemos: totalImported,
-          skippedMemos: skippedCount,
-          completedAt: DateTime.now(),
         ),
       );
 
@@ -125,21 +121,16 @@ class ClaudeDesktopImportService {
         'Import completed: ${newMemos.length} new, ${updatedMemos.length} updated, $skippedCount skipped',
       );
 
-      return ImportResult.success(
+      return ImportResult<AIMemo>(
+        success: true,
         newMemos: newMemos,
         updatedMemos: updatedMemos,
         skippedCount: skippedCount,
       );
     } catch (e, stack) {
       _logger.error('Import failed', error: e, stackTrace: stack);
-      _updateProgress(
-        _progress.copyWith(
-          state: ImportState.error,
-          error: e.toString(),
-          completedAt: DateTime.now(),
-        ),
-      );
-      return ImportResult.failure(e.toString());
+      _updateProgress(_progress.copyWith(state: ImportState.error));
+      return ImportResult<AIMemo>.failure(e.toString());
     }
   }
 
@@ -390,7 +381,7 @@ class ClaudeDesktopImportService {
   }
 
   /// 一意なIDを生成
-  static String _generateId() => ImportUtils.generateId('claude');
+  static String _generateId() => 'claude_${ImportUtils.generateId()}';
 
   /// リソースを解放
   void dispose() {

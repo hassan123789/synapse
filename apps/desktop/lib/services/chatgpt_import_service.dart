@@ -5,13 +5,6 @@ import 'dart:isolate';
 
 import 'package:synapse_core/synapse_core.dart';
 
-import 'import_types.dart';
-
-// ChatGPT固有の型エイリアス（後方互換性のため）
-typedef ChatGPTImportState = ImportState;
-typedef ChatGPTImportProgress = ImportProgress;
-typedef ChatGPTImportResult = ImportResult;
-
 /// ChatGPT エクスポートデータのインポートサービス
 ///
 /// conversations.json をパースして AIMemo に変換します。
@@ -21,19 +14,17 @@ class ChatGPTImportService {
   ChatGPTImportService();
 
   final _logger = Logger('ChatGPTImportService');
-  final _progressController =
-      StreamController<ChatGPTImportProgress>.broadcast();
+  final _progressController = StreamController<ImportProgress>.broadcast();
 
-  ChatGPTImportProgress _progress = const ChatGPTImportProgress();
+  ImportProgress _progress = const ImportProgress();
 
   /// 現在の進捗状況
-  ChatGPTImportProgress get progress => _progress;
+  ImportProgress get progress => _progress;
 
   /// 進捗ストリーム
-  Stream<ChatGPTImportProgress> get progressStream =>
-      _progressController.stream;
+  Stream<ImportProgress> get progressStream => _progressController.stream;
 
-  void _updateProgress(ChatGPTImportProgress newProgress) {
+  void _updateProgress(ImportProgress newProgress) {
     _progress = newProgress;
     _progressController.add(newProgress);
   }
@@ -68,21 +59,19 @@ class ChatGPTImportService {
     }
   }
 
+  /// Isolateで処理するファイルサイズの閾値 (50MB)
+  static const int _isolateThresholdBytes = 50 * 1024 * 1024;
+
   /// conversations.json をインポート
   ///
   /// 大きなファイルは Isolate で処理して UI をブロックしない
   /// `existingMemoData` は既存メモの `Map<ID, updated_at>`
-  Future<ChatGPTImportResult> importFromFile(
+  Future<ImportResult<AIMemo>> importFromFile(
     String filePath, {
     Map<String, DateTime>? existingMemoData,
   }) async {
     try {
-      _updateProgress(
-        ChatGPTImportProgress(
-          state: ChatGPTImportState.reading,
-          startedAt: DateTime.now(),
-        ),
-      );
+      _updateProgress(const ImportProgress(state: ImportState.reading));
 
       _logger.info('Starting ChatGPT import from: $filePath');
 
@@ -97,14 +86,14 @@ class ChatGPTImportService {
         'File size: ${(fileSize / 1024 / 1024).toStringAsFixed(2)} MB',
       );
 
-      _updateProgress(_progress.copyWith(state: ChatGPTImportState.parsing));
+      _updateProgress(_progress.copyWith(state: ImportState.parsing));
 
       // 大きなファイルは Isolate で処理
       final List<AIMemo> newMemos;
       final List<AIMemo> updatedMemos;
       int skippedCount = 0;
 
-      if (fileSize > ImportConstants.isolateThresholdBytes) {
+      if (fileSize > _isolateThresholdBytes) {
         // 大きなファイルは Isolate で処理
         _logger.debug('Using Isolate for large file');
         final result = await _parseInIsolate(filePath, existingMemoData);
@@ -123,12 +112,9 @@ class ChatGPTImportService {
       final totalImported = newMemos.length + updatedMemos.length;
       _updateProgress(
         _progress.copyWith(
-          state: ChatGPTImportState.completed,
+          state: ImportState.completed,
           totalConversations: totalImported + skippedCount,
           processedConversations: totalImported + skippedCount,
-          importedMemos: totalImported,
-          skippedMemos: skippedCount,
-          completedAt: DateTime.now(),
         ),
       );
 
@@ -136,21 +122,16 @@ class ChatGPTImportService {
         'Import completed: ${newMemos.length} new, ${updatedMemos.length} updated, $skippedCount skipped',
       );
 
-      return ChatGPTImportResult.success(
+      return ImportResult<AIMemo>(
+        success: true,
         newMemos: newMemos,
         updatedMemos: updatedMemos,
         skippedCount: skippedCount,
       );
     } catch (e, stack) {
       _logger.error('Import failed', error: e, stackTrace: stack);
-      _updateProgress(
-        _progress.copyWith(
-          state: ChatGPTImportState.error,
-          error: e.toString(),
-          completedAt: DateTime.now(),
-        ),
-      );
-      return ChatGPTImportResult.failure(e.toString());
+      _updateProgress(_progress.copyWith(state: ImportState.error));
+      return ImportResult<AIMemo>.failure(e.toString());
     }
   }
 
@@ -504,7 +485,7 @@ class ChatGPTImportService {
   }
 
   /// 一意なIDを生成
-  static String _generateId() => ImportUtils.generateId('chatgpt');
+  static String _generateId() => 'chatgpt_${ImportUtils.generateId()}';
 
   /// リソースを解放
   void dispose() {

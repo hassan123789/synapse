@@ -34,11 +34,14 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
   void initState() {
     super.initState();
     _memo = widget.memo;
-    _logger.info('Opened memo detail', data: {
-      'memoId': _memo.id,
-      'title': _memo.title,
-      'messageCount': _memo.messages.length,
-    });
+    _logger.info(
+      'Opened memo detail',
+      data: {
+        'memoId': _memo.id,
+        'title': _memo.title,
+        'messageCount': _memo.messages.length,
+      },
+    );
   }
 
   @override
@@ -70,7 +73,9 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
           ),
           // アーカイブ
           IconButton(
-            icon: Icon(_memo.isArchived ? Icons.unarchive : Icons.archive_outlined),
+            icon: Icon(
+              _memo.isArchived ? Icons.unarchive : Icons.archive_outlined,
+            ),
             tooltip: _memo.isArchived ? 'アーカイブ解除' : 'アーカイブ',
             onPressed: _handleToggleArchive,
           ),
@@ -128,7 +133,10 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
 
   /// 色ラベル変更
   Future<void> _handleColorChange(MemoColor color) async {
-    _logger.debug('Color changed', data: {'memoId': _memo.id, 'color': color.name});
+    _logger.debug(
+      'Color changed',
+      data: {'memoId': _memo.id, 'color': color.name},
+    );
     final repo = ref.read(memoRepositoryProvider);
     await repo.updateColor(_memo.id, color);
     _updateMemo(_memo.copyWith(color: color));
@@ -140,7 +148,10 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
   /// 世界基準: Flutter Accessibility Checklist
   /// "Important actions should be able to be undone"
   Future<void> _handleToggleArchive() async {
-    _logger.info('Toggle archive', data: {'memoId': _memo.id, 'wasArchived': _memo.isArchived});
+    _logger.info(
+      'Toggle archive',
+      data: {'memoId': _memo.id, 'wasArchived': _memo.isArchived},
+    );
     final repo = ref.read(memoRepositoryProvider);
     final wasArchived = _memo.isArchived;
 
@@ -176,7 +187,8 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
     final stopwatch = Stopwatch()..start();
 
     final content = _generateMarkdownExport();
-    final fileName = '${_memo.title.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_')}.md';
+    final fileName =
+        '${_memo.title.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_')}.md';
 
     final location = await getSaveLocation(
       suggestedName: fileName,
@@ -198,11 +210,14 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
     await file.writeAsString(content);
     stopwatch.stop();
 
-    _logger.info('Memo exported successfully', data: {
-      'path': location.path,
-      'sizeBytes': content.length,
-      'durationMs': stopwatch.elapsedMilliseconds,
-    });
+    _logger.info(
+      'Memo exported successfully',
+      data: {
+        'path': location.path,
+        'sizeBytes': content.length,
+        'durationMs': stopwatch.elapsedMilliseconds,
+      },
+    );
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -247,7 +262,9 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
     buffer.writeln();
 
     for (final message in _memo.messages) {
-      final role = message.role == MessageRole.user ? '👤 User' : '🤖 Assistant';
+      final role = message.role == MessageRole.user
+          ? '👤 User'
+          : '🤖 Assistant';
       buffer.writeln('### $role');
       buffer.writeln();
       buffer.writeln(message.content);
@@ -293,9 +310,9 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
                 const SizedBox(width: 4),
                 Text(
                   source.model!,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
                 ),
               ],
             ],
@@ -388,10 +405,10 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
   IconData _getSourceIcon(AIPlatform platform) {
     return switch (platform) {
       AIPlatform.copilot => Icons.code,
-      AIPlatform.chatgptWeb => Icons.chat,
-      AIPlatform.claudeDesktop || AIPlatform.claudeWeb => Icons.psychology,
+      AIPlatform.chatgpt => Icons.chat,
+      AIPlatform.claude => Icons.psychology,
       AIPlatform.gemini => Icons.auto_awesome,
-      _ => Icons.smart_toy,
+      AIPlatform.other => Icons.smart_toy,
     };
   }
 
@@ -431,22 +448,14 @@ class _ColorLabelButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<MemoColor>(
       tooltip: '色ラベル',
-      icon: Icon(
-        Icons.circle,
-        color: _getDisplayColor(currentColor),
-        size: 20,
-      ),
+      icon: Icon(Icons.circle, color: _getDisplayColor(currentColor), size: 20),
       onSelected: onColorChanged,
       itemBuilder: (context) => MemoColor.values.map((color) {
         return PopupMenuItem(
           value: color,
           child: Row(
             children: [
-              Icon(
-                Icons.circle,
-                color: _getDisplayColor(color),
-                size: 16,
-              ),
+              Icon(Icons.circle, color: _getDisplayColor(color), size: 16),
               const SizedBox(width: 8),
               Text(_getColorLabel(color)),
               if (color == currentColor) ...[
@@ -490,10 +499,7 @@ class _TagsSection extends StatelessWidget {
   final List<String> tags;
   final ValueChanged<List<String>> onTagsChanged;
 
-  const _TagsSection({
-    required this.tags,
-    required this.onTagsChanged,
-  });
+  const _TagsSection({required this.tags, required this.onTagsChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -565,9 +571,9 @@ class _TagsSection extends StatelessWidget {
     final tag = tagText.trim();
     if (tag.isEmpty) return;
     if (tags.contains(tag)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('このタグは既に追加されています')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('このタグは既に追加されています')));
       return;
     }
     final newTags = [...tags, tag];
@@ -619,11 +625,9 @@ class _MessageBubble extends StatelessWidget {
                 Text(
                   isUser ? 'You' : 'AI',
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: isUser
-                            ? colorScheme.primary
-                            : colorScheme.secondary,
-                      ),
+                    fontWeight: FontWeight.w600,
+                    color: isUser ? colorScheme.primary : colorScheme.secondary,
+                  ),
                 ),
 
                 const SizedBox(height: 4),
@@ -657,10 +661,7 @@ class _MarkdownContent extends StatelessWidget {
   final String content;
   final bool isDark;
 
-  const _MarkdownContent({
-    required this.content,
-    required this.isDark,
-  });
+  const _MarkdownContent({required this.content, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
@@ -671,14 +672,10 @@ class _MarkdownContent extends StatelessWidget {
     final codeConfig = PreConfig(
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF1E1E1E)  // VS Code風ダーク背景
+            ? const Color(0xFF1E1E1E) // VS Code風ダーク背景
             : const Color(0xFFF5F5F5), // ライトグレー背景
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: isDark
-              ? Colors.white12
-              : Colors.black12,
-        ),
+        border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
       ),
       textStyle: TextStyle(
         fontFamily: 'Consolas, Monaco, monospace',
@@ -687,7 +684,10 @@ class _MarkdownContent extends StatelessWidget {
       ),
       theme: isDark
           ? const {
-              'root': TextStyle(color: Colors.white70, backgroundColor: Color(0xFF1E1E1E)),
+              'root': TextStyle(
+                color: Colors.white70,
+                backgroundColor: Color(0xFF1E1E1E),
+              ),
               'keyword': TextStyle(color: Color(0xFF569CD6)),
               'string': TextStyle(color: Color(0xFFCE9178)),
               'number': TextStyle(color: Color(0xFFB5CEA8)),
@@ -697,7 +697,10 @@ class _MarkdownContent extends StatelessWidget {
               'variable': TextStyle(color: Color(0xFF9CDCFE)),
             }
           : const {
-              'root': TextStyle(color: Colors.black87, backgroundColor: Color(0xFFF5F5F5)),
+              'root': TextStyle(
+                color: Colors.black87,
+                backgroundColor: Color(0xFFF5F5F5),
+              ),
               'keyword': TextStyle(color: Color(0xFF0000FF)),
               'string': TextStyle(color: Color(0xFFA31515)),
               'number': TextStyle(color: Color(0xFF098658)),

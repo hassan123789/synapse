@@ -5,16 +5,16 @@ import 'package:synapse_core/synapse_core.dart';
 
 import '../services/chatgpt_import_service.dart';
 import '../services/claude_desktop_import_service.dart';
-import '../services/import_types.dart';
 import 'memo_providers.dart';
 
 final _logger = Logger('ImportProviders', category: LogCategory.general);
 
 /// Claude Desktop インポートサービスのプロバイダー
-final claudeDesktopImportServiceProvider =
-    Provider<ClaudeDesktopImportService>((ref) {
-  return ClaudeDesktopImportService();
-});
+final claudeDesktopImportServiceProvider = Provider<ClaudeDesktopImportService>(
+  (ref) {
+    return ClaudeDesktopImportService();
+  },
+);
 
 /// インポート進捗のストリームプロバイダー
 final importProgressStreamProvider = StreamProvider<ImportProgress>((ref) {
@@ -47,7 +47,8 @@ class ClaudeDesktopImportNotifier extends AsyncNotifier<ImportResult?> {
       final existingMemos = await db.getAllMemos();
       final existingMemoData = <String, DateTime>{};
       for (final memo in existingMemos) {
-        if (memo.source.platform == AIPlatform.claudeDesktop) {
+        if (memo.source.platform == AIPlatform.claude &&
+            memo.source.client == AIClient.desktop) {
           existingMemoData[memo.id] = memo.updatedAt;
         }
       }
@@ -112,14 +113,18 @@ class ClaudeDesktopImportNotifier extends AsyncNotifier<ImportResult?> {
 /// インポート処理のプロバイダー
 final claudeDesktopImportProvider =
     AsyncNotifierProvider<ClaudeDesktopImportNotifier, ImportResult?>(
-  ClaudeDesktopImportNotifier.new,
-);
+      ClaudeDesktopImportNotifier.new,
+    );
 
 /// Claude Desktop メモ数のプロバイダー
 final claudeDesktopMemoCountProvider = FutureProvider<int>((ref) async {
   final memos = await ref.watch(memosProvider.future);
   return memos
-      .where((m) => m.source.platform == AIPlatform.claudeDesktop)
+      .where(
+        (m) =>
+            m.source.platform == AIPlatform.claude &&
+            m.source.client == AIClient.desktop,
+      )
       .length;
 });
 
@@ -133,24 +138,26 @@ final chatGPTImportServiceProvider = Provider<ChatGPTImportService>((ref) {
 });
 
 /// ChatGPT インポート進捗のストリームプロバイダー
-final chatGPTImportProgressStreamProvider = StreamProvider<ChatGPTImportProgress>((ref) {
+final chatGPTImportProgressStreamProvider = StreamProvider<ImportProgress>((
+  ref,
+) {
   final service = ref.watch(chatGPTImportServiceProvider);
   return service.progressStream;
 });
 
 /// 現在のChatGPTインポート進捗
-final chatGPTImportProgressProvider = Provider<ChatGPTImportProgress>((ref) {
+final chatGPTImportProgressProvider = Provider<ImportProgress>((ref) {
   final asyncProgress = ref.watch(chatGPTImportProgressStreamProvider);
-  return asyncProgress.value ?? const ChatGPTImportProgress();
+  return asyncProgress.value ?? const ImportProgress();
 });
 
 /// ChatGPT インポート処理を実行する Notifier
-class ChatGPTImportNotifier extends AsyncNotifier<ChatGPTImportResult?> {
+class ChatGPTImportNotifier extends AsyncNotifier<ImportResult<AIMemo>?> {
   @override
-  Future<ChatGPTImportResult?> build() async => null;
+  Future<ImportResult<AIMemo>?> build() async => null;
 
   /// ファイルからインポートを実行（スマートマージ対応）
-  Future<ChatGPTImportResult> importFromFile(String filePath) async {
+  Future<ImportResult<AIMemo>> importFromFile(String filePath) async {
     state = const AsyncLoading();
 
     try {
@@ -163,7 +170,8 @@ class ChatGPTImportNotifier extends AsyncNotifier<ChatGPTImportResult?> {
       final existingMemos = await db.getAllMemos();
       final existingMemoData = <String, DateTime>{};
       for (final memo in existingMemos) {
-        if (memo.source.platform == AIPlatform.chatgptWeb) {
+        if (memo.source.platform == AIPlatform.chatgpt &&
+            memo.source.client == AIClient.browser) {
           existingMemoData[memo.id] = memo.updatedAt;
         }
       }
@@ -173,7 +181,7 @@ class ChatGPTImportNotifier extends AsyncNotifier<ChatGPTImportResult?> {
       // ファイルを検証
       final isValid = await service.validateFile(filePath);
       if (!isValid) {
-        final result = ChatGPTImportResult.failure('無効なファイル形式です');
+        final result = ImportResult<AIMemo>.failure('無効なファイル形式です');
         state = AsyncData(result);
         return result;
       }
@@ -193,7 +201,9 @@ class ChatGPTImportNotifier extends AsyncNotifier<ChatGPTImportResult?> {
 
         // 更新メモを保存（既存を上書き）
         if (result.updatedMemos.isNotEmpty) {
-          _logger.info('Updating ${result.updatedMemos.length} existing ChatGPT memos');
+          _logger.info(
+            'Updating ${result.updatedMemos.length} existing ChatGPT memos',
+          );
           await db.saveAllMemos(result.updatedMemos);
         }
 
@@ -213,7 +223,7 @@ class ChatGPTImportNotifier extends AsyncNotifier<ChatGPTImportResult?> {
       return result;
     } catch (e, stack) {
       _logger.error('ChatGPT import failed', error: e, stackTrace: stack);
-      final result = ChatGPTImportResult.failure(e.toString());
+      final result = ImportResult<AIMemo>.failure(e.toString());
       state = AsyncData(result);
       return result;
     }
@@ -227,14 +237,18 @@ class ChatGPTImportNotifier extends AsyncNotifier<ChatGPTImportResult?> {
 
 /// ChatGPT インポート処理のプロバイダー
 final chatGPTImportProvider =
-    AsyncNotifierProvider<ChatGPTImportNotifier, ChatGPTImportResult?>(
-  ChatGPTImportNotifier.new,
-);
+    AsyncNotifierProvider<ChatGPTImportNotifier, ImportResult<AIMemo>?>(
+      ChatGPTImportNotifier.new,
+    );
 
 /// ChatGPT メモ数のプロバイダー
 final chatGPTMemoCountProvider = FutureProvider<int>((ref) async {
   final memos = await ref.watch(memosProvider.future);
   return memos
-      .where((m) => m.source.platform == AIPlatform.chatgptWeb)
+      .where(
+        (m) =>
+            m.source.platform == AIPlatform.chatgpt &&
+            m.source.client == AIClient.browser,
+      )
       .length;
 });

@@ -1,6 +1,7 @@
 /// Import types for Claude/ChatGPT/other AI platform imports
 ///
 /// These types are platform-agnostic and can be used in both Desktop and Web.
+library;
 
 /// Import state enum for tracking import progress
 enum ImportState { idle, reading, parsing, importing, completed, error }

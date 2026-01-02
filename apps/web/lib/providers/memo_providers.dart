@@ -20,8 +20,9 @@ class SortOptionNotifier extends Notifier<MemoSortOption> {
 }
 
 /// ソートオプション provider
-final sortOptionProvider =
-    NotifierProvider<SortOptionNotifier, MemoSortOption>(SortOptionNotifier.new);
+final sortOptionProvider = NotifierProvider<SortOptionNotifier, MemoSortOption>(
+  SortOptionNotifier.new,
+);
 
 /// Database provider - single instance (Web WASM version)
 final databaseProvider = Provider<SynapseWebDatabase>((ref) {
@@ -61,21 +62,25 @@ final memosProvider = FutureProvider.autoDispose<List<AIMemo>>((ref) async {
   final repo = ref.watch(memoRepositoryProvider);
   final result = await repo.getAll();
   stopwatch.stop();
-  _logger.debug('Fetched all memos', data: {
-    'count': result.length,
-    'durationMs': stopwatch.elapsedMilliseconds,
-  });
+  _logger.debug(
+    'Fetched all memos',
+    data: {'count': result.length, 'durationMs': stopwatch.elapsedMilliseconds},
+  );
   return result;
 });
 
 /// Pinned memos
-final pinnedMemosProvider = FutureProvider.autoDispose<List<AIMemo>>((ref) async {
+final pinnedMemosProvider = FutureProvider.autoDispose<List<AIMemo>>((
+  ref,
+) async {
   final repo = ref.watch(memoRepositoryProvider);
   return repo.getPinned();
 });
 
 /// Archived memos
-final archivedMemosProvider = FutureProvider.autoDispose<List<AIMemo>>((ref) async {
+final archivedMemosProvider = FutureProvider.autoDispose<List<AIMemo>>((
+  ref,
+) async {
   final repo = ref.watch(memoRepositoryProvider);
   return repo.getArchived();
 });
@@ -87,7 +92,175 @@ final tagsProvider = FutureProvider.autoDispose<List<String>>((ref) async {
 });
 
 /// Single memo by ID
-final memoByIdProvider = FutureProvider.autoDispose.family<AIMemo?, String>((ref, id) async {
+final memoByIdProvider = FutureProvider.autoDispose.family<AIMemo?, String>((
+  ref,
+  id,
+) async {
   final repo = ref.watch(memoRepositoryProvider);
   return repo.getById(id);
+});
+
+// ===== 検索機能 =====
+
+/// 検索クエリ Notifier - debounce 付き
+class SearchQueryNotifier extends Notifier<String> {
+  Timer? _debounceTimer;
+
+  @override
+  String build() => '';
+
+  /// 🚀 debounce 付きで検索クエリを設定（300ms）
+  void set(String query) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+      state = query;
+    });
+  }
+
+  /// 即座に設定（debounce なし）
+  void setImmediate(String query) {
+    _debounceTimer?.cancel();
+    state = query;
+  }
+
+  void clear() {
+    _debounceTimer?.cancel();
+    state = '';
+  }
+}
+
+/// Search query state
+final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(
+  SearchQueryNotifier.new,
+);
+
+// ===== Daily Flashback 機能 =====
+
+/// DailyFlashbackService のシングルトン Provider
+final dailyFlashbackServiceProvider = Provider<DailyFlashbackService>((ref) {
+  return DailyFlashbackService();
+});
+
+/// Daily Flashback データ
+/// メモリストから自動的にFlashbackアイテムを生成
+final dailyFlashbackProvider = FutureProvider.autoDispose<DailyFlashbackData>((
+  ref,
+) async {
+  final memosAsync = ref.watch(memosStreamProvider);
+
+  return memosAsync.when(
+    loading: () => throw StateError('Loading memos...'),
+    error: (e, s) => throw e,
+    data: (memos) {
+      final service = ref.read(dailyFlashbackServiceProvider);
+      final items = service.generateDailyFlashback(memos: memos);
+
+      _logger.info(
+        'Daily Flashback generated',
+        data: {'itemCount': items.length, 'memoCount': memos.length},
+      );
+
+      return DailyFlashbackData(
+        items: items,
+        memos: memos,
+        generatedAt: DateTime.now(),
+      );
+    },
+  );
+});
+
+/// Daily Flashback のデータモデル
+class DailyFlashbackData {
+  final List<FlashbackItem> items;
+  final List<AIMemo> memos;
+  final DateTime generatedAt;
+
+  const DailyFlashbackData({
+    required this.items,
+    required this.memos,
+    required this.generatedAt,
+  });
+
+  /// 今日のFlashbackアイテム数
+  int get itemCount => items.length;
+
+  /// 指定したmemoIdのメモを取得
+  AIMemo? getMemo(String memoId) {
+    try {
+      return memos.firstWhere((m) => m.id == memoId);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// Flashback セッション状態 Notifier
+class FlashbackSessionNotifier extends Notifier<FlashbackSessionState> {
+  @override
+  FlashbackSessionState build() => const FlashbackSessionState();
+
+  /// カードを評価して次へ進む
+  void rateCard(String memoId, ReviewRating rating) {
+    _logger.info(
+      'Card rated',
+      data: {
+        'memoId': memoId,
+        'rating': rating.name,
+        'currentIndex': state.currentIndex,
+      },
+    );
+
+    state = state.copyWith(
+      currentIndex: state.currentIndex + 1,
+      completedMemoIds: {...state.completedMemoIds, memoId},
+    );
+  }
+
+  /// セッションをリセット
+  void reset() {
+    _logger.info('Flashback session reset');
+    state = const FlashbackSessionState();
+  }
+
+  /// セッション完了をマーク
+  void markCompleted() {
+    state = state.copyWith(isCompleted: true);
+  }
+}
+
+/// Flashback セッションの状態
+class FlashbackSessionState {
+  final int currentIndex;
+  final Set<String> completedMemoIds;
+  final bool isCompleted;
+
+  const FlashbackSessionState({
+    this.currentIndex = 0,
+    this.completedMemoIds = const {},
+    this.isCompleted = false,
+  });
+
+  FlashbackSessionState copyWith({
+    int? currentIndex,
+    Set<String>? completedMemoIds,
+    bool? isCompleted,
+  }) {
+    return FlashbackSessionState(
+      currentIndex: currentIndex ?? this.currentIndex,
+      completedMemoIds: completedMemoIds ?? this.completedMemoIds,
+      isCompleted: isCompleted ?? this.isCompleted,
+    );
+  }
+}
+
+/// Flashback セッション Provider
+final flashbackSessionProvider =
+    NotifierProvider<FlashbackSessionNotifier, FlashbackSessionState>(
+      FlashbackSessionNotifier.new,
+    );
+
+/// 今日のFlashbackアイテム数 Provider（バナー表示用）
+final flashbackItemCountProvider = Provider.autoDispose<AsyncValue<int>>((ref) {
+  final flashbackAsync = ref.watch(dailyFlashbackProvider);
+  return flashbackAsync.whenData((data) => data.itemCount);
 });
