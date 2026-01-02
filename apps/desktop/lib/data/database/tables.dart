@@ -51,3 +51,45 @@ class MemoTags extends Table {
   @override
   Set<Column> get primaryKey => {memoId, tagId};
 }
+
+/// Flashback cards for spaced repetition (FSRS)
+@DataClassName('FlashbackCardEntry')
+class FlashbackCards extends Table {
+  // Primary key - references memo
+  TextColumn get memoId => text()();
+
+  // FSRS parameters
+  DateTimeColumn get due => dateTime()();
+  RealColumn get stability => real().withDefault(const Constant(0.0))();
+  RealColumn get difficulty => real().withDefault(const Constant(0.5))();
+  IntColumn get elapsedDays => integer().withDefault(const Constant(0))();
+  IntColumn get scheduledDays => integer().withDefault(const Constant(0))();
+  IntColumn get reps => integer().withDefault(const Constant(0))();
+  IntColumn get lapses => integer().withDefault(const Constant(0))();
+
+  // Card state: newCard, learning, review, relearning
+  TextColumn get state => text().withDefault(const Constant('newCard'))();
+
+  // Timestamps
+  DateTimeColumn get lastReview => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {memoId};
+}
+
+/// Review logs for analytics and debugging
+@DataClassName('ReviewLogEntry')
+class ReviewLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get memoId => text()();
+  DateTimeColumn get reviewedAt => dateTime()();
+  IntColumn get rating => integer()(); // 1=again, 2=hard, 3=good, 4=easy
+  TextColumn get stateBefore => text()();
+  TextColumn get stateAfter => text()();
+  IntColumn get elapsedDays => integer().withDefault(const Constant(0))();
+  IntColumn get scheduledDays => integer().withDefault(const Constant(0))();
+  RealColumn get stability => real().withDefault(const Constant(0.0))();
+  RealColumn get difficulty => real().withDefault(const Constant(0.5))();
+}

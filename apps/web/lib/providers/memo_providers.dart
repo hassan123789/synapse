@@ -5,6 +5,7 @@ import 'package:synapse_core/synapse_core.dart';
 
 import '../data/database/database.dart';
 import '../data/repositories/drift_memo_repository.dart';
+import '../data/repositories/drift_flashback_card_repository.dart';
 
 /// Provider層のLogger
 final _logger = Logger('MemoProviders', category: LogCategory.general);
@@ -35,6 +36,14 @@ final databaseProvider = Provider<SynapseWebDatabase>((ref) {
 final memoRepositoryProvider = Provider<MemoRepository>((ref) {
   final db = ref.watch(databaseProvider);
   return DriftMemoRepository(db);
+});
+
+/// FlashbackCard Repository provider
+final flashbackCardRepositoryProvider = Provider<FlashbackCardRepository>((
+  ref,
+) {
+  final db = ref.watch(databaseProvider);
+  return DriftFlashbackCardRepository(db);
 });
 
 /// Watch all memos stream
@@ -147,17 +156,31 @@ final dailyFlashbackProvider = FutureProvider.autoDispose<DailyFlashbackData>((
   ref,
 ) async {
   final memosAsync = ref.watch(memosStreamProvider);
+  final flashbackRepo = ref.watch(flashbackCardRepositoryProvider);
 
   return memosAsync.when(
     loading: () => throw StateError('Loading memos...'),
     error: (e, s) => throw e,
-    data: (memos) {
+    data: (memos) async {
       final service = ref.read(dailyFlashbackServiceProvider);
-      final items = service.generateDailyFlashback(memos: memos);
+      final pinnedIds = memos.where((m) => m.isPinned).map((m) => m.id).toSet();
+
+      // FSRSカードをデータベースから取得
+      final dueCards = await flashbackRepo.getDueMemoIds(DateTime.now());
+
+      final items = service.generateDailyFlashback(
+        memos: memos,
+        dueCards: dueCards,
+        pinnedMemoIds: pinnedIds,
+      );
 
       _logger.info(
         'Daily Flashback generated',
-        data: {'itemCount': items.length, 'memoCount': memos.length},
+        data: {
+          'itemCount': items.length,
+          'dueCardCount': dueCards.length,
+          'memoCount': memos.length,
+        },
       );
 
       return DailyFlashbackData(
@@ -200,7 +223,8 @@ class FlashbackSessionNotifier extends Notifier<FlashbackSessionState> {
   FlashbackSessionState build() => const FlashbackSessionState();
 
   /// カードを評価して次へ進む
-  void rateCard(String memoId, ReviewRating rating) {
+  /// FSRSアルゴリズムでカードを更新し、データベースに保存
+  Future<void> rateCard(String memoId, ReviewRating rating) async {
     _logger.info(
       'Card rated',
       data: {
@@ -209,6 +233,48 @@ class FlashbackSessionNotifier extends Notifier<FlashbackSessionState> {
         'currentIndex': state.currentIndex,
       },
     );
+
+    // FSRSサービスとリポジトリを取得
+    final flashbackRepo = ref.read(flashbackCardRepositoryProvider);
+
+    try {
+      // 現在のカードを取得または作成
+      final card = await flashbackRepo.getOrCreate(memoId);
+      final stateBefore = card.state;
+
+      // FSRSアルゴリズムでカードを更新
+      final fsrsService = FlashbackService();
+      final updatedCard = fsrsService.reviewCard(card, rating);
+
+      // ReviewLogを作成
+      final reviewLog = ReviewLog(
+        memoId: memoId,
+        reviewedAt: DateTime.now(),
+        rating: rating,
+        stateBefore: stateBefore,
+        stateAfter: updatedCard.state,
+        elapsedDays: updatedCard.elapsedDays,
+        scheduledDays: updatedCard.scheduledDays,
+        stability: updatedCard.stability,
+        difficulty: updatedCard.difficulty,
+      );
+
+      // 更新されたカードとログを保存
+      await flashbackRepo.save(updatedCard);
+      await flashbackRepo.saveReviewLog(reviewLog);
+
+      _logger.info(
+        'Card updated via FSRS',
+        data: {
+          'memoId': memoId,
+          'newState': updatedCard.state.name,
+          'newDue': updatedCard.due.toIso8601String(),
+          'stability': updatedCard.stability.toStringAsFixed(2),
+        },
+      );
+    } catch (e, st) {
+      _logger.error('Failed to save flashback card', error: e, stackTrace: st);
+    }
 
     state = state.copyWith(
       currentIndex: state.currentIndex + 1,

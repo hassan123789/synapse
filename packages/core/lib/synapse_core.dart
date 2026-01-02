@@ -11,6 +11,7 @@ export 'src/models/flashback_card.dart';
 
 // Repositories
 export 'src/repositories/memo_repository.dart';
+export 'src/repositories/flashback_card_repository.dart';
 
 // Services
 export 'src/services/watcher_service.dart';

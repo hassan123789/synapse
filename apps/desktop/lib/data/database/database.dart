@@ -11,7 +11,7 @@ import 'tables.dart';
 
 part 'database.g.dart';
 
-@DriftDatabase(tables: [Memos, Tags, MemoTags])
+@DriftDatabase(tables: [Memos, Tags, MemoTags, FlashbackCards, ReviewLogs])
 class SynapseDatabase extends _$SynapseDatabase {
   SynapseDatabase() : super(_openConnection());
 
@@ -19,7 +19,21 @@ class SynapseDatabase extends _$SynapseDatabase {
   SynapseDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (Migrator m) async {
+      await m.createAll();
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from < 2) {
+        // Add FlashbackCards and ReviewLogs tables
+        await m.createTable(flashbackCards);
+        await m.createTable(reviewLogs);
+      }
+    },
+  );
 
   // ===== Memo Operations =====
 
@@ -309,6 +323,146 @@ class SynapseDatabase extends _$SynapseDatabase {
   static Future<String> getDatabasePath() async {
     final dbFolder = await getApplicationSupportDirectory();
     return p.join(dbFolder.path, 'synapse.db');
+  }
+
+  // ===== Flashback Card Operations =====
+
+  /// Get or create a flashback card for a memo
+  Future<FlashbackCard> getOrCreateFlashbackCard(String memoId) async {
+    final query = select(flashbackCards)..where((t) => t.memoId.equals(memoId));
+    final existing = await query.getSingleOrNull();
+
+    if (existing != null) {
+      return _flashbackCardFromRow(existing);
+    }
+
+    // Create new card
+    final card = FlashbackCard.create(memoId: memoId);
+    await into(flashbackCards).insert(_flashbackCardToCompanion(card));
+    return card;
+  }
+
+  /// Get flashback card by memo ID
+  Future<FlashbackCard?> getFlashbackCard(String memoId) async {
+    final query = select(flashbackCards)..where((t) => t.memoId.equals(memoId));
+    final row = await query.getSingleOrNull();
+    return row != null ? _flashbackCardFromRow(row) : null;
+  }
+
+  /// Get all cards due today or earlier
+  Future<List<FlashbackCard>> getDueCards(DateTime today) async {
+    final endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+    final query = select(flashbackCards)
+      ..where((t) => t.due.isSmallerOrEqualValue(endOfDay))
+      ..orderBy([(t) => OrderingTerm.asc(t.due)]);
+    final rows = await query.get();
+    return rows.map(_flashbackCardFromRow).toList();
+  }
+
+  /// Get memo IDs of due cards
+  Future<Set<String>> getDueCardMemoIds(DateTime today) async {
+    final cards = await getDueCards(today);
+    return cards.map((c) => c.memoId).toSet();
+  }
+
+  /// Save/update a flashback card
+  Future<void> saveFlashbackCard(FlashbackCard card) async {
+    await into(
+      flashbackCards,
+    ).insertOnConflictUpdate(_flashbackCardToCompanion(card));
+  }
+
+  /// Save review log
+  Future<void> saveReviewLog(ReviewLog log) async {
+    await into(reviewLogs).insert(
+      ReviewLogsCompanion.insert(
+        memoId: log.memoId,
+        reviewedAt: log.reviewedAt,
+        rating: log.rating.value,
+        stateBefore: log.stateBefore.name,
+        stateAfter: log.stateAfter.name,
+        elapsedDays: Value(log.elapsedDays),
+        scheduledDays: Value(log.scheduledDays),
+        stability: Value(log.stability),
+        difficulty: Value(log.difficulty),
+      ),
+    );
+  }
+
+  /// Get review logs for a memo
+  Future<List<ReviewLog>> getReviewLogs(String memoId) async {
+    final query = select(reviewLogs)
+      ..where((t) => t.memoId.equals(memoId))
+      ..orderBy([(t) => OrderingTerm.desc(t.reviewedAt)]);
+    final rows = await query.get();
+    return rows.map(_reviewLogFromRow).toList();
+  }
+
+  /// Delete flashback card
+  Future<void> deleteFlashbackCard(String memoId) async {
+    await (delete(flashbackCards)..where((t) => t.memoId.equals(memoId))).go();
+  }
+
+  // ===== Flashback Helpers =====
+
+  FlashbackCard _flashbackCardFromRow(FlashbackCardEntry row) {
+    return FlashbackCard(
+      memoId: row.memoId,
+      due: row.due,
+      stability: row.stability,
+      difficulty: row.difficulty,
+      elapsedDays: row.elapsedDays,
+      scheduledDays: row.scheduledDays,
+      reps: row.reps,
+      lapses: row.lapses,
+      state: CardState.values.firstWhere(
+        (s) => s.name == row.state,
+        orElse: () => CardState.newCard,
+      ),
+      lastReview: row.lastReview,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    );
+  }
+
+  FlashbackCardsCompanion _flashbackCardToCompanion(FlashbackCard card) {
+    return FlashbackCardsCompanion(
+      memoId: Value(card.memoId),
+      due: Value(card.due),
+      stability: Value(card.stability),
+      difficulty: Value(card.difficulty),
+      elapsedDays: Value(card.elapsedDays),
+      scheduledDays: Value(card.scheduledDays),
+      reps: Value(card.reps),
+      lapses: Value(card.lapses),
+      state: Value(card.state.name),
+      lastReview: Value(card.lastReview),
+      createdAt: Value(card.createdAt),
+      updatedAt: Value(card.updatedAt),
+    );
+  }
+
+  ReviewLog _reviewLogFromRow(ReviewLogEntry row) {
+    return ReviewLog(
+      memoId: row.memoId,
+      reviewedAt: row.reviewedAt,
+      rating: ReviewRating.values.firstWhere(
+        (r) => r.value == row.rating,
+        orElse: () => ReviewRating.good,
+      ),
+      stateBefore: CardState.values.firstWhere(
+        (s) => s.name == row.stateBefore,
+        orElse: () => CardState.newCard,
+      ),
+      stateAfter: CardState.values.firstWhere(
+        (s) => s.name == row.stateAfter,
+        orElse: () => CardState.newCard,
+      ),
+      elapsedDays: row.elapsedDays,
+      scheduledDays: row.scheduledDays,
+      stability: row.stability,
+      difficulty: row.difficulty,
+    );
   }
 }
 
