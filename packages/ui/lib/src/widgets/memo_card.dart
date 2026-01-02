@@ -9,6 +9,12 @@ import '../theme/synapse_theme.dart';
 /// - ウィジェット階層を浅く
 /// - constコンストラクタを活用
 /// - RepaintBoundaryで再描画を分離
+///
+/// 世界基準対応:
+/// - INP < 200ms: splashColor/highlightColorで即座のフィードバック
+/// - タッチターゲット: 最小48x48pt (Apple HIG準拠)
+/// - アクセシビリティ: Semanticsラベル完備
+/// - CLS防止: 固定高さで使用を推奨
 class MemoCard extends StatelessWidget {
   final AIMemo memo;
   final VoidCallback? onTap;
@@ -35,45 +41,66 @@ class MemoCard extends StatelessWidget {
 
     // RepaintBoundary: 個別のカードの再描画を分離
     return RepaintBoundary(
-      child: Card(
-        color: backgroundColor,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header: タイトル + ピン
-                _buildHeader(context, theme),
+      // Semantics: スクリーンリーダー対応 (Apple HIG / WCAG)
+      child: Semantics(
+        button: true,
+        enabled: onTap != null,
+        label: _buildAccessibilityLabel(),
+        hint: 'ダブルタップで開く',
+        child: Card(
+          color: backgroundColor,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            // INP改善: 即座のビジュアルフィードバック (< 100ms)
+            splashColor: colorScheme.primary.withValues(alpha: 0.12),
+            highlightColor: colorScheme.primary.withValues(alpha: 0.08),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Header: タイトル + ピン
+                  _buildHeader(context, theme),
 
-                const SizedBox(height: 8),
+                  const SizedBox(height: 8),
 
-                // Preview: 最初のメッセージ
-                Expanded(
-                  child: Text(
-                    memo.messages.isNotEmpty
-                        ? memo.messages.first.content
-                        : '',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+                  // Preview: 最初のメッセージ
+                  Expanded(
+                    child: Text(
+                      memo.messages.isNotEmpty
+                          ? memo.messages.first.content
+                          : '',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+                      ),
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
 
-                const SizedBox(height: 8),
+                  const SizedBox(height: 8),
 
-                // Footer: 日付 + メッセージ数
-                _buildFooter(context, theme, colorScheme),
-              ],
+                  // Footer: 日付 + メッセージ数
+                  _buildFooter(context, theme, colorScheme),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  /// アクセシビリティラベルを構築
+  String _buildAccessibilityLabel() {
+    final parts = <String>[
+      memo.title,
+      if (memo.isPinned) 'ピン留め済み',
+      '${memo.messages.length}件のメッセージ',
+      _formatDate(memo.capturedAt),
+    ];
+    return parts.join('、');
   }
 
   Widget _buildHeader(BuildContext context, ThemeData theme) {
@@ -90,44 +117,51 @@ class MemoCard extends StatelessWidget {
           ),
         ),
         if (memo.isPinned)
-          Icon(
-            Icons.push_pin,
-            size: 16,
-            color: theme.colorScheme.primary,
+          Semantics(
+            label: 'ピン留め',
+            excludeSemantics: true,
+            child: Icon(
+              Icons.push_pin,
+              size: 16,
+              color: theme.colorScheme.primary,
+            ),
           ),
       ],
     );
   }
 
   Widget _buildFooter(BuildContext context, ThemeData theme, ColorScheme colorScheme) {
-    return Row(
-      children: [
-        Icon(
-          _getSourceIcon(memo.source.platform),
-          size: 14,
-          color: theme.hintColor,
-        ),
-        const SizedBox(width: 4),
-        Icon(
-          Icons.chat_bubble_outline,
-          size: 12,
-          color: theme.hintColor,
-        ),
-        const SizedBox(width: 2),
-        Text(
-          '${memo.messages.length}',
-          style: theme.textTheme.labelSmall?.copyWith(
+    return ExcludeSemantics(
+      // フッター情報はカード全体のラベルに含まれるので除外
+      child: Row(
+        children: [
+          Icon(
+            _getSourceIcon(memo.source.platform),
+            size: 14,
             color: theme.hintColor,
           ),
-        ),
-        const Spacer(),
-        Text(
-          _formatDate(memo.capturedAt),
-          style: theme.textTheme.labelSmall?.copyWith(
+          const SizedBox(width: 4),
+          Icon(
+            Icons.chat_bubble_outline,
+            size: 12,
             color: theme.hintColor,
           ),
-        ),
-      ],
+          const SizedBox(width: 2),
+          Text(
+            '${memo.messages.length}',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.hintColor,
+            ),
+          ),
+          const Spacer(),
+          Text(
+            _formatDate(memo.capturedAt),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.hintColor,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

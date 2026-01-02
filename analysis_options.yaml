@@ -6,6 +6,7 @@ analyzer:
     - "**/*.freezed.dart"
   errors:
     invalid_annotation_target: ignore
+    avoid_slow_async_io: ignore  # Desktop版のファイルI/Oに必要
 
 linter:
   rules:
@@ -14,7 +15,6 @@ linter:
     - avoid_print
     - avoid_relative_lib_imports
     - avoid_returning_null_for_future
-    - avoid_slow_async_io
     - avoid_types_as_parameter_names
     - avoid_unused_constructor_parameters
     - cancel_subscriptions

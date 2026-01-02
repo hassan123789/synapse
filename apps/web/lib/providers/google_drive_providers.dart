@@ -224,6 +224,10 @@ final driveApiProvider = FutureProvider<drive.DriveApi?>((ref) async {
   }
 });
 
+/// 進捗コールバックの型定義
+/// step: 'download' | 'merge' | 'upload' | 'finish'
+typedef SyncProgressCallback = void Function(String step, int processed, int total);
+
 /// Google Drive sync service
 /// Desktop版と同じappDataFolderとファイル形式を使用してデータを共有
 class GoogleDriveSyncService {
@@ -238,6 +242,11 @@ class GoogleDriveSyncService {
 
   /// 双方向同期：Driveからダウンロードしてマージ、その後アップロード
   Future<void> syncAll() async {
+    await syncAllWithProgress(null);
+  }
+
+  /// 進捗コールバック付き双方向同期
+  Future<void> syncAllWithProgress(void Function(String step, int processed, int total)? onProgress) async {
     if (_driveApi == null) {
       _logger.warning('Drive API not available');
       return;
@@ -248,10 +257,13 @@ class GoogleDriveSyncService {
 
     try {
       // 1. まずDriveからダウンロード
+      onProgress?.call('download', 0, 0);
       final remoteMemos = await _downloadFromDrive();
       _logger.info('Downloaded from Drive', data: {'count': remoteMemos.length});
+      onProgress?.call('download', remoteMemos.length, remoteMemos.length);
 
       // 2. ローカルメモを取得
+      onProgress?.call('merge', 0, 0);
       final repo = _ref.read(memoRepositoryProvider);
       final localMemos = await repo.getAll();
       _logger.info('Local memos', data: {'count': localMemos.length});
@@ -259,6 +271,7 @@ class GoogleDriveSyncService {
       // 3. マージ（リモートのメモをローカルに追加/更新）
       final mergedMemos = _mergeMemos(localMemos, remoteMemos);
       _logger.info('Merged memos', data: {'count': mergedMemos.length});
+      onProgress?.call('merge', mergedMemos.length, mergedMemos.length);
 
       // 4. リモートにあってローカルにないメモを一括保存（バッチ処理でリビルドを1回に）
       final newMemos = remoteMemos.where((memo) {
@@ -271,7 +284,11 @@ class GoogleDriveSyncService {
       }
 
       // 5. マージ結果をDriveにアップロード
+      onProgress?.call('upload', 0, mergedMemos.length);
       await _uploadToDrive(mergedMemos);
+      onProgress?.call('upload', mergedMemos.length, mergedMemos.length);
+
+      onProgress?.call('finish', 1, 1);
 
       stopwatch.stop();
       _logger.info('Sync completed', data: {
@@ -475,27 +492,67 @@ final googleDriveSyncServiceProvider = Provider<GoogleDriveSyncService>((ref) {
 /// UI側で同期中の表示やエラーハンドリングに使用
 enum SyncStatus { idle, syncing, success, error }
 
+/// 同期ステップ（プログレス表示用）
+enum SyncStep {
+  preparing('準備中...'),
+  downloading('ダウンロード中...'),
+  merging('マージ中...'),
+  uploading('アップロード中...'),
+  finishing('完了処理中...');
+
+  final String label;
+  const SyncStep(this.label);
+}
+
 class SyncState {
   final SyncStatus status;
   final String? message;
   final DateTime? lastSyncTime;
+  /// 進捗率 (0.0 - 1.0)
+  final double progress;
+  /// 現在のステップ
+  final SyncStep? currentStep;
+  /// 処理中のアイテム数
+  final int? processedCount;
+  final int? totalCount;
 
   const SyncState({
     this.status = SyncStatus.idle,
     this.message,
     this.lastSyncTime,
+    this.progress = 0.0,
+    this.currentStep,
+    this.processedCount,
+    this.totalCount,
   });
 
   SyncState copyWith({
     SyncStatus? status,
     String? message,
     DateTime? lastSyncTime,
+    double? progress,
+    SyncStep? currentStep,
+    int? processedCount,
+    int? totalCount,
   }) {
     return SyncState(
       status: status ?? this.status,
       message: message ?? this.message,
       lastSyncTime: lastSyncTime ?? this.lastSyncTime,
+      progress: progress ?? this.progress,
+      currentStep: currentStep ?? this.currentStep,
+      processedCount: processedCount ?? this.processedCount,
+      totalCount: totalCount ?? this.totalCount,
     );
+  }
+
+  /// 進捗ラベル（「3/10 ダウンロード中...」のような形式）
+  String get progressLabel {
+    if (currentStep == null) return message ?? '';
+    if (processedCount != null && totalCount != null && totalCount! > 0) {
+      return '$processedCount/$totalCount ${currentStep!.label}';
+    }
+    return currentStep!.label;
   }
 }
 
@@ -542,9 +599,20 @@ class SyncStateNotifier extends Notifier<SyncState> {
     await _performSync();
   }
 
+  /// 進捗を更新するヘルパー
+  void _updateProgress(SyncStep step, {double progress = 0.0, int? processed, int? total}) {
+    state = state.copyWith(
+      status: SyncStatus.syncing,
+      currentStep: step,
+      progress: progress,
+      processedCount: processed,
+      totalCount: total,
+    );
+  }
+
   Future<void> _performSync() async {
     _isSyncing = true;
-    state = state.copyWith(status: SyncStatus.syncing, message: '同期中...');
+    _updateProgress(SyncStep.preparing, progress: 0.0);
 
     try {
       // Drive APIの状態を確認
@@ -565,6 +633,7 @@ class SyncStateNotifier extends Notifier<SyncState> {
           state = state.copyWith(
             status: SyncStatus.error,
             message: 'Google Driveの認可が必要です。もう一度お試しください。',
+            progress: 0.0,
           );
           return;
         }
@@ -572,8 +641,26 @@ class SyncStateNotifier extends Notifier<SyncState> {
         _logger.info('Drive API obtained after refresh');
       }
 
+      _updateProgress(SyncStep.downloading, progress: 0.2);
+
       final syncService = ref.read(googleDriveSyncServiceProvider);
-      await syncService.syncAll();
+      await syncService.syncAllWithProgress((step, processed, total) {
+        final stepProgress = switch (step) {
+          'download' => 0.2,
+          'merge' => 0.5,
+          'upload' => 0.7,
+          'finish' => 0.9,
+          _ => state.progress,
+        };
+        final syncStep = switch (step) {
+          'download' => SyncStep.downloading,
+          'merge' => SyncStep.merging,
+          'upload' => SyncStep.uploading,
+          'finish' => SyncStep.finishing,
+          _ => state.currentStep ?? SyncStep.preparing,
+        };
+        _updateProgress(syncStep, progress: stepProgress, processed: processed, total: total);
+      });
 
       // 同期完了後、UIを確実に更新するためにメモストリームを無効化
       ref.invalidate(memosStreamProvider);
@@ -583,12 +670,14 @@ class SyncStateNotifier extends Notifier<SyncState> {
         status: SyncStatus.success,
         message: '同期完了',
         lastSyncTime: DateTime.now(),
+        progress: 1.0,
       );
     } catch (e) {
       _logger.error('Sync failed in notifier', data: {'error': e.toString()});
       state = state.copyWith(
         status: SyncStatus.error,
         message: '同期エラー: ${e.toString()}',
+        progress: 0.0,
       );
     } finally {
       _isSyncing = false;

@@ -102,10 +102,10 @@ class MemoCardSkeleton extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // タイトル行
-              Row(
+              const Row(
                 children: [
-                  const SkeletonLoader(width: 24, height: 24, borderRadius: 12),
-                  const SizedBox(width: 12),
+                  SkeletonLoader(width: 24, height: 24, borderRadius: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: SkeletonLoader(
                       width: double.infinity,
@@ -123,7 +123,7 @@ class MemoCardSkeleton extends StatelessWidget {
                 borderRadius: 4,
               ),
               const SizedBox(height: 8),
-              // コンテンツ行 2
+              // コンテンツ行 2 (動的サイズのためconstにできない)
               SkeletonLoader(
                 width: MediaQuery.of(context).size.width * 0.6,
                 height: 16,
@@ -131,13 +131,13 @@ class MemoCardSkeleton extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               // タグ/日時行
-              Row(
+              const Row(
                 children: [
-                  const SkeletonLoader(width: 60, height: 20, borderRadius: 10),
-                  const SizedBox(width: 8),
-                  const SkeletonLoader(width: 80, height: 20, borderRadius: 10),
-                  const Spacer(),
-                  const SkeletonLoader(width: 60, height: 14, borderRadius: 4),
+                  SkeletonLoader(width: 60, height: 20, borderRadius: 10),
+                  SizedBox(width: 8),
+                  SkeletonLoader(width: 80, height: 20, borderRadius: 10),
+                  Spacer(),
+                  SkeletonLoader(width: 60, height: 14, borderRadius: 4),
                 ],
               ),
             ],

@@ -24,22 +24,22 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           // 外観設定
           _SectionHeader(title: '外観'),
-          _ThemeModeTile(),
+          const _ThemeModeTile(),
           const Divider(height: 32),
 
           // 同期設定
           _SectionHeader(title: 'Google Drive同期'),
-          _GoogleDriveSyncTile(),
+          const _GoogleDriveSyncTile(),
           const Divider(height: 32),
 
           // データ管理
           _SectionHeader(title: 'データ'),
-          _DataManagementTile(),
+          const _DataManagementTile(),
           const Divider(height: 32),
 
           // アプリ情報
           _SectionHeader(title: 'アプリ情報'),
-          _AppInfoTile(),
+          const _AppInfoTile(),
         ],
       ),
     );
@@ -67,6 +67,8 @@ class _SectionHeader extends StatelessWidget {
 
 /// テーマモード設定
 class _ThemeModeTile extends ConsumerWidget {
+  const _ThemeModeTile();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeModeAsync = ref.watch(themeModeProvider);
@@ -109,7 +111,7 @@ class _ThemeModeTile extends ConsumerWidget {
           subtitle: Text('読み込み中...'),
         ),
       ),
-      error: (_, __) => const Card(
+      error: (error, _) => const Card(
         child: ListTile(
           leading: Icon(Icons.palette_outlined),
           title: Text('テーマ'),
@@ -130,6 +132,8 @@ class _ThemeModeTile extends ConsumerWidget {
 
 /// Google Drive同期設定
 class _GoogleDriveSyncTile extends ConsumerWidget {
+  const _GoogleDriveSyncTile();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(googleAuthStateProvider);
@@ -144,7 +148,7 @@ class _GoogleDriveSyncTile extends ConsumerWidget {
               data: (user) =>
                   user != null ? Text('${user.email}でログイン中') : const Text('未接続'),
               loading: () => const Text('確認中...'),
-              error: (_, __) => const Text('エラー'),
+              error: (error, _) => const Text('エラー'),
             ),
             trailing: authState.when(
               data: (user) => user != null
@@ -158,7 +162,7 @@ class _GoogleDriveSyncTile extends ConsumerWidget {
                 height: 24,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              error: (_, __) => gsi_web.renderButton(),
+              error: (error, _) => gsi_web.renderButton(),
             ),
           ),
           // 同期オプション（ログイン済みの場合）
@@ -168,12 +172,12 @@ class _GoogleDriveSyncTile extends ConsumerWidget {
               return Column(
                 children: [
                   const Divider(height: 1),
-                  _SyncOptionsTile(),
+                  const _SyncOptionsTile(),
                 ],
               );
             },
             loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
+            error: (error, _) => const SizedBox.shrink(),
           ),
         ],
       ),
@@ -183,6 +187,7 @@ class _GoogleDriveSyncTile extends ConsumerWidget {
 
 /// 同期オプション
 class _SyncOptionsTile extends ConsumerWidget {
+  const _SyncOptionsTile();
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final autoSyncAsync = ref.watch(autoSyncEnabledProvider);
@@ -207,7 +212,8 @@ class _SyncOptionsTile extends ConsumerWidget {
   }
 }
 
-/// 手動同期ボタン（デバウンス付き）
+/// 手動同期ボタン（デバウンス付き + プログレスバー表示）
+/// NN/g基準: 10秒以上の処理には％表示のプログレスバー必須
 class _ManualSyncButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -235,29 +241,105 @@ class _ManualSyncButton extends ConsumerWidget {
       }
     });
 
-    return ListTile(
-      leading: isSyncing
-          ? const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : const Icon(Icons.cloud_sync),
-      title: const Text('今すぐ同期'),
-      subtitle: Text(
-        isSyncing
-            ? '同期中...'
-            : syncState.lastSyncTime != null
-                ? '最終同期: ${_formatTime(syncState.lastSyncTime!)}'
-                : '手動で同期を実行',
-      ),
-      trailing: isSyncing ? null : const Icon(Icons.chevron_right),
-      onTap: isSyncing
-          ? null
-          : () {
-              _logger.info('Manual sync triggered');
-              ref.read(syncStateProvider.notifier).syncWithDebounce();
-            },
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // メインのリストタイル（44pt以上のタッチターゲット）
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: isSyncing
+                ? null
+                : () {
+                    _logger.info('Manual sync triggered');
+                    ref.read(syncStateProvider.notifier).syncWithDebounce();
+                  },
+            child: Semantics(
+              button: true,
+              enabled: !isSyncing,
+              label: isSyncing ? '同期中' : '今すぐ同期を実行',
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    // アイコン（INP改善: 即座のビジュアルフィードバック）
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      child: isSyncing
+                          ? SizedBox(
+                              key: const ValueKey('syncing'),
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                value: syncState.progress > 0 ? syncState.progress : null,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.cloud_sync,
+                              key: ValueKey('idle'),
+                            ),
+                    ),
+                    const SizedBox(width: 16),
+                    // コンテンツ
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            '今すぐ同期',
+                            style: TextStyle(fontSize: 16),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            isSyncing
+                                ? syncState.progressLabel
+                                : syncState.lastSyncTime != null
+                                    ? '最終同期: ${_formatTime(syncState.lastSyncTime!)}'
+                                    : '手動で同期を実行',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Theme.of(context).hintColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // 矢印アイコン
+                    if (!isSyncing) const Icon(Icons.chevron_right),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        // プログレスバー（NN/g基準: 視覚的な進捗表示）
+        if (isSyncing)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: syncState.progress > 0 ? syncState.progress : null,
+                    minHeight: 4,
+                    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${(syncState.progress * 100).toInt()}%',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Theme.of(context).hintColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 
@@ -273,6 +355,8 @@ class _ManualSyncButton extends ConsumerWidget {
 
 /// データ管理
 class _DataManagementTile extends ConsumerWidget {
+  const _DataManagementTile();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Card(
@@ -340,6 +424,8 @@ class _DataManagementTile extends ConsumerWidget {
 
 /// アプリ情報
 class _AppInfoTile extends StatelessWidget {
+  const _AppInfoTile();
+
   @override
   Widget build(BuildContext context) {
     return Card(

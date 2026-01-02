@@ -65,16 +65,40 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
+  final _scrollController = ScrollController();
 
   @override
   void dispose() {
     _searchController.dispose();
     _searchFocusNode.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
   void _focusSearch() {
     _searchFocusNode.requestFocus();
+  }
+
+  void _scrollToTop() {
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+  }
+
+  void _openSettings() {
+    Navigator.push(
+      context,
+      SlideUpPageRoute(page: const SettingsScreen()),
+    );
+  }
+
+  void _openImport() {
+    Navigator.push(
+      context,
+      SlideUpPageRoute(page: const FileImportScreen()),
+    );
   }
 
   void _onSearchChanged(String query) {
@@ -94,37 +118,57 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final memosAsync = ref.watch(memosStreamProvider);
     final searchQuery = ref.watch(searchQueryProvider);
 
+    // キーボードショートカット (世界基準: 効率的なナビゲーション)
     return CallbackShortcuts(
       bindings: {
+        // 検索フォーカス
         const SingleActivator(LogicalKeyboardKey.keyK, control: true): _focusSearch,
         const SingleActivator(LogicalKeyboardKey.slash): _focusSearch,
+        // 設定を開く
+        const SingleActivator(LogicalKeyboardKey.comma, control: true): _openSettings,
+        // インポートを開く
+        const SingleActivator(LogicalKeyboardKey.keyI, control: true): _openImport,
+        // 更新
+        const SingleActivator(LogicalKeyboardKey.keyR, control: true): () => ref.invalidate(memosStreamProvider),
+        // トップにスクロール
+        const SingleActivator(LogicalKeyboardKey.home): _scrollToTop,
       },
       child: Focus(
         autofocus: true,
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('Synapse'),
+            title: Semantics(
+              header: true,
+              child: const Text('Synapse'),
+            ),
             actions: [
-              IconButton(
-                icon: const Icon(Icons.upload_file),
-                onPressed: () => Navigator.push(
-                  context,
-                  SlideUpPageRoute(page: const FileImportScreen()),
+              // タッチターゲット48x48pt (Apple HIG準拠)
+              Semantics(
+                button: true,
+                label: 'インポート (Ctrl+I)',
+                child: IconButton(
+                  icon: const Icon(Icons.upload_file),
+                  onPressed: _openImport,
+                  tooltip: 'インポート (Ctrl+I)',
                 ),
-                tooltip: 'インポート',
               ),
-              IconButton(
-                icon: const Icon(Icons.refresh),
-                onPressed: () => ref.invalidate(memosStreamProvider),
-                tooltip: 'Refresh',
-              ),
-              IconButton(
-                icon: const Icon(Icons.settings),
-                onPressed: () => Navigator.push(
-                  context,
-                  SlideUpPageRoute(page: const SettingsScreen()),
+              Semantics(
+                button: true,
+                label: '更新 (Ctrl+R)',
+                child: IconButton(
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () => ref.invalidate(memosStreamProvider),
+                  tooltip: '更新 (Ctrl+R)',
                 ),
-                tooltip: '設定',
+              ),
+              Semantics(
+                button: true,
+                label: '設定 (Ctrl+,)',
+                child: IconButton(
+                  icon: const Icon(Icons.settings),
+                  onPressed: _openSettings,
+                  tooltip: '設定 (Ctrl+,)',
+                ),
               ),
             ],
           ),
@@ -180,6 +224,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       final hasMore = allRecentMemos.length > displayCount;
 
                       return CustomScrollView(
+                        controller: _scrollController,
                         // パフォーマンス最適化: 画面外をキャッシュ
                         cacheExtent: 500,
                         slivers: [
@@ -228,7 +273,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     },
                                     icon: const Icon(Icons.expand_more),
                                     label: Text(
-                                      'さらに${_kPageSize}件表示 (残り${allRecentMemos.length - displayCount}件)',
+                                      'さらに$_kPageSize件表示 (残り${allRecentMemos.length - displayCount}件)',
                                     ),
                                   ),
                                 ),
@@ -299,19 +344,27 @@ class _SortDropdown extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final currentSort = ref.watch(sortOptionProvider);
 
-    return DropdownButton<MemoSortOption>(
-      value: currentSort,
-      items: MemoSortOption.values.map((option) {
-        return DropdownMenuItem(
-          value: option,
-          child: Text(option.label),
-        );
-      }).toList(),
-      onChanged: (option) {
-        if (option != null) {
-          ref.read(sortOptionProvider.notifier).set(option);
-        }
-      },
+    return Semantics(
+      label: '並び替え: ${currentSort.label}',
+      button: true,
+      child: DropdownButton<MemoSortOption>(
+        value: currentSort,
+        items: MemoSortOption.values.map((option) {
+          return DropdownMenuItem(
+            value: option,
+            child: Semantics(
+              label: option.label,
+              excludeSemantics: true,
+              child: Text(option.label),
+            ),
+          );
+        }).toList(),
+        onChanged: (option) {
+          if (option != null) {
+            ref.read(sortOptionProvider.notifier).set(option);
+          }
+        },
+      ),
     );
   }
 }
@@ -400,64 +453,76 @@ class _EmptyState extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.description_outlined,
-              size: 80,
-              color: theme.hintColor.withValues(alpha: 0.3),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'メモがありません',
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: theme.hintColor,
-                fontWeight: FontWeight.bold,
+      child: Semantics(
+        liveRegion: true, // 状態変化を通知
+        label: 'メモがありません。AI会話をインポートするか、Google Driveから同期してください。',
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.description_outlined,
+                size: 80,
+                color: theme.hintColor.withValues(alpha: 0.3),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'AI会話をインポートするか、Google Driveから同期してください',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.hintColor,
+              const SizedBox(height: 24),
+              Text(
+                'メモがありません',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: theme.hintColor,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 32),
-            // CTA: 明確なアクションボタン
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              alignment: WrapAlignment.center,
-              children: [
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      SlideUpPageRoute(
-                        page: const FileImportScreen(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.file_upload_outlined),
-                  label: const Text('ファイルからインポート'),
+              const SizedBox(height: 8),
+              Text(
+                'AI会話をインポートするか、Google Driveから同期してください',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.hintColor,
                 ),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      SlideUpPageRoute(
-                        page: const SettingsScreen(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.cloud_outlined),
-                  label: const Text('Google Drive連携'),
-                ),
-              ],
-            ),
-          ],
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 32),
+              // CTA: 明確なアクションボタン (タッチターゲット48pt+)
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                alignment: WrapAlignment.center,
+                children: [
+                  Semantics(
+                    button: true,
+                    label: 'ファイルからインポート',
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          SlideUpPageRoute(
+                            page: const FileImportScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.file_upload_outlined),
+                      label: const Text('ファイルからインポート'),
+                    ),
+                  ),
+                  Semantics(
+                    button: true,
+                    label: 'Google Drive連携',
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          SlideUpPageRoute(
+                            page: const SettingsScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.cloud_outlined),
+                      label: const Text('Google Drive連携'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -480,63 +545,71 @@ class _ErrorState extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.errorContainer.withValues(alpha: 0.3),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.cloud_off_outlined,
-                size: 48,
-                color: theme.colorScheme.error,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'データの読み込みに失敗しました',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '接続を確認して再試行してください',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.hintColor,
-              ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: const Text('再試行'),
-            ),
-            if (kDebugMode) ...[
-              const SizedBox(height: 16),
+      child: Semantics(
+        liveRegion: true, // エラー発生を即座に通知
+        label: 'エラー: データの読み込みに失敗しました。接続を確認して再試行してください。',
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
+                  color: theme.colorScheme.errorContainer.withValues(alpha: 0.3),
+                  shape: BoxShape.circle,
                 ),
-                child: Text(
-                  error.toString(),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontFamily: 'monospace',
-                    color: theme.colorScheme.error,
-                  ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
+                child: Icon(
+                  Icons.cloud_off_outlined,
+                  size: 48,
+                  color: theme.colorScheme.error,
                 ),
               ),
+              const SizedBox(height: 24),
+              Text(
+                'データの読み込みに失敗しました',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '接続を確認して再試行してください',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.hintColor,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Semantics(
+                button: true,
+                label: '再試行',
+                child: FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('再試行'),
+                ),
+              ),
+              if (kDebugMode) ...[
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    error.toString(),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontFamily: 'monospace',
+                      color: theme.colorScheme.error,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

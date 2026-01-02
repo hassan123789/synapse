@@ -143,18 +143,22 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
 
   /// 削除
   Future<void> _handleDelete(BuildContext context) async {
+    // Navigator/ScaffoldMessengerをawait前にキャプチャ（async gap対策）
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         title: const Text('メモを削除'),
         content: Text('「${_memo.title}」を削除しますか？\nこの操作は取り消せません。'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(ctx, false),
             child: const Text('キャンセル'),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('削除'),
           ),
@@ -162,18 +166,20 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
       ),
     );
 
-    if (confirmed == true && mounted) {
-      _logger.info('Deleting memo', data: {'memoId': _memo.id});
-      final repo = ref.read(memoRepositoryProvider);
-      await repo.delete(_memo.id);
-      ref.invalidate(memosStreamProvider);
-      if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('メモを削除しました')),
-        );
-      }
-    }
+    if (confirmed != true) return;
+    if (!mounted) return;
+
+    _logger.info('Deleting memo', data: {'memoId': _memo.id});
+    final repo = ref.read(memoRepositoryProvider);
+
+    await repo.delete(_memo.id);
+    ref.invalidate(memosStreamProvider);
+
+    if (!mounted) return;
+    navigator.pop();
+    messenger.showSnackBar(
+      const SnackBar(content: Text('メモを削除しました')),
+    );
   }
 
   /// 全文をクリップボードにコピー
