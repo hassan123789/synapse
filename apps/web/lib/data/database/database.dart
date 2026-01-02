@@ -95,17 +95,58 @@ class SynapseWebDatabase extends _$SynapseWebDatabase {
     await _syncTags(memo);
   }
 
-  /// Save multiple memos in a batch
+  /// Save multiple memos in a batch (optimized tag sync)
   Future<void> saveAllMemos(List<AIMemo> memoList) async {
-    await batch((batch) {
-      batch.insertAllOnConflictUpdate(
-        memos,
-        memoList.map(_memoToCompanion).toList(),
-      );
+    await transaction(() async {
+      // Insert all memos in batch
+      await batch((batch) {
+        batch.insertAllOnConflictUpdate(
+          memos,
+          memoList.map(_memoToCompanion).toList(),
+        );
+      });
+
+      // Collect all unique tags and memo associations
+      final allTags = <String>{};
+      final memoTagAssociations = <String, List<String>>{};
+      for (final memo in memoList) {
+        allTags.addAll(memo.tags);
+        memoTagAssociations[memo.id] = memo.tags;
+      }
+
+      // Delete existing associations for all memos in one query
+      final memoIds = memoList.map((m) => m.id).toList();
+      await (delete(memoTags)..where((t) => t.memoId.isIn(memoIds))).go();
+
+      // Get or create tags in batch
+      final tagIdMap = <String, int>{};
+      for (final tagName in allTags) {
+        final existingTag = await (select(tags)
+              ..where((t) => t.name.equals(tagName)))
+            .getSingleOrNull();
+        if (existingTag != null) {
+          tagIdMap[tagName] = existingTag.id;
+        } else {
+          final id = await into(tags).insert(
+              TagsCompanion.insert(name: tagName, usageCount: const Value(1)));
+          tagIdMap[tagName] = id;
+        }
+      }
+
+      // Insert all memo-tag associations in batch
+      await batch((batch) {
+        for (final entry in memoTagAssociations.entries) {
+          final memoId = entry.key;
+          for (final tagName in entry.value) {
+            final tagId = tagIdMap[tagName];
+            if (tagId != null) {
+              batch.insert(
+                  memoTags, MemoTagsCompanion.insert(memoId: memoId, tagId: tagId));
+            }
+          }
+        }
+      });
     });
-    for (final memo in memoList) {
-      await _syncTags(memo);
-    }
   }
 
   /// Delete a memo

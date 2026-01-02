@@ -122,28 +122,32 @@ class SynapseDatabase extends _$SynapseDatabase {
 
   /// Toggle pin status
   Future<void> togglePin(String id) async {
-    final memo = await getMemoById(id);
-    if (memo != null) {
-      await (update(memos)..where((t) => t.id.equals(id))).write(
-        MemosCompanion(
-          isPinned: Value(!memo.isPinned),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
-    }
+    await transaction(() async {
+      final memo = await getMemoById(id);
+      if (memo != null) {
+        await (update(memos)..where((t) => t.id.equals(id))).write(
+          MemosCompanion(
+            isPinned: Value(!memo.isPinned),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+      }
+    });
   }
 
   /// Toggle archive status
   Future<void> toggleArchive(String id) async {
-    final memo = await getMemoById(id);
-    if (memo != null) {
-      await (update(memos)..where((t) => t.id.equals(id))).write(
-        MemosCompanion(
-          isArchived: Value(!memo.isArchived),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
-    }
+    await transaction(() async {
+      final memo = await getMemoById(id);
+      if (memo != null) {
+        await (update(memos)..where((t) => t.id.equals(id))).write(
+          MemosCompanion(
+            isArchived: Value(!memo.isArchived),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+      }
+    });
   }
 
   /// Update tags
