@@ -34,7 +34,24 @@ jobs:
           cache: true
 
       - name: Install dependencies
-        run: flutter pub get
+        run: |
+          cd packages/core
+          flutter pub get
+          cd ../ui
+          flutter pub get
+          cd ../../apps/desktop
+          flutter pub get
+          cd ../web
+          flutter pub get
+
+      - name: Generate code (freezed, json_serializable, drift)
+        run: |
+          cd packages/core
+          dart run build_runner build --delete-conflicting-outputs
+          cd ../../apps/desktop
+          dart run build_runner build --delete-conflicting-outputs
+          cd ../web
+          dart run build_runner build --delete-conflicting-outputs
 
       - name: Analyze
         run: flutter analyze
@@ -58,6 +75,11 @@ jobs:
         run: |
           cd packages/core
           flutter pub get
+
+      - name: Generate code (freezed, json_serializable)
+        run: |
+          cd packages/core
+          dart run build_runner build --delete-conflicting-outputs
 
       - name: Run Core Tests with Coverage
         run: |
@@ -86,8 +108,15 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cd packages/ui
+          cd packages/core
           flutter pub get
+          cd ../ui
+          flutter pub get
+
+      - name: Generate code (freezed, json_serializable)
+        run: |
+          cd packages/core
+          dart run build_runner build --delete-conflicting-outputs
 
       - name: Run UI Tests
         run: |
@@ -116,8 +145,19 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cd apps/desktop
+          cd packages/core
           flutter pub get
+          cd ../ui
+          flutter pub get
+          cd ../../apps/desktop
+          flutter pub get
+
+      - name: Generate code (freezed, json_serializable, drift)
+        run: |
+          cd packages/core
+          dart run build_runner build --delete-conflicting-outputs
+          cd ../../apps/desktop
+          dart run build_runner build --delete-conflicting-outputs
 
       - name: Run Desktop Tests
         run: |
@@ -146,8 +186,19 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cd apps/web
+          cd packages/core
           flutter pub get
+          cd ../ui
+          flutter pub get
+          cd ../../apps/web
+          flutter pub get
+
+      - name: Generate code (freezed, json_serializable, drift)
+        run: |
+          cd packages/core
+          dart run build_runner build --delete-conflicting-outputs
+          cd ../../apps/web
+          dart run build_runner build --delete-conflicting-outputs
 
       - name: Run Web Tests
         run: |
@@ -178,8 +229,19 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cd apps/desktop
+          cd packages/core
           flutter pub get
+          cd ../ui
+          flutter pub get
+          cd ../../apps/desktop
+          flutter pub get
+
+      - name: Generate code (freezed, json_serializable, drift)
+        run: |
+          cd packages/core
+          dart run build_runner build --delete-conflicting-outputs
+          cd ../../apps/desktop
+          dart run build_runner build --delete-conflicting-outputs
 
       - name: Build Windows
         run: |
@@ -208,8 +270,19 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cd apps/web
+          cd packages/core
           flutter pub get
+          cd ../ui
+          flutter pub get
+          cd ../../apps/web
+          flutter pub get
+
+      - name: Generate code (freezed, json_serializable, drift)
+        run: |
+          cd packages/core
+          dart run build_runner build --delete-conflicting-outputs
+          cd ../../apps/web
+          dart run build_runner build --delete-conflicting-outputs
 
       - name: Build Web
         run: |
