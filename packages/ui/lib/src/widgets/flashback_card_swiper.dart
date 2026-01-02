@@ -6,13 +6,15 @@ import 'package:synapse_ui/src/widgets/flashback_card.dart';
 ///
 /// Tinder風のスワイプUIでFlashbackカードを表示
 class FlashbackCardSwiper extends StatefulWidget {
-
   const FlashbackCardSwiper({
-    required this.memos, required this.items, super.key,
+    required this.memos,
+    required this.items,
+    super.key,
     this.onRating,
     this.onMemoTap,
     this.onComplete,
   });
+
   /// 表示するメモリスト
   final List<AIMemo> memos;
 
@@ -131,8 +133,6 @@ class _FlashbackCardSwiperState extends State<FlashbackCardSwiper> {
   }
 
   Widget _buildSimpleActions(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Row(

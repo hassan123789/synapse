@@ -18,13 +18,13 @@ enum FlashbackType {
 
 /// Daily Flashback に表示するアイテム
 class FlashbackItem {
-
   const FlashbackItem({
     required this.memoId,
     required this.type,
     this.label,
     this.priority = 1.0,
   });
+
   /// メモID
   final String memoId;
 
@@ -42,7 +42,6 @@ class FlashbackItem {
 ///
 /// 参考: https://github.com/open-spaced-repetition/fsrs4anki
 class FlashbackService {
-
   FlashbackService({
     this.desiredRetention = 0.9,
     this.learningSteps = const [1, 10],
@@ -56,7 +55,7 @@ class FlashbackService {
   static const double _w4 = 4.93;
   static const double _w5 = 0.94;
   static const double _w6 = 0.86;
-  static const double _w7 = 0.01;
+  // _w7 reserved for future use
   static const double _w8 = 1.49;
   static const double _w9 = 0.14;
   static const double _w10 = 0.94;
@@ -66,9 +65,7 @@ class FlashbackService {
   static const double _w14 = 1.26;
   static const double _w15 = 0.29;
   static const double _w16 = 2.61;
-  static const double _w17 = 0;
-  static const double _w18 = 0;
-  static const double _w19 = 0;
+  // _w17, _w18, _w19 reserved for future use
   static const double _decay = -0.5;
   static const double _factor = 0.9;
 
@@ -262,7 +259,6 @@ class FlashbackService {
     final s = card.stability;
     final d = card.difficulty;
     final r = _getRetrievability(card);
-    final g = rating.value;
 
     if (rating == ReviewRating.again) {
       return _w11 *

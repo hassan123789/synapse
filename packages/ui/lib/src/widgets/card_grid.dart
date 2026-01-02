@@ -4,17 +4,17 @@ import 'package:synapse_ui/src/widgets/memo_card.dart';
 
 /// A responsive grid layout for memo cards (Keep-style)
 class CardGrid extends StatelessWidget {
-
   const CardGrid({
-    required this.memos, super.key,
+    required this.memos,
+    super.key,
     this.onMemoTap,
     this.onPinToggle,
     this.minCardWidth = 250,
     this.spacing = 16,
   });
   final List<AIMemo> memos;
-  final Function(AIMemo memo)? onMemoTap;
-  final Function(AIMemo memo)? onPinToggle;
+  final void Function(AIMemo memo)? onMemoTap;
+  final void Function(AIMemo memo)? onPinToggle;
   final double minCardWidth;
   final double spacing;
 
@@ -50,7 +50,6 @@ class CardGrid extends StatelessWidget {
 
 /// Empty state widget when no memos exist
 class EmptyMemoState extends StatelessWidget {
-
   const EmptyMemoState({
     super.key,
     this.title = 'No memos yet',
@@ -76,15 +75,15 @@ class EmptyMemoState extends StatelessWidget {
           Text(
             title,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: Theme.of(context).hintColor,
-                ),
+              color: Theme.of(context).hintColor,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             subtitle,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).hintColor,
-                ),
+              color: Theme.of(context).hintColor,
+            ),
             textAlign: TextAlign.center,
           ),
         ],

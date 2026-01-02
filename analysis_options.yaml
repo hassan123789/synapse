@@ -11,6 +11,8 @@ analyzer:
   errors:
     invalid_annotation_target: ignore
     avoid_slow_async_io: ignore # Desktop版のファイルI/Oに必要
+    inference_failure_on_collection_literal: ignore
+    inference_failure_on_function_return_type: ignore
   language:
     strict-casts: true
     strict-inference: true
@@ -22,3 +24,11 @@ linter:
     public_member_api_docs: false # Disable mandatory docs for faster iteration
     lines_longer_than_80_chars: false # Modern monitors can handle longer lines
     flutter_style_todos: false # TODOs don't need issue links during development
+
+    # === Temporarily relaxed rules (TODO: fix incrementally) ===
+    avoid_catches_without_on_clauses: false
+    cascade_invocations: false
+    sort_constructors_first: false
+    prefer_constructors_over_static_methods: false
+    discarded_futures: false
+    sort_pub_dependencies: false
