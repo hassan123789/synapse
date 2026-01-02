@@ -8,11 +8,11 @@ import 'package:synapse_core/src/utils/logger/log_output.dart';
 
 /// コンソール出力（デバッグ用）
 class ConsoleOutput extends LogOutput {
-
   ConsoleOutput({
     this.useColors = true,
     this.printToStdout = true,
   });
+
   /// ANSIカラーを使用するか
   final bool useColors;
 
@@ -52,12 +52,12 @@ class ConsoleOutput extends LogOutput {
     // ANSIカラーコード
     const reset = '\x1B[0m';
     final color = switch (level) {
-      LogLevel.trace => '\x1B[90m',   // Gray
-      LogLevel.debug => '\x1B[36m',   // Cyan
-      LogLevel.info => '\x1B[32m',    // Green
+      LogLevel.trace => '\x1B[90m', // Gray
+      LogLevel.debug => '\x1B[36m', // Cyan
+      LogLevel.info => '\x1B[32m', // Green
       LogLevel.warning => '\x1B[33m', // Yellow
-      LogLevel.error => '\x1B[31m',   // Red
-      LogLevel.fatal => '\x1B[35m',   // Magenta
+      LogLevel.error => '\x1B[31m', // Red
+      LogLevel.fatal => '\x1B[35m', // Magenta
     };
     return '$color$message$reset';
   }

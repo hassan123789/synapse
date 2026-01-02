@@ -30,16 +30,16 @@ final googleDriveServiceProvider = Provider<GoogleDriveService>((ref) {
 /// Google アカウント認証状態の Provider
 final googleAuthProvider =
     AsyncNotifierProvider<GoogleAuthNotifier, GoogleAccount?>(
-  GoogleAuthNotifier.new,
-);
+      GoogleAuthNotifier.new,
+    );
 
 /// Google Drive 同期状態の Provider
 /// 初期値は idle、その後はストリームを監視
 final driveSyncStateProvider = StreamProvider<DriveSyncState>((ref) {
   final driveService = ref.watch(googleDriveServiceProvider);
-  return Stream.value(driveService.state)
-      .asyncExpand((_) => driveService.stateStream)
-      .asBroadcastStream();
+  return Stream.value(
+    driveService.state,
+  ).asyncExpand((_) => driveService.stateStream).asBroadcastStream();
 });
 
 /// 同期状態（シンプルバージョン）
@@ -175,9 +175,7 @@ class MemoSyncNotifier extends AsyncNotifier<SyncResult?> {
   /// 手動で同期を実行
   Future<void> sync() async {
     if (!_driveService.isAvailable) {
-      state = AsyncValue.data(
-        SyncResult.failure('Google アカウントにサインインしていません'),
-      );
+      state = AsyncValue.data(SyncResult.failure('Google アカウントにサインインしていません'));
       return;
     }
 
@@ -199,9 +197,7 @@ class MemoSyncNotifier extends AsyncNotifier<SyncResult?> {
         state = AsyncValue.data(_driveService.lastResult);
         _logger.info('Sync completed: ${merged.length} memos');
       } else {
-        state = AsyncValue.data(
-          SyncResult.failure('同期に失敗しました'),
-        );
+        state = AsyncValue.data(SyncResult.failure('同期に失敗しました'));
       }
     } catch (e, stack) {
       _logger.error('Sync failed', error: e, stackTrace: stack);
@@ -254,8 +250,7 @@ class MemoSyncNotifier extends AsyncNotifier<SyncResult?> {
 }
 
 /// メモ同期の Provider
-final memoSyncProvider =
-    AsyncNotifierProvider<MemoSyncNotifier, SyncResult?>(
+final memoSyncProvider = AsyncNotifierProvider<MemoSyncNotifier, SyncResult?>(
   MemoSyncNotifier.new,
 );
 
@@ -281,28 +276,24 @@ final autoSyncTriggerProvider = Provider<void>((ref) {
   if (!autoSyncEnabled || !isConnected) return;
 
   // memosStreamProvider を監視
-  ref.listen<AsyncValue<List<AIMemo>>>(
-    memosStreamProvider,
-    (previous, next) {
-      // 初回ロードや同じデータは無視
-      if (previous == null) return;
+  ref.listen<AsyncValue<List<AIMemo>>>(memosStreamProvider, (previous, next) {
+    // 初回ロードや同じデータは無視
+    if (previous == null) return;
 
-      final prevMemos = previous.value;
-      final nextMemos = next.value;
+    final prevMemos = previous.value;
+    final nextMemos = next.value;
 
-      if (prevMemos == null || nextMemos == null) return;
+    if (prevMemos == null || nextMemos == null) return;
 
-      // メモ数が変化したか、更新されたメモがあるかチェック
-      if (prevMemos.length != nextMemos.length ||
-          _hasUpdatedMemos(prevMemos, nextMemos)) {
-        // デバウンスして同期（頻繁な呼び出しを防ぐ）
-        Future.delayed(const Duration(seconds: 2), () {
-          ref.read(memoSyncProvider.notifier).upload();
-        });
-      }
-    },
-    fireImmediately: false,
-  );
+    // メモ数が変化したか、更新されたメモがあるかチェック
+    if (prevMemos.length != nextMemos.length ||
+        _hasUpdatedMemos(prevMemos, nextMemos)) {
+      // デバウンスして同期（頻繁な呼び出しを防ぐ）
+      Future.delayed(const Duration(seconds: 2), () {
+        ref.read(memoSyncProvider.notifier).upload();
+      });
+    }
+  }, fireImmediately: false);
 });
 
 /// メモが更新されたかチェック
@@ -313,8 +304,9 @@ bool _hasUpdatedMemos(List<AIMemo> prev, List<AIMemo> next) {
   final prevLatest = prev.isEmpty
       ? DateTime(2000)
       : prev.map((m) => m.updatedAt).reduce((a, b) => a.isAfter(b) ? a : b);
-  final nextLatest =
-      next.map((m) => m.updatedAt).reduce((a, b) => a.isAfter(b) ? a : b);
+  final nextLatest = next
+      .map((m) => m.updatedAt)
+      .reduce((a, b) => a.isAfter(b) ? a : b);
 
   return nextLatest.isAfter(prevLatest);
 }

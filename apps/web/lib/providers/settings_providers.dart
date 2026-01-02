@@ -6,7 +6,9 @@ import 'package:synapse_core/synapse_core.dart';
 final _logger = Logger('Settings', category: LogCategory.general);
 
 /// SharedPreferences provider
-final sharedPreferencesProvider = FutureProvider<SharedPreferences>((ref) async {
+final sharedPreferencesProvider = FutureProvider<SharedPreferences>((
+  ref,
+) async {
   return SharedPreferences.getInstance();
 });
 
@@ -56,6 +58,7 @@ class AutoSyncEnabledNotifier extends AsyncNotifier<bool> {
   }
 }
 
-final autoSyncEnabledProvider = AsyncNotifierProvider<AutoSyncEnabledNotifier, bool>(
-  AutoSyncEnabledNotifier.new,
-);
+final autoSyncEnabledProvider =
+    AsyncNotifierProvider<AutoSyncEnabledNotifier, bool>(
+      AutoSyncEnabledNotifier.new,
+    );

@@ -10,7 +10,6 @@ import 'package:synapse_core/src/utils/logger/memory_output.dart';
 ///
 /// アプリ全体のログを管理し、複数の出力先に配信
 class LogService {
-
   LogService._();
   static LogService? _instance;
 

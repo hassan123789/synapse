@@ -52,8 +52,8 @@ class TitleBar extends StatelessWidget {
                     Text(
                       'Synapse',
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -65,9 +65,9 @@ class TitleBar extends StatelessWidget {
           _WindowButton(
             icon: Icons.settings_outlined,
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SettingsScreen()),
-              );
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
             },
           ),
           const SizedBox(width: 8),
@@ -127,7 +127,9 @@ class _WindowButtonState extends State<_WindowButton> {
           width: 46,
           height: 40,
           color: _isHovering
-              ? (widget.isClose ? Colors.red : Colors.grey.withValues(alpha: 0.2))
+              ? (widget.isClose
+                    ? Colors.red
+                    : Colors.grey.withValues(alpha: 0.2))
               : Colors.transparent,
           child: Icon(
             widget.icon,

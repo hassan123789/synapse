@@ -631,7 +631,8 @@ void main() {
 /// Helper to create a conversation structure
 Map<String, dynamic> _createConversation({
   required String id,
-  required List<Map<String, dynamic>> messages, String title = 'Test Conversation',
+  required List<Map<String, dynamic>> messages,
+  String title = 'Test Conversation',
   double? createTime,
   double? updateTime,
   String? gizmoId,

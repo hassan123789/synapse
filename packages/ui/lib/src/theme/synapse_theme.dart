@@ -33,7 +33,7 @@ class SynapseTheme {
 
   // アクセシビリティ: 最小コントラスト比
   static const double minContrastRatioNormal = 4.5; // 通常テキスト
-  static const double minContrastRatioLarge = 3;  // 大テキスト/太字
+  static const double minContrastRatioLarge = 3; // 大テキスト/太字
 
   /// Light theme
   static ThemeData light() {

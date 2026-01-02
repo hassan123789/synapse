@@ -8,7 +8,6 @@ enum ImportState { idle, reading, parsing, importing, completed, error }
 
 /// Import progress tracking
 class ImportProgress {
-
   const ImportProgress({
     this.state = ImportState.idle,
     this.totalConversations = 0,
@@ -56,7 +55,6 @@ class ImportProgress {
 
 /// Import result
 class ImportResult<T> {
-
   const ImportResult({
     required this.success,
     this.memos = const [],
@@ -85,8 +83,8 @@ class ImportResult<T> {
 
 /// Import constants
 class ImportConstants {
-
   ImportConstants._();
+
   /// Maximum file size for web import (10MB)
   static const int maxWebFileSizeBytes = 10 * 1024 * 1024;
 
@@ -99,8 +97,8 @@ class ImportConstants {
 
 /// Import utilities
 class ImportUtils {
-
   ImportUtils._();
+
   /// Format duration for display
   static String formatDuration(Duration duration) {
     if (duration.inSeconds < 60) {

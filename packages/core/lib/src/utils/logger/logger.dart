@@ -6,16 +6,19 @@ import 'package:synapse_core/src/utils/logger/log_service.dart';
 ///
 /// 各クラス/モジュールで使用する軽量なロガーインスタンス
 class Logger {
-
   const Logger(this.name, {this.category = LogCategory.general});
 
   /// ファクトリメソッド（よく使うカテゴリ用）
   factory Logger.app(String name) => Logger(name, category: LogCategory.app);
   factory Logger.db(String name) => Logger(name, category: LogCategory.db);
-  factory Logger.parser(String name) => Logger(name, category: LogCategory.parser);
-  factory Logger.watcher(String name) => Logger(name, category: LogCategory.watcher);
+  factory Logger.parser(String name) =>
+      Logger(name, category: LogCategory.parser);
+  factory Logger.watcher(String name) =>
+      Logger(name, category: LogCategory.watcher);
   factory Logger.ui(String name) => Logger(name, category: LogCategory.ui);
-  factory Logger.export(String name) => Logger(name, category: LogCategory.export);
+  factory Logger.export(String name) =>
+      Logger(name, category: LogCategory.export);
+
   /// ロガー名（通常はクラス名）
   final String name;
 
@@ -43,13 +46,35 @@ class Logger {
   }
 
   /// ERROR レベル
-  void error(String message, {Object? error, StackTrace? stackTrace, Map<String, dynamic>? data}) {
-    _log(LogLevel.error, message, error: error, stackTrace: stackTrace, data: data);
+  void error(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    Map<String, dynamic>? data,
+  }) {
+    _log(
+      LogLevel.error,
+      message,
+      error: error,
+      stackTrace: stackTrace,
+      data: data,
+    );
   }
 
   /// FATAL レベル
-  void fatal(String message, {Object? error, StackTrace? stackTrace, Map<String, dynamic>? data}) {
-    _log(LogLevel.fatal, message, error: error, stackTrace: stackTrace, data: data);
+  void fatal(
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+    Map<String, dynamic>? data,
+  }) {
+    _log(
+      LogLevel.fatal,
+      message,
+      error: error,
+      stackTrace: stackTrace,
+      data: data,
+    );
   }
 
   /// 処理時間を計測するヘルパー
@@ -58,26 +83,45 @@ class Logger {
     try {
       final result = action();
       stopwatch.stop();
-      debug('$operation completed', data: {'duration_ms': stopwatch.elapsedMilliseconds});
+      debug(
+        '$operation completed',
+        data: {'duration_ms': stopwatch.elapsedMilliseconds},
+      );
       return result;
     } catch (e, st) {
       stopwatch.stop();
-      error('$operation failed', error: e, stackTrace: st, data: {'duration_ms': stopwatch.elapsedMilliseconds});
+      error(
+        '$operation failed',
+        error: e,
+        stackTrace: st,
+        data: {'duration_ms': stopwatch.elapsedMilliseconds},
+      );
       rethrow;
     }
   }
 
   /// 非同期処理時間を計測するヘルパー
-  Future<T> measureAsync<T>(String operation, Future<T> Function() action) async {
+  Future<T> measureAsync<T>(
+    String operation,
+    Future<T> Function() action,
+  ) async {
     final stopwatch = Stopwatch()..start();
     try {
       final result = await action();
       stopwatch.stop();
-      debug('$operation completed', data: {'duration_ms': stopwatch.elapsedMilliseconds});
+      debug(
+        '$operation completed',
+        data: {'duration_ms': stopwatch.elapsedMilliseconds},
+      );
       return result;
     } catch (e, st) {
       stopwatch.stop();
-      error('$operation failed', error: e, stackTrace: st, data: {'duration_ms': stopwatch.elapsedMilliseconds});
+      error(
+        '$operation failed',
+        error: e,
+        stackTrace: st,
+        data: {'duration_ms': stopwatch.elapsedMilliseconds},
+      );
       rethrow;
     }
   }

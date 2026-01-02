@@ -6,13 +6,15 @@ import 'package:synapse_core/synapse_core.dart';
 /// Daily Flashback で使用するスワイプ可能なカード
 /// Tinder風のインタラクションを提供
 class FlashbackCardWidget extends StatelessWidget {
-
   const FlashbackCardWidget({
-    required this.memo, required this.type, super.key,
+    required this.memo,
+    required this.type,
+    super.key,
     this.label,
     this.onRating,
     this.onTap,
   });
+
   /// 表示するメモ
   final AIMemo memo;
 
@@ -217,7 +219,6 @@ class FlashbackCardWidget extends StatelessWidget {
 }
 
 class _RatingButton extends StatelessWidget {
-
   const _RatingButton({
     required this.icon,
     required this.label,

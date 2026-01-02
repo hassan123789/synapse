@@ -8,7 +8,9 @@ import 'package:flutter/material.dart';
 /// - CLS（Cumulative Layout Shift）の防止
 class SkeletonLoader extends StatefulWidget {
   const SkeletonLoader({
-    required this.width, required this.height, super.key,
+    required this.width,
+    required this.height,
+    super.key,
     this.borderRadius = 8.0,
   });
 

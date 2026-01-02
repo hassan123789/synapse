@@ -8,13 +8,7 @@ import 'package:synapse_core/synapse_core.dart';
 import 'google_auth_service.dart';
 
 /// 同期状態
-enum DriveSyncState {
-  idle,
-  syncing,
-  uploading,
-  downloading,
-  error,
-}
+enum DriveSyncState { idle, syncing, uploading, downloading, error }
 
 /// 同期結果
 class SyncResult {
@@ -35,19 +29,15 @@ class SyncResult {
   factory SyncResult.success({
     int uploadedCount = 0,
     int downloadedCount = 0,
-  }) =>
-      SyncResult(
-        success: true,
-        uploadedCount: uploadedCount,
-        downloadedCount: downloadedCount,
-        timestamp: DateTime.now(),
-      );
+  }) => SyncResult(
+    success: true,
+    uploadedCount: uploadedCount,
+    downloadedCount: downloadedCount,
+    timestamp: DateTime.now(),
+  );
 
-  factory SyncResult.failure(String error) => SyncResult(
-        success: false,
-        error: error,
-        timestamp: DateTime.now(),
-      );
+  factory SyncResult.failure(String error) =>
+      SyncResult(success: false, error: error, timestamp: DateTime.now());
 }
 
 /// Google Drive 同期サービス
@@ -140,10 +130,7 @@ class GoogleDriveService {
         await driveApi.files.update(
           drive.File()..modifiedTime = DateTime.now(),
           existingFileId,
-          uploadMedia: drive.Media(
-            Stream.value(bytes),
-            bytes.length,
-          ),
+          uploadMedia: drive.Media(Stream.value(bytes), bytes.length),
         );
         _logger.debug('Updated existing file: $existingFileId');
       } else {
@@ -152,10 +139,7 @@ class GoogleDriveService {
           drive.File()
             ..name = _memosFileName
             ..parents = ['appDataFolder'],
-          uploadMedia: drive.Media(
-            Stream.value(bytes),
-            bytes.length,
-          ),
+          uploadMedia: drive.Media(Stream.value(bytes), bytes.length),
         );
         _logger.debug('Created new file in appDataFolder');
       }
@@ -204,10 +188,12 @@ class GoogleDriveService {
       }
 
       // ファイルをダウンロード
-      final media = await driveApi.files.get(
-        fileId,
-        downloadOptions: drive.DownloadOptions.fullMedia,
-      ) as drive.Media;
+      final media =
+          await driveApi.files.get(
+                fileId,
+                downloadOptions: drive.DownloadOptions.fullMedia,
+              )
+              as drive.Media;
 
       final bytes = <int>[];
       await for (final chunk in media.stream) {
@@ -257,16 +243,17 @@ class GoogleDriveService {
       // リモートメタデータを取得してハッシュ比較
       final remoteMetadata = await getRemoteMetadata();
       final remoteHash = remoteMetadata?['contentHash'] as String?;
-      _logger.debug('Remote content hash: ${remoteHash?.substring(0, 16) ?? 'null'}...');
+      _logger.debug(
+        'Remote content hash: ${remoteHash?.substring(0, 16) ?? 'null'}...',
+      );
 
       // ローカルハッシュとリモートハッシュが一致 → 変更なし、完全スキップ
       if (remoteHash != null && localHash == remoteHash) {
-        _logger.info('⚡ Sync skipped: no changes detected (local=$localHash == remote)');
-        _setState(DriveSyncState.idle);
-        _lastResult = SyncResult.success(
-          uploadedCount: 0,
-          downloadedCount: 0,
+        _logger.info(
+          '⚡ Sync skipped: no changes detected (local=$localHash == remote)',
         );
+        _setState(DriveSyncState.idle);
+        _lastResult = SyncResult.success(uploadedCount: 0, downloadedCount: 0);
         return localMemos;
       }
 
@@ -342,7 +329,9 @@ class GoogleDriveService {
       }
     }
 
-    _logger.debug('Merge: local=${local.length}, remote=${remote.length}, merged=${merged.length}');
+    _logger.debug(
+      'Merge: local=${local.length}, remote=${remote.length}, merged=${merged.length}',
+    );
 
     return merged.values.toList()
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
@@ -417,10 +406,12 @@ class GoogleDriveService {
       final fileId = await _findFile(driveApi, _metadataFileName);
       if (fileId == null) return null;
 
-      final media = await driveApi.files.get(
-        fileId,
-        downloadOptions: drive.DownloadOptions.fullMedia,
-      ) as drive.Media;
+      final media =
+          await driveApi.files.get(
+                fileId,
+                downloadOptions: drive.DownloadOptions.fullMedia,
+              )
+              as drive.Media;
 
       final bytes = <int>[];
       await for (final chunk in media.stream) {

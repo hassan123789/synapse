@@ -37,21 +37,30 @@ class ParserService {
         final content = await file.readAsString();
 
         // Run heavy JSON parsing in isolate to avoid UI freeze
-        final result = await Isolate.run(() => _parseInIsolate(content, filePath));
+        final result = await Isolate.run(
+          () => _parseInIsolate(content, filePath),
+        );
 
         if (result == null) {
           _logger.trace('Parse returned null: $filePath');
           return null;
         }
 
-        _logger.debug('Parsed session', data: {
-          'sessionId': result.source.sessionId,
-          'messages': result.messages.length,
-        });
+        _logger.debug(
+          'Parsed session',
+          data: {
+            'sessionId': result.source.sessionId,
+            'messages': result.messages.length,
+          },
+        );
 
         return result;
       } catch (e, stackTrace) {
-        _logger.error('Failed to parse: $filePath', error: e, stackTrace: stackTrace);
+        _logger.error(
+          'Failed to parse: $filePath',
+          error: e,
+          stackTrace: stackTrace,
+        );
         return null;
       }
     });
@@ -81,8 +90,10 @@ AIMemo? _parseInIsolate(String content, String filePath) {
     if (selectedModelField is String) {
       model = selectedModelField;
     } else if (selectedModelField is Map<String, dynamic>) {
-      model = selectedModelField['identifier'] as String? ??
-          (selectedModelField['metadata'] as Map<String, dynamic>?)?['name'] as String?;
+      model =
+          selectedModelField['identifier'] as String? ??
+          (selectedModelField['metadata'] as Map<String, dynamic>?)?['name']
+              as String?;
     }
 
     // Get workspace name from file path (sync)
@@ -105,13 +116,15 @@ AIMemo? _parseInIsolate(String content, String filePath) {
 
       if (userText != null && userText.isNotEmpty) {
         final timestamp = req['timestamp'] as int?;
-        messages.add(Message(
-          role: MessageRole.user,
-          content: userText,
-          timestamp: timestamp != null
-              ? DateTime.fromMillisecondsSinceEpoch(timestamp)
-              : null,
-        ));
+        messages.add(
+          Message(
+            role: MessageRole.user,
+            content: userText,
+            timestamp: timestamp != null
+                ? DateTime.fromMillisecondsSinceEpoch(timestamp)
+                : null,
+          ),
+        );
       }
 
       // Assistant response
@@ -128,7 +141,8 @@ AIMemo? _parseInIsolate(String content, String filePath) {
           if (resp is! Map<String, dynamic>) continue;
 
           final kind = resp['kind'] as String?;
-          if (kind != null && (_skipKinds.contains(kind) || kind == 'thinking')) {
+          if (kind != null &&
+              (_skipKinds.contains(kind) || kind == 'thinking')) {
             continue;
           }
 
@@ -148,11 +162,13 @@ AIMemo? _parseInIsolate(String content, String filePath) {
 
       if (assistantTexts.isNotEmpty) {
         final combinedContent = assistantTexts.join('\n\n');
-        messages.add(Message(
-          role: MessageRole.assistant,
-          content: combinedContent,
-          model: model,
-        ));
+        messages.add(
+          Message(
+            role: MessageRole.assistant,
+            content: combinedContent,
+            model: model,
+          ),
+        );
       }
     }
 
@@ -232,9 +248,7 @@ String _extractTitleFromMessages(List<Message> messages, {int maxLength = 50}) {
     orElse: () => messages.first,
   );
 
-  var title = userMessage.content
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
+  var title = userMessage.content.replaceAll(RegExp(r'\s+'), ' ').trim();
 
   if (title.length > maxLength) {
     title = '${title.substring(0, maxLength - 3)}...';

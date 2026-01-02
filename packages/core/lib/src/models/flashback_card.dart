@@ -31,8 +31,12 @@ abstract class FlashbackCard with _$FlashbackCard {
     required DateTime due,
 
     /// 作成日
-    required DateTime createdAt, /// 更新日
-    required DateTime updatedAt, /// 安定性 (Stability) - 記憶の安定度
+    required DateTime createdAt,
+
+    /// 更新日
+    required DateTime updatedAt,
+
+    /// 安定性 (Stability) - 記憶の安定度
     /// 高いほど忘れにくい
     @Default(0.0) double stability,
 
@@ -86,7 +90,8 @@ enum ReviewRating {
   good(3),
 
   /// 即座に思い出した
-  easy(4);
+  easy(4)
+  ;
 
   const ReviewRating(this.value);
   final int value;

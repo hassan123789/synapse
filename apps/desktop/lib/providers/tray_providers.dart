@@ -26,14 +26,8 @@ class SynapseTrayManager with TrayListener {
 
     final menu = Menu(
       items: [
-        MenuItem(
-          key: 'show',
-          label: 'Show Synapse',
-        ),
-        MenuItem(
-          key: 'settings',
-          label: 'Settings',
-        ),
+        MenuItem(key: 'show', label: 'Show Synapse'),
+        MenuItem(key: 'settings', label: 'Settings'),
         MenuItem.separator(),
         MenuItem(
           key: 'status',
@@ -41,10 +35,7 @@ class SynapseTrayManager with TrayListener {
           disabled: true,
         ),
         MenuItem.separator(),
-        MenuItem(
-          key: 'quit',
-          label: 'Quit',
-        ),
+        MenuItem(key: 'quit', label: 'Quit'),
       ],
     );
 
@@ -65,25 +56,12 @@ class SynapseTrayManager with TrayListener {
   Future<void> updateStatus(String status) async {
     final menu = Menu(
       items: [
-        MenuItem(
-          key: 'show',
-          label: 'Show Synapse',
-        ),
-        MenuItem(
-          key: 'settings',
-          label: 'Settings',
-        ),
+        MenuItem(key: 'show', label: 'Show Synapse'),
+        MenuItem(key: 'settings', label: 'Settings'),
         MenuItem.separator(),
-        MenuItem(
-          key: 'status',
-          label: status,
-          disabled: true,
-        ),
+        MenuItem(key: 'status', label: status, disabled: true),
         MenuItem.separator(),
-        MenuItem(
-          key: 'quit',
-          label: 'Quit',
-        ),
+        MenuItem(key: 'quit', label: 'Quit'),
       ],
     );
 

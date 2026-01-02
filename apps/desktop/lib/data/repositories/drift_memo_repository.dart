@@ -59,18 +59,24 @@ class DriftMemoRepository implements MemoRepository {
 
   @override
   Future<void> save(AIMemo memo) async {
-    _logger.debug('Saving memo', data: {
-      'id': memo.id,
-      'title': memo.title,
-      'platform': memo.source.platform.name,
-    });
+    _logger.debug(
+      'Saving memo',
+      data: {
+        'id': memo.id,
+        'title': memo.title,
+        'platform': memo.source.platform.name,
+      },
+    );
     return _logger.measureAsync('save', () => _db.saveMemo(memo));
   }
 
   @override
   Future<void> saveAll(List<AIMemo> memos) async {
     _logger.info('Bulk saving memos', data: {'count': memos.length});
-    return _logger.measureAsync('saveAll(${memos.length})', () => _db.saveAllMemos(memos));
+    return _logger.measureAsync(
+      'saveAll(${memos.length})',
+      () => _db.saveAllMemos(memos),
+    );
   }
 
   @override
@@ -100,7 +106,10 @@ class DriftMemoRepository implements MemoRepository {
   @override
   Future<void> updateColor(String id, MemoColor color) async {
     _logger.debug('Updating color', data: {'id': id, 'color': color.name});
-    return _logger.measureAsync('updateColor', () => _db.updateColor(id, color));
+    return _logger.measureAsync(
+      'updateColor',
+      () => _db.updateColor(id, color),
+    );
   }
 
   @override

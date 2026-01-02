@@ -13,11 +13,7 @@ import 'memo_providers.dart';
 final _logger = Logger.watcher('CopilotWatcher');
 
 /// Watcher service state
-enum WatcherState {
-  stopped,
-  running,
-  error,
-}
+enum WatcherState { stopped, running, error }
 
 /// Watcher状態 Notifier
 class WatcherStateNotifier extends Notifier<WatcherState> {
@@ -29,7 +25,9 @@ class WatcherStateNotifier extends Notifier<WatcherState> {
 
 /// Watcher status provider
 final watcherStateProvider =
-    NotifierProvider<WatcherStateNotifier, WatcherState>(WatcherStateNotifier.new);
+    NotifierProvider<WatcherStateNotifier, WatcherState>(
+      WatcherStateNotifier.new,
+    );
 
 /// Watcher service provider
 final watcherServiceProvider = Provider<CopilotWatcherService>((ref) {
@@ -58,10 +56,7 @@ class CopilotWatcherService {
   final List<String> _pendingNotifications = [];
   Timer? _notificationTimer;
 
-  CopilotWatcherService({
-    required this.repository,
-    this.onStateChange,
-  });
+  CopilotWatcherService({required this.repository, this.onStateChange});
 
   /// Start watching for Copilot Chat files
   ///
@@ -116,7 +111,10 @@ class CopilotWatcherService {
 
   /// Process a chat session file
   /// Returns true if this was a new memo
-  Future<bool> _processFile(String filePath, {bool showNotification = true}) async {
+  Future<bool> _processFile(
+    String filePath, {
+    bool showNotification = true,
+  }) async {
     try {
       final memo = await _parser.parseCopilotChat(filePath);
       if (memo == null) {
@@ -147,10 +145,10 @@ class CopilotWatcherService {
       // Save new memo
       await repository.save(memo);
       _processedSessions.add(sessionId);
-      _logger.info('NEW memo saved', data: {
-        'sessionId': sessionId,
-        'title': memo.title,
-      });
+      _logger.info(
+        'NEW memo saved',
+        data: {'sessionId': sessionId, 'title': memo.title},
+      );
 
       // Queue notification for batching
       if (showNotification) {
@@ -167,7 +165,10 @@ class CopilotWatcherService {
   void _queueNotification(String title) {
     _pendingNotifications.add(title);
     _notificationTimer?.cancel();
-    _notificationTimer = Timer(NotificationConstants.batchDelay, _flushNotifications);
+    _notificationTimer = Timer(
+      NotificationConstants.batchDelay,
+      _flushNotifications,
+    );
   }
 
   /// Flush pending notifications as a single batch
@@ -214,12 +215,19 @@ class CopilotWatcherService {
         if (entity is File &&
             entity.path.endsWith('.json') &&
             entity.path.contains('chatSessions')) {
-          final wasNew = await _processFile(entity.path, showNotification: false);
+          final wasNew = await _processFile(
+            entity.path,
+            showNotification: false,
+          );
           if (wasNew) count++;
         }
       }
     } catch (e) {
-      _logger.warning('Failed to scan directory', data: {'path': dirPath}, error: e);
+      _logger.warning(
+        'Failed to scan directory',
+        data: {'path': dirPath},
+        error: e,
+      );
     }
     return count;
   }
@@ -232,27 +240,47 @@ class CopilotWatcherService {
       final appData = Platform.environment['APPDATA'];
       if (appData != null) {
         // VS Code
-        configs.add(WatcherConfig(
-          path: p.join(appData, 'Code', 'User', 'workspaceStorage'),
-        ));
+        configs.add(
+          WatcherConfig(
+            path: p.join(appData, 'Code', 'User', 'workspaceStorage'),
+          ),
+        );
         // VS Code Insiders
-        configs.add(WatcherConfig(
-          path: p.join(appData, 'Code - Insiders', 'User', 'workspaceStorage'),
-        ));
+        configs.add(
+          WatcherConfig(
+            path: p.join(
+              appData,
+              'Code - Insiders',
+              'User',
+              'workspaceStorage',
+            ),
+          ),
+        );
       }
     } else if (Platform.isMacOS) {
       final home = Platform.environment['HOME'];
       if (home != null) {
-        configs.add(WatcherConfig(
-          path: p.join(home, 'Library', 'Application Support', 'Code', 'User', 'workspaceStorage'),
-        ));
+        configs.add(
+          WatcherConfig(
+            path: p.join(
+              home,
+              'Library',
+              'Application Support',
+              'Code',
+              'User',
+              'workspaceStorage',
+            ),
+          ),
+        );
       }
     } else if (Platform.isLinux) {
       final home = Platform.environment['HOME'];
       if (home != null) {
-        configs.add(WatcherConfig(
-          path: p.join(home, '.config', 'Code', 'User', 'workspaceStorage'),
-        ));
+        configs.add(
+          WatcherConfig(
+            path: p.join(home, '.config', 'Code', 'User', 'workspaceStorage'),
+          ),
+        );
       }
     }
 

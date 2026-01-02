@@ -18,7 +18,8 @@ enum LogLevel {
   error(4, '❌', 'ERROR'),
 
   /// 致命的エラー（アプリクラッシュ）
-  fatal(5, '💀', 'FATAL');
+  fatal(5, '💀', 'FATAL')
+  ;
 
   final int value;
   final String emoji;
@@ -54,7 +55,8 @@ enum LogCategory {
   network('NET'),
 
   /// その他
-  general('GENERAL');
+  general('GENERAL')
+  ;
 
   final String label;
 

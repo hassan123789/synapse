@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 ///
 /// ホーム画面のトップに表示する「今日の振り返り」への誘導バナー
 class TodayFlashbackBanner extends StatelessWidget {
-
   const TodayFlashbackBanner({
-    required this.itemCount, super.key,
+    required this.itemCount,
+    super.key,
     this.completedCount = 0,
     this.onTap,
     this.onDismiss,
   });
+
   /// 今日のFlashbackアイテム数
   final int itemCount;
 

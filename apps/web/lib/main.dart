@@ -48,14 +48,15 @@ final class _AppProviderObserver extends ProviderObserver {
   final _logger = Logger('RiverpodObserver', category: LogCategory.general);
 
   @override
-  void didAddProvider(
-    ProviderObserverContext context,
-    Object? value,
-  ) {
+  void didAddProvider(ProviderObserverContext context, Object? value) {
     if (kDebugMode) {
-      _logger.trace('Provider added', data: {
-        'provider': context.provider.name ?? context.provider.runtimeType.toString(),
-      });
+      _logger.trace(
+        'Provider added',
+        data: {
+          'provider':
+              context.provider.name ?? context.provider.runtimeType.toString(),
+        },
+      );
     }
   }
 
@@ -73,21 +74,27 @@ final class _AppProviderObserver extends ProviderObserver {
         AsyncData(:final value) => 'data: ${value.runtimeType}',
         _ => newValue.runtimeType.toString(),
       };
-      _logger.trace('Provider updated', data: {
-        'provider': context.provider.name ?? context.provider.runtimeType.toString(),
-        'state': stateInfo,
-      });
+      _logger.trace(
+        'Provider updated',
+        data: {
+          'provider':
+              context.provider.name ?? context.provider.runtimeType.toString(),
+          'state': stateInfo,
+        },
+      );
     }
   }
 
   @override
-  void didDisposeProvider(
-    ProviderObserverContext context,
-  ) {
+  void didDisposeProvider(ProviderObserverContext context) {
     if (kDebugMode) {
-      _logger.trace('Provider disposed', data: {
-        'provider': context.provider.name ?? context.provider.runtimeType.toString(),
-      });
+      _logger.trace(
+        'Provider disposed',
+        data: {
+          'provider':
+              context.provider.name ?? context.provider.runtimeType.toString(),
+        },
+      );
     }
   }
 
@@ -97,10 +104,14 @@ final class _AppProviderObserver extends ProviderObserver {
     Object error,
     StackTrace stackTrace,
   ) {
-    _logger.error('Provider failed', data: {
-      'provider': context.provider.name ?? context.provider.runtimeType.toString(),
-      'error': error.toString(),
-    });
+    _logger.error(
+      'Provider failed',
+      data: {
+        'provider':
+            context.provider.name ?? context.provider.runtimeType.toString(),
+        'error': error.toString(),
+      },
+    );
   }
 }
 
@@ -133,10 +144,7 @@ Future<void> _initializeLogging() async {
 
   await LogService.instance.init(
     minLevel: logLevel,
-    outputs: [
-      ConsoleOutput(),
-      MemoryOutput(maxEntries: 500),
-    ],
+    outputs: [ConsoleOutput(), MemoryOutput(maxEntries: 500)],
   );
 }
 
@@ -212,7 +220,9 @@ class _AppErrorWidget extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.errorContainer.withValues(alpha: 0.3),
+                  color: theme.colorScheme.errorContainer.withValues(
+                    alpha: 0.3,
+                  ),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(

@@ -3,12 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 
 /// Log levels for the application
-enum LogLevel {
-  debug,
-  info,
-  warning,
-  error,
-}
+enum LogLevel { debug, info, warning, error }
 
 /// Professional logging service for the application
 ///
@@ -38,8 +33,19 @@ class LoggerService {
   }
 
   /// Log an error message with optional stack trace
-  void error(String message, {String? tag, Object? error, StackTrace? stackTrace}) {
-    _log(LogLevel.error, message, tag: tag, error: error, stackTrace: stackTrace);
+  void error(
+    String message, {
+    String? tag,
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
+    _log(
+      LogLevel.error,
+      message,
+      tag: tag,
+      error: error,
+      stackTrace: stackTrace,
+    );
   }
 
   void _log(

@@ -8,8 +8,8 @@ import 'package:synapse_core/src/utils/logger/log_output.dart';
 ///
 /// リングバッファで最新N件のログを保持
 class MemoryOutput extends LogOutput {
-
   MemoryOutput({this.maxEntries = 1000, this.onLogAdded});
+
   /// 保持する最大ログ数
   final int maxEntries;
 
@@ -57,10 +57,13 @@ class MemoryOutput extends LogOutput {
   /// 検索
   List<LogEntry> search(String query) {
     final lowerQuery = query.toLowerCase();
-    return _entries.where((e) =>
-      e.message.toLowerCase().contains(lowerQuery) ||
-      e.loggerName.toLowerCase().contains(lowerQuery)
-    ).toList();
+    return _entries
+        .where(
+          (e) =>
+              e.message.toLowerCase().contains(lowerQuery) ||
+              e.loggerName.toLowerCase().contains(lowerQuery),
+        )
+        .toList();
   }
 
   /// 複合フィルタで取得
@@ -81,10 +84,13 @@ class MemoryOutput extends LogOutput {
 
     if (search != null && search.isNotEmpty) {
       final lowerSearch = search.toLowerCase();
-      result = result.where((e) =>
-        e.message.toLowerCase().contains(lowerSearch) ||
-        e.loggerName.toLowerCase().contains(lowerSearch)
-      ).toList();
+      result = result
+          .where(
+            (e) =>
+                e.message.toLowerCase().contains(lowerSearch) ||
+                e.loggerName.toLowerCase().contains(lowerSearch),
+          )
+          .toList();
     }
 
     return result;

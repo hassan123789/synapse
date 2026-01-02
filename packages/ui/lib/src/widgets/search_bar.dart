@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 /// - キーボードナビゲーション: Tab/Escapeサポート
 /// - ハイコントラスト: システム設定対応
 class SynapseSearchBar extends StatefulWidget {
-
   const SynapseSearchBar({
     super.key,
     this.controller,
@@ -97,8 +96,8 @@ class _SynapseSearchBarState extends State<SynapseSearchBar> {
                     width: isHighContrast ? 2 : 1.5,
                   )
                 : (isHighContrast
-                    ? Border.all(color: colorScheme.outline)
-                    : null),
+                      ? Border.all(color: colorScheme.outline)
+                      : null),
             boxShadow: isHighContrast
                 ? null
                 : [
@@ -154,7 +153,10 @@ class _SynapseSearchBarState extends State<SynapseSearchBar> {
               if (widget.shortcutHint != null) ...[
                 ExcludeSemantics(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(6),

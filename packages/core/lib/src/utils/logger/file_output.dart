@@ -7,13 +7,13 @@ import 'package:synapse_core/src/utils/logger/log_output.dart';
 ///
 /// ログローテーション対応
 class FileOutput extends LogOutput {
-
   FileOutput({
     required this.directoryPath,
     this.filePrefix = 'synapse',
     this.maxFileSize = 5 * 1024 * 1024, // 5MB
     this.maxFiles = 5,
   });
+
   /// ログディレクトリのパス
   final String directoryPath;
 
@@ -46,7 +46,8 @@ class FileOutput extends LogOutput {
 
   Future<void> _openLogFile() async {
     final now = DateTime.now();
-    final fileName = '${filePrefix}_${now.year}'
+    final fileName =
+        '${filePrefix}_${now.year}'
         '${now.month.toString().padLeft(2, '0')}'
         '${now.day.toString().padLeft(2, '0')}.log';
 
@@ -93,13 +94,20 @@ class FileOutput extends LogOutput {
 
     final files = await dir
         .list()
-        .where((e) => e is File && e.path.contains(filePrefix) && e.path.endsWith('.log'))
+        .where(
+          (e) =>
+              e is File &&
+              e.path.contains(filePrefix) &&
+              e.path.endsWith('.log'),
+        )
         .cast<File>()
         .toList();
 
     if (files.length >= maxFiles) {
       // 更新日時でソートして古いものを削除
-      files.sort((a, b) => a.lastModifiedSync().compareTo(b.lastModifiedSync()));
+      files.sort(
+        (a, b) => a.lastModifiedSync().compareTo(b.lastModifiedSync()),
+      );
 
       final toDelete = files.length - maxFiles + 1;
       for (var i = 0; i < toDelete; i++) {

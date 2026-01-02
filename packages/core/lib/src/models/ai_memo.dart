@@ -32,7 +32,10 @@ abstract class AIMemo with _$AIMemo {
     required AISource source,
     required List<Message> messages,
     // Metadata
-    required DateTime createdAt, required DateTime updatedAt, required DateTime capturedAt, String? summary,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required DateTime capturedAt,
+    String? summary,
 
     // Organization
     @Default([]) List<String> tags,
@@ -45,6 +48,5 @@ abstract class AIMemo with _$AIMemo {
     DateTime? lastSyncedAt,
   }) = _AIMemo;
 
-  factory AIMemo.fromJson(Map<String, dynamic> json) =>
-      _$AIMemoFromJson(json);
+  factory AIMemo.fromJson(Map<String, dynamic> json) => _$AIMemoFromJson(json);
 }

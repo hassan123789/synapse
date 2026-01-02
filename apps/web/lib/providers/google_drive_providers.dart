@@ -13,9 +13,7 @@ final _logger = Logger('GoogleDrive', category: LogCategory.general);
 
 /// Scopes required for Google Drive access
 /// Note: Use driveAppdataScope to share data with desktop version
-const List<String> _driveScopes = [
-  drive.DriveApi.driveAppdataScope,
-];
+const List<String> _driveScopes = [drive.DriveApi.driveAppdataScope];
 
 /// Google Sign-In initialization state
 final googleSignInInitializedProvider = FutureProvider<bool>((ref) async {
@@ -28,11 +26,18 @@ final googleSignInInitializedProvider = FutureProvider<bool>((ref) async {
     // Common error: ClientID not set in index.html
     final errorStr = e.toString();
     if (errorStr.contains('ClientID not set')) {
-      _logger.error('GoogleSignIn initialization failed: Client ID not configured', data: {
-        'hint': 'Add <meta name="google-signin-client_id" content="YOUR_CLIENT_ID"> to index.html',
-      });
+      _logger.error(
+        'GoogleSignIn initialization failed: Client ID not configured',
+        data: {
+          'hint':
+              'Add <meta name="google-signin-client_id" content="YOUR_CLIENT_ID"> to index.html',
+        },
+      );
     } else {
-      _logger.error('GoogleSignIn initialization failed', data: {'error': errorStr});
+      _logger.error(
+        'GoogleSignIn initialization failed',
+        data: {'error': errorStr},
+      );
     }
     return false;
   }
@@ -103,7 +108,10 @@ class GoogleAuthStateNotifier extends AsyncNotifier<GoogleUser?> {
     try {
       final account = await signIn.attemptLightweightAuthentication();
       if (account != null) {
-        _logger.info('Lightweight auth successful', data: {'email': account.email});
+        _logger.info(
+          'Lightweight auth successful',
+          data: {'email': account.email},
+        );
         return GoogleUser.fromGoogleSignInAccount(account);
       }
     } catch (e) {
@@ -128,9 +136,12 @@ class GoogleAuthStateNotifier extends AsyncNotifier<GoogleUser?> {
     _logger.info('Starting Google Sign-In');
 
     // Check if GoogleSignIn is initialized
-    final initialized = ref.read(googleSignInInitializedProvider).value ?? false;
+    final initialized =
+        ref.read(googleSignInInitializedProvider).value ?? false;
     if (!initialized) {
-      _logger.error('Cannot sign in: GoogleSignIn not initialized (missing client ID?)');
+      _logger.error(
+        'Cannot sign in: GoogleSignIn not initialized (missing client ID?)',
+      );
       state = AsyncError(
         Exception('Google Sign-Inが設定されていません。Client IDを確認してください。'),
         StackTrace.current,
@@ -150,17 +161,19 @@ class GoogleAuthStateNotifier extends AsyncNotifier<GoogleUser?> {
       } else {
         // For web, we need to use a different approach
         // The user must click the Google Sign-In button rendered by the SDK
-        _logger.warning('Platform does not support authenticate(), use renderButton on web');
+        _logger.warning(
+          'Platform does not support authenticate(), use renderButton on web',
+        );
         state = AsyncError(
           Exception('このプラットフォームではGoogle Sign-Inボタンをクリックしてください'),
           StackTrace.current,
         );
       }
     } on GoogleSignInException catch (e) {
-      _logger.error('Sign-in failed', data: {
-        'code': e.code.toString(),
-        'description': e.description,
-      });
+      _logger.error(
+        'Sign-in failed',
+        data: {'code': e.code.toString(), 'description': e.description},
+      );
       if (e.code == GoogleSignInExceptionCode.canceled) {
         state = const AsyncData(null);
       } else {
@@ -186,8 +199,8 @@ class GoogleAuthStateNotifier extends AsyncNotifier<GoogleUser?> {
 
 final googleAuthStateProvider =
     AsyncNotifierProvider<GoogleAuthStateNotifier, GoogleUser?>(
-  GoogleAuthStateNotifier.new,
-);
+      GoogleAuthStateNotifier.new,
+    );
 
 /// Google Drive API client provider
 /// Uses the new extension_google_sign_in_as_googleapis_auth 3.0.0 API
@@ -200,17 +213,23 @@ final driveApiProvider = FutureProvider<drive.DriveApi?>((ref) async {
     final account = user.account;
 
     // Request authorization for scopes
-    final authorization = await account.authorizationClient.authorizationForScopes(_driveScopes);
+    final authorization = await account.authorizationClient
+        .authorizationForScopes(_driveScopes);
     if (authorization == null) {
       // Need to request authorization
       _logger.info('Requesting Drive scope authorization');
       try {
-        final newAuth = await account.authorizationClient.authorizeScopes(_driveScopes);
+        final newAuth = await account.authorizationClient.authorizeScopes(
+          _driveScopes,
+        );
         // Use the new 3.0.0 API: authClient is on GoogleSignInClientAuthorization
         final httpClient = newAuth.authClient(scopes: _driveScopes);
         return drive.DriveApi(httpClient);
       } on GoogleSignInException catch (e) {
-        _logger.error('Authorization failed', data: {'code': e.code.toString()});
+        _logger.error(
+          'Authorization failed',
+          data: {'code': e.code.toString()},
+        );
         return null;
       }
     }
@@ -219,14 +238,18 @@ final driveApiProvider = FutureProvider<drive.DriveApi?>((ref) async {
     final httpClient = authorization.authClient(scopes: _driveScopes);
     return drive.DriveApi(httpClient);
   } catch (e) {
-    _logger.error('Failed to create Drive API client', data: {'error': e.toString()});
+    _logger.error(
+      'Failed to create Drive API client',
+      data: {'error': e.toString()},
+    );
     return null;
   }
 });
 
 /// 進捗コールバックの型定義
 /// step: 'download' | 'merge' | 'upload' | 'finish'
-typedef SyncProgressCallback = void Function(String step, int processed, int total);
+typedef SyncProgressCallback =
+    void Function(String step, int processed, int total);
 
 /// Google Drive sync service
 /// Desktop版と同じappDataFolderとファイル形式を使用してデータを共有
@@ -246,7 +269,9 @@ class GoogleDriveSyncService {
   }
 
   /// 進捗コールバック付き双方向同期
-  Future<void> syncAllWithProgress(void Function(String step, int processed, int total)? onProgress) async {
+  Future<void> syncAllWithProgress(
+    void Function(String step, int processed, int total)? onProgress,
+  ) async {
     if (_driveApi == null) {
       _logger.warning('Drive API not available');
       return;
@@ -259,7 +284,10 @@ class GoogleDriveSyncService {
       // 1. まずDriveからダウンロード
       onProgress?.call('download', 0, 0);
       final remoteMemos = await _downloadFromDrive();
-      _logger.info('Downloaded from Drive', data: {'count': remoteMemos.length});
+      _logger.info(
+        'Downloaded from Drive',
+        data: {'count': remoteMemos.length},
+      );
       onProgress?.call('download', remoteMemos.length, remoteMemos.length);
 
       // 2. ローカルメモを取得
@@ -280,7 +308,10 @@ class GoogleDriveSyncService {
 
       if (newMemos.isNotEmpty) {
         await repo.saveAll(newMemos);
-        _logger.info('Saved new remote memos to local', data: {'count': newMemos.length});
+        _logger.info(
+          'Saved new remote memos to local',
+          data: {'count': newMemos.length},
+        );
       }
 
       // 5. マージ結果をDriveにアップロード
@@ -291,12 +322,15 @@ class GoogleDriveSyncService {
       onProgress?.call('finish', 1, 1);
 
       stopwatch.stop();
-      _logger.info('Sync completed', data: {
-        'localCount': localMemos.length,
-        'remoteCount': remoteMemos.length,
-        'mergedCount': mergedMemos.length,
-        'durationMs': stopwatch.elapsedMilliseconds,
-      });
+      _logger.info(
+        'Sync completed',
+        data: {
+          'localCount': localMemos.length,
+          'remoteCount': remoteMemos.length,
+          'mergedCount': mergedMemos.length,
+          'durationMs': stopwatch.elapsedMilliseconds,
+        },
+      );
     } catch (e) {
       _logger.error('Sync failed', data: {'error': e.toString()});
       rethrow;
@@ -334,10 +368,12 @@ class GoogleDriveSyncService {
         return [];
       }
 
-      final media = await _driveApi.files.get(
-        fileId,
-        downloadOptions: drive.DownloadOptions.fullMedia,
-      ) as drive.Media;
+      final media =
+          await _driveApi.files.get(
+                fileId,
+                downloadOptions: drive.DownloadOptions.fullMedia,
+              )
+              as drive.Media;
 
       final bytes = <int>[];
       await for (final chunk in media.stream) {
@@ -352,13 +388,19 @@ class GoogleDriveSyncService {
         try {
           memos.add(AIMemo.fromJson(json as Map<String, dynamic>));
         } catch (e) {
-          _logger.warning('Failed to parse memo', data: {'error': e.toString()});
+          _logger.warning(
+            'Failed to parse memo',
+            data: {'error': e.toString()},
+          );
         }
       }
 
       return memos;
     } catch (e) {
-      _logger.error('Download from Drive failed', data: {'error': e.toString()});
+      _logger.error(
+        'Download from Drive failed',
+        data: {'error': e.toString()},
+      );
       return [];
     }
   }
@@ -379,10 +421,7 @@ class GoogleDriveSyncService {
         await _driveApi.files.update(
           drive.File()..modifiedTime = DateTime.now(),
           existingFileId,
-          uploadMedia: drive.Media(
-            Stream.value(bytes),
-            bytes.length,
-          ),
+          uploadMedia: drive.Media(Stream.value(bytes), bytes.length),
         );
         _logger.debug('Updated memos file on Drive');
       } else {
@@ -391,10 +430,7 @@ class GoogleDriveSyncService {
           drive.File()
             ..name = _memosFileName
             ..parents = ['appDataFolder'],
-          uploadMedia: drive.Media(
-            Stream.value(bytes),
-            bytes.length,
-          ),
+          uploadMedia: drive.Media(Stream.value(bytes), bytes.length),
         );
         _logger.debug('Created memos file in appDataFolder');
       }
@@ -508,10 +544,13 @@ class SyncState {
   final SyncStatus status;
   final String? message;
   final DateTime? lastSyncTime;
+
   /// 進捗率 (0.0 - 1.0)
   final double progress;
+
   /// 現在のステップ
   final SyncStep? currentStep;
+
   /// 処理中のアイテム数
   final int? processedCount;
   final int? totalCount;
@@ -582,7 +621,10 @@ class SyncStateNotifier extends Notifier<SyncState> {
     if (state.lastSyncTime != null) {
       final elapsed = DateTime.now().difference(state.lastSyncTime!);
       if (elapsed.inSeconds < 5) {
-        _logger.info('Sync debounced', data: {'elapsedSeconds': elapsed.inSeconds});
+        _logger.info(
+          'Sync debounced',
+          data: {'elapsedSeconds': elapsed.inSeconds},
+        );
         return;
       }
     }
@@ -600,7 +642,12 @@ class SyncStateNotifier extends Notifier<SyncState> {
   }
 
   /// 進捗を更新するヘルパー
-  void _updateProgress(SyncStep step, {double progress = 0.0, int? processed, int? total}) {
+  void _updateProgress(
+    SyncStep step, {
+    double progress = 0.0,
+    int? processed,
+    int? total,
+  }) {
     state = state.copyWith(
       status: SyncStatus.syncing,
       currentStep: step,
@@ -621,7 +668,9 @@ class SyncStateNotifier extends Notifier<SyncState> {
       // Drive APIがnullの場合、providerを無効化して再取得を試みる
       // OAuth認可ポップアップ後にキャッシュをリフレッシュする
       if (driveApi == null) {
-        _logger.info('Drive API not available, invalidating provider and retrying');
+        _logger.info(
+          'Drive API not available, invalidating provider and retrying',
+        );
         ref.invalidate(driveApiProvider);
 
         // 再取得を待つ
@@ -629,7 +678,9 @@ class SyncStateNotifier extends Notifier<SyncState> {
 
         if (driveApi == null) {
           // まだnullの場合、認可が必要
-          _logger.warning('Drive API still not available after refresh - authorization may be required');
+          _logger.warning(
+            'Drive API still not available after refresh - authorization may be required',
+          );
           state = state.copyWith(
             status: SyncStatus.error,
             message: 'Google Driveの認可が必要です。もう一度お試しください。',
@@ -659,7 +710,12 @@ class SyncStateNotifier extends Notifier<SyncState> {
           'finish' => SyncStep.finishing,
           _ => state.currentStep ?? SyncStep.preparing,
         };
-        _updateProgress(syncStep, progress: stepProgress, processed: processed, total: total);
+        _updateProgress(
+          syncStep,
+          progress: stepProgress,
+          processed: processed,
+          total: total,
+        );
       });
 
       // 同期完了後、UIを確実に更新するためにメモストリームを無効化

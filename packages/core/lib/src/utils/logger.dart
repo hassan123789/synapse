@@ -12,7 +12,6 @@ enum LogLevel {
 ///
 /// Can be replaced with a more sophisticated logger in the app layer
 class Logger {
-
   const Logger(this.name, {this.enabled = true});
   final String name;
   final bool enabled;
@@ -24,7 +23,12 @@ class Logger {
   void error(String message, {Object? error, StackTrace? stackTrace}) =>
       _log(LogLevel.error, message, error: error, stackTrace: stackTrace);
 
-  void _log(LogLevel level, String message, {Object? error, StackTrace? stackTrace}) {
+  void _log(
+    LogLevel level,
+    String message, {
+    Object? error,
+    StackTrace? stackTrace,
+  }) {
     if (!enabled) return;
 
     final prefix = switch (level) {

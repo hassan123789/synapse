@@ -9,7 +9,8 @@ enum MemoSortOption {
   messageCountDesc('メッセージ数（多い順）'),
   messageCountAsc('メッセージ数（少ない順）'),
   titleAsc('タイトル（A-Z）'),
-  titleDesc('タイトル（Z-A）');
+  titleDesc('タイトル（Z-A）')
+  ;
 
   final String label;
   const MemoSortOption(this.label);
@@ -33,10 +34,12 @@ List<AIMemo> sortMemos(List<AIMemo> memos, MemoSortOption option) {
       sorted.sort((a, b) => a.messages.length.compareTo(b.messages.length));
     case MemoSortOption.titleAsc:
       sorted.sort(
-          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+        (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+      );
     case MemoSortOption.titleDesc:
       sorted.sort(
-          (a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()));
+        (a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()),
+      );
   }
   return sorted;
 }

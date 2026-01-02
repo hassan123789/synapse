@@ -16,9 +16,9 @@ import 'package:synapse_ui/src/theme/synapse_theme.dart';
 /// - アクセシビリティ: Semanticsラベル完備
 /// - CLS防止: 固定高さで使用を推奨
 class MemoCard extends StatelessWidget {
-
   const MemoCard({
-    required this.memo, super.key,
+    required this.memo,
+    super.key,
     this.onTap,
     this.onPinToggle,
     this.onArchive,

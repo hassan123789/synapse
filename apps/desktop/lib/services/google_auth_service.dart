@@ -41,11 +41,7 @@ class GoogleAccount {
   final String? displayName;
   final String? photoUrl;
 
-  const GoogleAccount({
-    required this.email,
-    this.displayName,
-    this.photoUrl,
-  });
+  const GoogleAccount({required this.email, this.displayName, this.photoUrl});
 
   Map<String, dynamic> toJson() => {
     'email': email,
@@ -242,7 +238,9 @@ class GoogleAuthService {
         // シンプルなパース (json_serializable を使わない)
         final emailMatch = RegExp(r'"email"\s*:\s*"([^"]+)"').firstMatch(data);
         final nameMatch = RegExp(r'"name"\s*:\s*"([^"]+)"').firstMatch(data);
-        final pictureMatch = RegExp(r'"picture"\s*:\s*"([^"]+)"').firstMatch(data);
+        final pictureMatch = RegExp(
+          r'"picture"\s*:\s*"([^"]+)"',
+        ).firstMatch(data);
 
         return GoogleAccount(
           email: emailMatch?.group(1) ?? 'unknown@gmail.com',
@@ -270,10 +268,7 @@ class GoogleAuthService {
 
       final client = http.Client();
       _credentials = await auth.refreshCredentials(
-        auth.ClientId(
-          GoogleAuthConfig.clientId,
-          GoogleAuthConfig.clientSecret,
-        ),
+        auth.ClientId(GoogleAuthConfig.clientId, GoogleAuthConfig.clientSecret),
         _credentials!,
         client,
       );

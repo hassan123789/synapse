@@ -14,7 +14,6 @@ enum HomeDestination {
 
 /// ホームナビゲーション設定
 class HomeNavigationItem {
-
   const HomeNavigationItem({
     required this.destination,
     required this.icon,
@@ -54,13 +53,16 @@ const kDefaultHomeNavigationItems = [
 /// デスクトップ: NavigationRail（左サイドバー）
 /// モバイル/Web狭い: BottomNavigationBar
 class HomeNavigationShell extends StatelessWidget {
-
   const HomeNavigationShell({
-    required this.selectedDestination, required this.onDestinationChanged, required this.contentBuilder, super.key,
+    required this.selectedDestination,
+    required this.onDestinationChanged,
+    required this.contentBuilder,
+    super.key,
     this.items = kDefaultHomeNavigationItems,
     this.railBreakpoint = 600,
     this.appBar,
   });
+
   /// 現在選択中の目的地
   final HomeDestination selectedDestination;
 

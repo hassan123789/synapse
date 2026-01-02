@@ -2,7 +2,6 @@ import 'package:synapse_core/src/utils/logger/log_level.dart';
 
 /// 構造化ログエントリ
 class LogEntry {
-
   const LogEntry({
     required this.timestamp,
     required this.level,
@@ -13,6 +12,7 @@ class LogEntry {
     this.stackTrace,
     this.data,
   });
+
   /// ログ発生時刻
   final DateTime timestamp;
 
@@ -39,13 +39,16 @@ class LogEntry {
 
   /// コンソール用フォーマット
   String toConsoleString() {
-    final time = '${timestamp.hour.toString().padLeft(2, '0')}:'
+    final time =
+        '${timestamp.hour.toString().padLeft(2, '0')}:'
         '${timestamp.minute.toString().padLeft(2, '0')}:'
         '${timestamp.second.toString().padLeft(2, '0')}.'
         '${timestamp.millisecond.toString().padLeft(3, '0')}';
 
     final buffer = StringBuffer();
-    buffer.write('${level.emoji} $time [${category.label}/$loggerName] $message');
+    buffer.write(
+      '${level.emoji} $time [${category.label}/$loggerName] $message',
+    );
 
     if (data != null && data!.isNotEmpty) {
       buffer.write(' $data');

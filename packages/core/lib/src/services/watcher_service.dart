@@ -7,7 +7,6 @@ import 'package:watcher/watcher.dart';
 
 /// Configuration for file watching
 class WatcherConfig {
-
   const WatcherConfig({
     required this.path,
     this.extensions = const ['.json'],
@@ -20,7 +19,6 @@ class WatcherConfig {
 
 /// Event emitted when files change
 class FileChangeEvent {
-
   const FileChangeEvent({
     required this.path,
     required this.type,
@@ -33,7 +31,6 @@ class FileChangeEvent {
 
 /// Service to watch file system for AI conversation files
 class WatcherService {
-
   WatcherService(this.configs) {
     _logger.debug('Initialized with ${configs.length} configs');
   }
@@ -51,10 +48,13 @@ class WatcherService {
 
   /// Start watching all configured paths
   Future<void> start() async {
-    _logger.info('Starting file watchers', data: {
-      'configCount': configs.length,
-      'paths': configs.map((c) => c.path).toList(),
-    });
+    _logger.info(
+      'Starting file watchers',
+      data: {
+        'configCount': configs.length,
+        'paths': configs.map((c) => c.path).toList(),
+      },
+    );
 
     for (final config in configs) {
       await _watchPath(config);
@@ -72,10 +72,13 @@ class WatcherService {
 
     final watcher = DirectoryWatcher(config.path);
     _watchers[config.path] = watcher;
-    _logger.debug('Watcher created', data: {
-      'path': config.path,
-      'extensions': config.extensions,
-    });
+    _logger.debug(
+      'Watcher created',
+      data: {
+        'path': config.path,
+        'extensions': config.extensions,
+      },
+    );
 
     watcher.events.listen(
       (event) {
@@ -83,22 +86,29 @@ class WatcherService {
         final ext = p.extension(event.path).toLowerCase();
         if (!config.extensions.contains(ext)) return;
 
-        _logger.trace('File event detected', data: {
-          'path': event.path,
-          'type': event.type.toString(),
-        });
+        _logger.trace(
+          'File event detected',
+          data: {
+            'path': event.path,
+            'type': event.type.toString(),
+          },
+        );
 
         // Debounce rapid changes
         _pendingPaths.add(event.path);
         _debounceTimer?.cancel();
         _debounceTimer = Timer(config.debounce, () {
-          _logger.debug('Processing ${_pendingPaths.length} pending file changes');
+          _logger.debug(
+            'Processing ${_pendingPaths.length} pending file changes',
+          );
           for (final path in _pendingPaths) {
-            _controller.add(FileChangeEvent(
-              path: path,
-              type: event.type,
-              timestamp: DateTime.now(),
-            ));
+            _controller.add(
+              FileChangeEvent(
+                path: path,
+                type: event.type,
+                timestamp: DateTime.now(),
+              ),
+            );
           }
           _pendingPaths.clear();
         });
@@ -152,7 +162,13 @@ class WatcherService {
       ];
     } else if (Platform.isLinux) {
       final home = Platform.environment['HOME'] ?? '';
-      final basePath = p.join(home, '.config', 'Code', 'User', 'workspaceStorage');
+      final basePath = p.join(
+        home,
+        '.config',
+        'Code',
+        'User',
+        'workspaceStorage',
+      );
       return [
         WatcherConfig(
           path: basePath,

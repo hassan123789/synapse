@@ -148,10 +148,9 @@ class _SynapseAppState extends ConsumerState<SynapseApp> {
         return MediaQuery(
           // テキストスケールの上限を設定（レイアウト崩れ防止）
           data: MediaQuery.of(context).copyWith(
-            textScaler: MediaQuery.of(context).textScaler.clamp(
-              minScaleFactor: 1.0,
-              maxScaleFactor: 2.0,
-            ),
+            textScaler: MediaQuery.of(
+              context,
+            ).textScaler.clamp(minScaleFactor: 1.0, maxScaleFactor: 2.0),
           ),
           child: child!,
         );

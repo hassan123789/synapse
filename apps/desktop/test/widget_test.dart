@@ -7,9 +7,7 @@ void main() {
     // Basic smoke test - verify MaterialApp can be built
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(
-          body: Center(child: Text('Synapse')),
-        ),
+        home: Scaffold(body: Center(child: Text('Synapse'))),
       ),
     );
 

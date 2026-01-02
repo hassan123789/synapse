@@ -7,7 +7,6 @@ import 'package:synapse_core/src/services/flashback_service.dart';
 /// 複数のソースから再発見アイテムを収集し、
 /// 優先度に基づいてソートして返す
 class DailyFlashbackService {
-
   DailyFlashbackService({FlashbackService? flashbackService})
     : _flashbackService = flashbackService ?? FlashbackService();
   final FlashbackService _flashbackService;
