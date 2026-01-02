@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,8 +9,107 @@ import 'package:synapse_ui/synapse_ui.dart';
 import 'features/home/home_screen.dart';
 import 'providers/settings_providers.dart';
 
+/// グローバルエラーハンドラー
+/// すべての未処理エラーを捕捉してログに記録
+class _GlobalErrorHandler {
+  static final _logger = Logger('ErrorHandler', category: LogCategory.general);
+
+  /// FlutterError（同期エラー）のハンドラー
+  static void onFlutterError(FlutterErrorDetails details) {
+    _logger.error(
+      'Flutter Error',
+      data: {
+        'exception': details.exception.toString(),
+        'library': details.library ?? 'unknown',
+        'context': details.context?.toString() ?? 'unknown',
+      },
+    );
+    // デフォルトの表示も維持（開発時はコンソールに出力）
+    FlutterError.presentError(details);
+  }
+
+  /// PlatformDispatcher（非同期エラー）のハンドラー
+  static bool onPlatformError(Object error, StackTrace stack) {
+    _logger.error(
+      'Platform Error (async)',
+      data: {
+        'error': error.toString(),
+        'stack': stack.toString().split('\n').take(5).join('\n'),
+      },
+    );
+    // true を返すとエラーが処理済みとなる
+    return true;
+  }
+}
+
+/// アプリ全体のProviderの状態変更をログ出力するObserver
+/// デバッグ時のみ有効、パフォーマンス問題の特定に有用
+final class _AppProviderObserver extends ProviderObserver {
+  final _logger = Logger('RiverpodObserver', category: LogCategory.general);
+
+  @override
+  void didAddProvider(
+    ProviderObserverContext context,
+    Object? value,
+  ) {
+    if (kDebugMode) {
+      _logger.trace('Provider added', data: {
+        'provider': context.provider.name ?? context.provider.runtimeType.toString(),
+      });
+    }
+  }
+
+  @override
+  void didUpdateProvider(
+    ProviderObserverContext context,
+    Object? previousValue,
+    Object? newValue,
+  ) {
+    if (kDebugMode) {
+      // AsyncValueの場合は状態だけログ
+      final stateInfo = switch (newValue) {
+        AsyncLoading() => 'loading',
+        AsyncError(:final error) => 'error: ${error.runtimeType}',
+        AsyncData(:final value) => 'data: ${value.runtimeType}',
+        _ => newValue.runtimeType.toString(),
+      };
+      _logger.trace('Provider updated', data: {
+        'provider': context.provider.name ?? context.provider.runtimeType.toString(),
+        'state': stateInfo,
+      });
+    }
+  }
+
+  @override
+  void didDisposeProvider(
+    ProviderObserverContext context,
+  ) {
+    if (kDebugMode) {
+      _logger.trace('Provider disposed', data: {
+        'provider': context.provider.name ?? context.provider.runtimeType.toString(),
+      });
+    }
+  }
+
+  @override
+  void providerDidFail(
+    ProviderObserverContext context,
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    _logger.error('Provider failed', data: {
+      'provider': context.provider.name ?? context.provider.runtimeType.toString(),
+      'error': error.toString(),
+    });
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // グローバルエラーハンドラーの設定
+  FlutterError.onError = _GlobalErrorHandler.onFlutterError;
+  PlatformDispatcher.instance.onError = _GlobalErrorHandler.onPlatformError;
 
   // Initialize logging for web
   await _initializeLogging();
@@ -16,7 +117,13 @@ void main() async {
   final appLogger = Logger.app('Main');
   appLogger.info('Synapse Web starting...');
 
-  runApp(const ProviderScope(child: SynapseWebApp()));
+  // ProviderObserverでデバッグログを有効化
+  runApp(
+    ProviderScope(
+      observers: kDebugMode ? [_AppProviderObserver()] : [],
+      child: const SynapseWebApp(),
+    ),
+  );
 }
 
 /// Initialize the logging system for web
@@ -49,91 +156,78 @@ class SynapseWebApp extends ConsumerWidget {
       darkTheme: SynapseTheme.dark(),
       themeMode: themeMode,
       home: const HomeScreen(),
+      // カスタムエラーウィジェット：ビルドエラー時にユーザーフレンドリーな表示
+      builder: (context, widget) {
+        // エラーウィジェットをカスタマイズ
+        ErrorWidget.builder = (FlutterErrorDetails details) {
+          return _AppErrorWidget(details: details);
+        };
+        if (widget != null) return widget;
+        throw StateError('widget is null');
+      },
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+/// アプリ内エラー表示ウィジェット
+/// ユーザーに分かりやすいエラーメッセージとリロードオプションを提供
+class _AppErrorWidget extends StatelessWidget {
+  const _AppErrorWidget({required this.details});
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+  final FlutterErrorDetails details;
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      color: isDark ? const Color(0xFF1a1a2e) : Colors.white,
+      padding: const EdgeInsets.all(24),
+      child: Center(
         child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+            Icon(
+              Icons.error_outline_rounded,
+              size: 64,
+              color: theme.colorScheme.error,
             ),
+            const SizedBox(height: 16),
+            Text(
+              '表示エラーが発生しました',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'ページを再読み込みしてください',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+            ),
+            if (kDebugMode) ...[
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.errorContainer.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  details.exception.toString(),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontFamily: 'monospace',
+                    color: theme.colorScheme.error,
+                  ),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
       ),
     );
   }

@@ -39,11 +39,40 @@
   <title>Synapse - AI Memos</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- Loading styles -->
+  <!-- Open Graph / SNS Share -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Synapse - AI Memos">
+  <meta property="og:description" content="AI会話をスマートに管理・検索・活用するアプリ">
+  <meta property="og:image" content="icons/Icon-512.png">
+  <meta property="og:url" content="https://synapse.app">
+  <meta property="og:locale" content="ja_JP">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Synapse - AI Memos">
+  <meta name="twitter:description" content="AI会話をスマートに管理・検索・活用するアプリ">
+  <meta name="twitter:image" content="icons/Icon-512.png">
+
+  <!-- Core Web Vitals Optimization -->
+  <!-- Preconnect to critical origins for faster resource loading -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- DNS Prefetch for Google services (auth, drive) -->
+  <link rel="dns-prefetch" href="https://accounts.google.com">
+  <link rel="dns-prefetch" href="https://www.googleapis.com">
+
+  <!-- Loading styles with enhanced UX -->
   <style>
+    * {
+      box-sizing: border-box;
+    }
     body {
       margin: 0;
       background-color: #1a1a2e;
+      /* CLS prevention: prevent layout shift */
+      min-height: 100vh;
+      overflow-x: hidden;
     }
     .loading {
       display: flex;
@@ -53,40 +82,161 @@
       flex-direction: column;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      gap: 24px;
     }
-    .loading-spinner {
-      width: 48px;
-      height: 48px;
-      border: 4px solid rgba(99, 102, 241, 0.3);
-      border-top-color: #6366f1;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
+    /* App logo placeholder */
+    .loading-logo {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: bold;
+      animation: pulse 2s ease-in-out infinite;
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.9; }
+    }
+    /* Progress bar container */
+    .loading-progress {
+      width: 200px;
+      height: 4px;
+      background: rgba(99, 102, 241, 0.2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .loading-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      border-radius: 2px;
+      transition: width 0.3s ease;
     }
     .loading-text {
-      margin-top: 16px;
       opacity: 0.8;
+      font-size: 14px;
+    }
+    .loading-status {
+      font-size: 12px;
+      opacity: 0.5;
+    }
+    /* Error state */
+    .loading-error {
+      display: none;
+      text-align: center;
+      max-width: 300px;
+    }
+    .loading-error.visible {
+      display: block;
+    }
+    .loading-error-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+    .loading-retry {
+      margin-top: 16px;
+      padding: 12px 24px;
+      background: #6366f1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .loading-retry:hover {
+      background: #5558e3;
+    }
+    /* Fade out animation */
+    .loading.fade-out {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
-  <div class="loading" id="loading">
-    <div class="loading-spinner"></div>
-    <div class="loading-text">Loading Synapse...</div>
+  <div class="loading" id="loading" role="status" aria-label="アプリを読み込み中">
+    <div class="loading-logo" aria-hidden="true">S</div>
+    <div class="loading-progress" aria-hidden="true">
+      <div class="loading-progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="loading-text" id="loading-text">Synapse を起動中...</div>
+    <div class="loading-status" id="loading-status">エンジンを初期化しています</div>
+
+    <!-- Error state (hidden by default) -->
+    <div class="loading-error" id="loading-error">
+      <div class="loading-error-icon">⚠️</div>
+      <div>読み込みに失敗しました</div>
+      <div style="margin-top: 8px; opacity: 0.7; font-size: 12px;">
+        ネットワーク接続を確認してください
+      </div>
+      <button class="loading-retry" onclick="location.reload()">
+        再読み込み
+      </button>
+    </div>
   </div>
 
   <script src="flutter_bootstrap.js" async></script>
 
   <script>
-    // Hide loading when Flutter is ready
-    window.addEventListener('flutter-first-frame', () => {
+    // Enhanced loading progress with stages
+    (() => {
+      var progressBar = document.getElementById('progress-bar');
+      var statusText = document.getElementById('loading-status');
       var loading = document.getElementById('loading');
-      if (loading) {
-        loading.style.display = 'none';
-      }
-    });
+      var loadingError = document.getElementById('loading-error');
+
+      var stages = [
+        { progress: 20, text: 'エンジンを初期化しています' },
+        { progress: 40, text: 'リソースを読み込んでいます' },
+        { progress: 60, text: 'データベースを準備しています' },
+        { progress: 80, text: 'UIをレンダリングしています' },
+        { progress: 95, text: 'もう少しで完了です...' }
+      ];
+
+      var currentStage = 0;
+
+      // Simulate progress (actual Flutter loading may vary)
+      var progressInterval = setInterval(() => {
+        if (currentStage < stages.length) {
+          progressBar.style.width = stages[currentStage].progress + '%';
+          statusText.textContent = stages[currentStage].text;
+          currentStage++;
+        }
+      }, 500);
+
+      // Timeout for slow connections (15 seconds)
+      var errorTimeout = setTimeout(() => {
+        clearInterval(progressInterval);
+        loadingError.classList.add('visible');
+        statusText.style.display = 'none';
+        document.getElementById('loading-text').style.display = 'none';
+        progressBar.parentElement.style.display = 'none';
+      }, 15000);
+
+      // Hide loading when Flutter is ready
+      window.addEventListener('flutter-first-frame', () => {
+        clearInterval(progressInterval);
+        clearTimeout(errorTimeout);
+
+        // Complete progress bar
+        progressBar.style.width = '100%';
+        statusText.textContent = '完了！';
+
+        // Fade out with delay
+        setTimeout(() => {
+          loading.classList.add('fade-out');
+          setTimeout(() => {
+            loading.style.display = 'none';
+          }, 300);
+        }, 200);
+      });
+    })();
   </script>
 </body>
 </html>

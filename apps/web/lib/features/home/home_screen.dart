@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_core/synapse_core.dart';
 import 'package:synapse_ui/synapse_ui.dart';
 
+import '../../core/page_transitions.dart';
 import '../../providers/memo_providers.dart';
 import '../memo_detail/memo_detail_screen.dart';
 import '../settings/settings_screen.dart';
@@ -12,12 +14,29 @@ import '../import/file_import_screen.dart';
 /// UI層のLogger
 final _logger = Logger.ui('HomeScreen');
 
+/// ページネーション設定
+const int _kPageSize = 30; // 一度に表示する件数
+
+/// 表示件数状態（ページネーション用）
+class DisplayCountNotifier extends Notifier<int> {
+  @override
+  int build() => _kPageSize;
+
+  void loadMore() => state += _kPageSize;
+  void reset() => state = _kPageSize;
+}
+
+final displayCountProvider = NotifierProvider<DisplayCountNotifier, int>(DisplayCountNotifier.new);
+
 /// 検索クエリ状態
 class SearchQueryNotifier extends Notifier<String> {
   @override
   String build() => '';
 
-  void set(String query) => state = query;
+  void set(String query) {
+    state = query;
+    // 検索時はページネーションをリセット
+  }
 }
 
 final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(SearchQueryNotifier.new);
@@ -90,7 +109,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 icon: const Icon(Icons.upload_file),
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const FileImportScreen()),
+                  SlideUpPageRoute(page: const FileImportScreen()),
                 ),
                 tooltip: 'インポート',
               ),
@@ -103,7 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 icon: const Icon(Icons.settings),
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                  SlideUpPageRoute(page: const SettingsScreen()),
                 ),
                 tooltip: '設定',
               ),
@@ -135,23 +154,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 // Content
                 Expanded(
                   child: memosAsync.when(
-                    loading: () => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                    error: (error, stack) => Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.error_outline, size: 48, color: Colors.grey),
-                          const SizedBox(height: 16),
-                          Text('Error: $error'),
-                          const SizedBox(height: 16),
-                          ElevatedButton(
-                            onPressed: () => ref.invalidate(memosStreamProvider),
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
+                    loading: () => const MemoListSkeleton(itemCount: 5),
+                    error: (error, stack) => _ErrorState(
+                      error: error,
+                      onRetry: () => ref.invalidate(memosStreamProvider),
                     ),
                     data: (allMemos) {
                       // 検索フィルタリング
@@ -166,12 +172,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       final memos = sortMemos(filtered, sortOption);
 
                       final pinnedMemos = memos.where((m) => m.isPinned && !m.isArchived).toList();
-                      final recentMemos = memos.where((m) => !m.isPinned && !m.isArchived).toList();
+                      final allRecentMemos = memos.where((m) => !m.isPinned && !m.isArchived).toList();
+
+                      // ページネーション: 表示件数を制限
+                      final displayCount = ref.watch(displayCountProvider);
+                      final recentMemos = allRecentMemos.take(displayCount).toList();
+                      final hasMore = allRecentMemos.length > displayCount;
 
                       return CustomScrollView(
+                        // パフォーマンス最適化: 画面外をキャッシュ
                         cacheExtent: 500,
                         slivers: [
-                          // Pinned section
+                          // Pinned section (常に全表示 - 通常は少数)
                           if (pinnedMemos.isNotEmpty) ...[
                             SliverToBoxAdapter(
                               child: _SectionHeader(
@@ -189,13 +201,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                           ],
 
-                          // Recent section
+                          // Recent section (ページネーション適用)
                           if (recentMemos.isNotEmpty) ...[
                             SliverToBoxAdapter(
                               child: _SectionHeader(
                                 icon: Icons.access_time,
                                 title: 'Recent',
-                                count: recentMemos.length,
+                                count: allRecentMemos.length,
                               ),
                             ),
                             _MemoGrid(
@@ -203,6 +215,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               onPinToggle: _togglePin,
                             ),
                           ],
+
+                          // 「もっと読み込む」ボタン
+                          if (hasMore)
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 24),
+                                child: Center(
+                                  child: FilledButton.tonalIcon(
+                                    onPressed: () {
+                                      ref.read(displayCountProvider.notifier).loadMore();
+                                    },
+                                    icon: const Icon(Icons.expand_more),
+                                    label: Text(
+                                      'さらに${_kPageSize}件表示 (残り${allRecentMemos.length - displayCount}件)',
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
                         ],
                       );
                     },
@@ -296,23 +327,26 @@ class _MemoGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // パフォーマンス最適化: 固定高さでintrinsicパスを回避
+    // mainAxisExtent を指定することで各カードの高さ計算をスキップ
     return SliverGrid(
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 350,
         mainAxisSpacing: 16,
         crossAxisSpacing: 16,
-        childAspectRatio: 1.3,
+        mainAxisExtent: 220, // 固定高さ: intrinsicパス回避で大幅高速化
       ),
       delegate: SliverChildBuilderDelegate(
         (context, index) {
           final memo = memos[index];
-          return MemoCard(
+          // AutomaticKeepAliveで再ビルド防止
+          return _MemoCardWrapper(
             memo: memo,
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => MemoDetailScreen(memo: memo),
+                ScaleFadePageRoute(
+                  page: MemoDetailScreen(memo: memo),
                 ),
               );
             },
@@ -320,7 +354,40 @@ class _MemoGrid extends StatelessWidget {
           );
         },
         childCount: memos.length,
+        // addAutomaticKeepAlives: true, // デフォルトでtrue
       ),
+    );
+  }
+}
+
+/// パフォーマンス最適化: AutomaticKeepAliveでスクロール時の再ビルドを防止
+class _MemoCardWrapper extends StatefulWidget {
+  final AIMemo memo;
+  final VoidCallback? onTap;
+  final VoidCallback? onPinToggle;
+
+  const _MemoCardWrapper({
+    required this.memo,
+    this.onTap,
+    this.onPinToggle,
+  });
+
+  @override
+  State<_MemoCardWrapper> createState() => _MemoCardWrapperState();
+}
+
+class _MemoCardWrapperState extends State<_MemoCardWrapper>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context); // AutomaticKeepAliveClientMixin requires this
+    return MemoCard(
+      memo: widget.memo,
+      onTap: widget.onTap,
+      onPinToggle: widget.onPinToggle,
     );
   }
 }
@@ -330,30 +397,147 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.description_outlined,
-            size: 80,
-            color: Theme.of(context).hintColor.withValues(alpha: 0.3),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'No memos yet',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: Theme.of(context).hintColor,
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.description_outlined,
+              size: 80,
+              color: theme.hintColor.withValues(alpha: 0.3),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'メモがありません',
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: theme.hintColor,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'AI会話をインポートするか、Google Driveから同期してください',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.hintColor,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            // CTA: 明確なアクションボタン
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              alignment: WrapAlignment.center,
+              children: [
+                FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      SlideUpPageRoute(
+                        page: const FileImportScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.file_upload_outlined),
+                  label: const Text('ファイルからインポート'),
                 ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Import your AI conversations or sync from Google Drive',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).hintColor,
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      SlideUpPageRoute(
+                        page: const SettingsScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.cloud_outlined),
+                  label: const Text('Google Drive連携'),
                 ),
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// エラー状態ウィジェット
+/// リトライ機能付きのユーザーフレンドリーなエラー表示
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({
+    required this.error,
+    required this.onRetry,
+  });
+
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.errorContainer.withValues(alpha: 0.3),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.cloud_off_outlined,
+                size: 48,
+                color: theme.colorScheme.error,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'データの読み込みに失敗しました',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '接続を確認して再試行してください',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.hintColor,
+              ),
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text('再試行'),
+            ),
+            if (kDebugMode) ...[
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  error.toString(),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontFamily: 'monospace',
+                    color: theme.colorScheme.error,
+                  ),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

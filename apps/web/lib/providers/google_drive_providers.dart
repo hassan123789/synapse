@@ -260,13 +260,14 @@ class GoogleDriveSyncService {
       final mergedMemos = _mergeMemos(localMemos, remoteMemos);
       _logger.info('Merged memos', data: {'count': mergedMemos.length});
 
-      // 4. マージ結果をローカルに保存
-      for (final memo in remoteMemos) {
-        final existsLocally = localMemos.any((m) => m.id == memo.id);
-        if (!existsLocally) {
-          await repo.save(memo);
-          _logger.debug('Saved remote memo to local', data: {'memoId': memo.id});
-        }
+      // 4. リモートにあってローカルにないメモを一括保存（バッチ処理でリビルドを1回に）
+      final newMemos = remoteMemos.where((memo) {
+        return !localMemos.any((m) => m.id == memo.id);
+      }).toList();
+
+      if (newMemos.isNotEmpty) {
+        await repo.saveAll(newMemos);
+        _logger.info('Saved new remote memos to local', data: {'count': newMemos.length});
       }
 
       // 5. マージ結果をDriveにアップロード
@@ -469,3 +470,132 @@ final googleDriveSyncServiceProvider = Provider<GoogleDriveSyncService>((ref) {
   final driveApi = driveApiAsync.value;
   return GoogleDriveSyncService(driveApi, ref);
 });
+
+/// 同期状態を管理するProvider
+/// UI側で同期中の表示やエラーハンドリングに使用
+enum SyncStatus { idle, syncing, success, error }
+
+class SyncState {
+  final SyncStatus status;
+  final String? message;
+  final DateTime? lastSyncTime;
+
+  const SyncState({
+    this.status = SyncStatus.idle,
+    this.message,
+    this.lastSyncTime,
+  });
+
+  SyncState copyWith({
+    SyncStatus? status,
+    String? message,
+    DateTime? lastSyncTime,
+  }) {
+    return SyncState(
+      status: status ?? this.status,
+      message: message ?? this.message,
+      lastSyncTime: lastSyncTime ?? this.lastSyncTime,
+    );
+  }
+}
+
+/// 同期ステート管理Notifier
+/// デバウンス機能付きで連続同期を防止
+class SyncStateNotifier extends Notifier<SyncState> {
+  Timer? _debounceTimer;
+  bool _isSyncing = false;
+
+  @override
+  SyncState build() {
+    ref.onDispose(() {
+      _debounceTimer?.cancel();
+    });
+    return const SyncState();
+  }
+
+  /// デバウンス付き同期
+  /// 連続クリックされても5秒間は再実行しない
+  Future<void> syncWithDebounce() async {
+    if (_isSyncing) {
+      _logger.info('Sync already in progress, skipping');
+      return;
+    }
+
+    // 前回の同期から5秒以内なら無視
+    if (state.lastSyncTime != null) {
+      final elapsed = DateTime.now().difference(state.lastSyncTime!);
+      if (elapsed.inSeconds < 5) {
+        _logger.info('Sync debounced', data: {'elapsedSeconds': elapsed.inSeconds});
+        return;
+      }
+    }
+
+    await _performSync();
+  }
+
+  /// 強制同期（デバウンス無視）
+  Future<void> syncForced() async {
+    if (_isSyncing) {
+      _logger.info('Sync already in progress, skipping');
+      return;
+    }
+    await _performSync();
+  }
+
+  Future<void> _performSync() async {
+    _isSyncing = true;
+    state = state.copyWith(status: SyncStatus.syncing, message: '同期中...');
+
+    try {
+      // Drive APIの状態を確認
+      var driveApi = ref.read(driveApiProvider).value;
+
+      // Drive APIがnullの場合、providerを無効化して再取得を試みる
+      // OAuth認可ポップアップ後にキャッシュをリフレッシュする
+      if (driveApi == null) {
+        _logger.info('Drive API not available, invalidating provider and retrying');
+        ref.invalidate(driveApiProvider);
+
+        // 再取得を待つ
+        driveApi = await ref.read(driveApiProvider.future);
+
+        if (driveApi == null) {
+          // まだnullの場合、認可が必要
+          _logger.warning('Drive API still not available after refresh - authorization may be required');
+          state = state.copyWith(
+            status: SyncStatus.error,
+            message: 'Google Driveの認可が必要です。もう一度お試しください。',
+          );
+          return;
+        }
+
+        _logger.info('Drive API obtained after refresh');
+      }
+
+      final syncService = ref.read(googleDriveSyncServiceProvider);
+      await syncService.syncAll();
+
+      // 同期完了後、UIを確実に更新するためにメモストリームを無効化
+      ref.invalidate(memosStreamProvider);
+      _logger.info('Invalidated memosStreamProvider after sync');
+
+      state = SyncState(
+        status: SyncStatus.success,
+        message: '同期完了',
+        lastSyncTime: DateTime.now(),
+      );
+    } catch (e) {
+      _logger.error('Sync failed in notifier', data: {'error': e.toString()});
+      state = state.copyWith(
+        status: SyncStatus.error,
+        message: '同期エラー: ${e.toString()}',
+      );
+    } finally {
+      _isSyncing = false;
+    }
+  }
+}
+
+final syncStateProvider = NotifierProvider<SyncStateNotifier, SyncState>(
+  SyncStateNotifier.new,
+);

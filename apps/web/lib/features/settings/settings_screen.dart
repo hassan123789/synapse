@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:synapse_core/synapse_core.dart';
+import 'package:synapse_core/synapse_core.dart' hide SyncStatus;
 import 'package:google_sign_in_web/web_only.dart' as gsi_web;
 
 import '../../providers/settings_providers.dart';
@@ -201,24 +201,73 @@ class _SyncOptionsTile extends ConsumerWidget {
                   ref.read(autoSyncEnabledProvider.notifier).setEnabled(value);
                 },
         ),
-        ListTile(
-          leading: const Icon(Icons.cloud_sync),
-          title: const Text('今すぐ同期'),
-          subtitle: const Text('手動で同期を実行'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () async {
-            _logger.info('Manual sync triggered');
-            final syncService = ref.read(googleDriveSyncServiceProvider);
-            await syncService.syncAll();
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('同期が完了しました')),
-              );
-            }
-          },
-        ),
+        _ManualSyncButton(),
       ],
     );
+  }
+}
+
+/// 手動同期ボタン（デバウンス付き）
+class _ManualSyncButton extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final syncState = ref.watch(syncStateProvider);
+    final isSyncing = syncState.status == SyncStatus.syncing;
+
+    // 同期完了/エラー時にSnackBarを表示
+    ref.listen<SyncState>(syncStateProvider, (previous, next) {
+      if (previous?.status == SyncStatus.syncing) {
+        if (next.status == SyncStatus.success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('同期が完了しました'),
+              duration: Duration(seconds: 2),
+            ),
+          );
+        } else if (next.status == SyncStatus.error) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(next.message ?? '同期エラー'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    });
+
+    return ListTile(
+      leading: isSyncing
+          ? const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.cloud_sync),
+      title: const Text('今すぐ同期'),
+      subtitle: Text(
+        isSyncing
+            ? '同期中...'
+            : syncState.lastSyncTime != null
+                ? '最終同期: ${_formatTime(syncState.lastSyncTime!)}'
+                : '手動で同期を実行',
+      ),
+      trailing: isSyncing ? null : const Icon(Icons.chevron_right),
+      onTap: isSyncing
+          ? null
+          : () {
+              _logger.info('Manual sync triggered');
+              ref.read(syncStateProvider.notifier).syncWithDebounce();
+            },
+    );
+  }
+
+  String _formatTime(DateTime time) {
+    final now = DateTime.now();
+    final diff = now.difference(time);
+    if (diff.inMinutes < 1) return 'たった今';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}分前';
+    if (diff.inHours < 24) return '${diff.inHours}時間前';
+    return '${time.month}/${time.day} ${time.hour}:${time.minute.toString().padLeft(2, '0')}';
   }
 }
 

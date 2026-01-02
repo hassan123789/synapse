@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_core/synapse_core.dart';
 
@@ -72,7 +74,14 @@ final memoRepositoryProvider = Provider<MemoRepository>((ref) {
 });
 
 /// Watch all memos stream
-final memosStreamProvider = StreamProvider<List<AIMemo>>((ref) {
+/// autoDispose: 画面離脱時にリスナーを解放してメモリリーク防止
+/// keepAlive: 一時的な離脱（例：詳細画面遷移）でもキャッシュを保持
+final memosStreamProvider = StreamProvider.autoDispose<List<AIMemo>>((ref) {
+  // 30秒間キャッシュを保持（頻繁な画面遷移でも再読み込みを防止）
+  final link = ref.keepAlive();
+  final timer = Timer(const Duration(seconds: 30), link.close);
+  ref.onDispose(() => timer.cancel());
+
   final db = ref.watch(databaseProvider);
   _logger.debug('Subscribing to memos stream');
   return db.watchAllMemos().map((memos) {
@@ -82,7 +91,8 @@ final memosStreamProvider = StreamProvider<List<AIMemo>>((ref) {
 });
 
 /// Memos state - refreshable
-final memosProvider = FutureProvider<List<AIMemo>>((ref) async {
+/// autoDispose: 画面離脱時にメモリ解放
+final memosProvider = FutureProvider.autoDispose<List<AIMemo>>((ref) async {
   _logger.debug('Fetching all memos');
   final stopwatch = Stopwatch()..start();
   final repo = ref.watch(memoRepositoryProvider);
@@ -96,25 +106,25 @@ final memosProvider = FutureProvider<List<AIMemo>>((ref) async {
 });
 
 /// Pinned memos
-final pinnedMemosProvider = FutureProvider<List<AIMemo>>((ref) async {
+final pinnedMemosProvider = FutureProvider.autoDispose<List<AIMemo>>((ref) async {
   final repo = ref.watch(memoRepositoryProvider);
   return repo.getPinned();
 });
 
 /// Archived memos
-final archivedMemosProvider = FutureProvider<List<AIMemo>>((ref) async {
+final archivedMemosProvider = FutureProvider.autoDispose<List<AIMemo>>((ref) async {
   final repo = ref.watch(memoRepositoryProvider);
   return repo.getArchived();
 });
 
 /// Tags list
-final tagsProvider = FutureProvider<List<String>>((ref) async {
+final tagsProvider = FutureProvider.autoDispose<List<String>>((ref) async {
   final repo = ref.watch(memoRepositoryProvider);
   return repo.getAllTags();
 });
 
 /// Single memo by ID
-final memoByIdProvider = FutureProvider.family<AIMemo?, String>((ref, id) async {
+final memoByIdProvider = FutureProvider.autoDispose.family<AIMemo?, String>((ref, id) async {
   final repo = ref.watch(memoRepositoryProvider);
   return repo.getById(id);
 });
