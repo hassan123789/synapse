@@ -2,6 +2,8 @@
 //
 // Note: Full database integration tests require WASM environment.
 // These tests focus on data model conversion and serialization.
+@TestOn('vm')
+library;
 
 import 'dart:convert';
 
