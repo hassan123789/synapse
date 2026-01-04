@@ -1,3 +1,7 @@
+import 'dart:convert';
+// ignore: avoid_web_libraries_in_flutter, deprecated_member_use
+import 'dart:html' as html;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_core/synapse_core.dart' hide SyncStatus;
@@ -6,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../providers/settings_providers.dart';
 import '../../providers/google_drive_providers.dart';
+import '../../providers/memo_providers.dart';
 
 /// UI層のLogger
 final _logger = Logger.ui('Settings');
@@ -377,10 +382,50 @@ class _DataManagementTile extends ConsumerWidget {
 
   Future<void> _exportData(BuildContext context, WidgetRef ref) async {
     _logger.info('Export data requested');
-    // TODO: Implement export functionality
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('エクスポート機能は準備中です')));
+    try {
+      final db = ref.read(databaseProvider);
+      final memos = await db.getAllMemos();
+
+      final exportData = {
+        'version': '1.0',
+        'exportedAt': DateTime.now().toIso8601String(),
+        'memoCount': memos.length,
+        'memos': memos.map((m) => m.toJson()).toList(),
+      };
+
+      final jsonString = const JsonEncoder.withIndent('  ').convert(exportData);
+      final bytes = utf8.encode(jsonString);
+      final blob = html.Blob([bytes], 'application/json');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+
+      html.AnchorElement(href: url)
+        ..setAttribute(
+          'download',
+          'synapse_export_${DateTime.now().millisecondsSinceEpoch}.json',
+        )
+        ..click();
+
+      html.Url.revokeObjectUrl(url);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${memos.length}件のメモをエクスポートしました'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      _logger.error('Export failed', error: e);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('エクスポートに失敗しました: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _clearAllData(BuildContext context, WidgetRef ref) async {
@@ -405,11 +450,29 @@ class _DataManagementTile extends ConsumerWidget {
 
     if (confirmed == true) {
       _logger.warning('Clearing all data');
-      // TODO: Implement clear all data
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('データ削除機能は準備中です')));
+      try {
+        final db = ref.read(databaseProvider);
+        final count = await db.deleteAllMemos();
+        ref.invalidate(memosStreamProvider);
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('$count件のメモを削除しました'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } catch (e) {
+        _logger.error('Clear all data failed', error: e);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('削除に失敗しました: $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       }
     }
   }

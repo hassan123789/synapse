@@ -53,6 +53,7 @@ dependencies:
   google_sign_in: ^7.0.0
   google_sign_in_web: ^1.1.0 # For web-only renderButton()
   extension_google_sign_in_as_googleapis_auth: ^3.0.0
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:

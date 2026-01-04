@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:synapse_core/synapse_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -25,6 +26,10 @@ class SettingsScreen extends ConsumerStatefulWidget {
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
+// Preference keys
+const _kMinimizeToTray = 'minimize_to_tray';
+const _kNotificationsEnabled = 'notifications_enabled';
+
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _autoStartEnabled = false;
   bool _isLoading = true;
@@ -38,10 +43,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _loadSettings() async {
+    final prefs = await SharedPreferences.getInstance();
     final autoStart = await AutoStartService().isEnabled();
     if (mounted) {
       setState(() {
         _autoStartEnabled = autoStart;
+        _minimizeToTray = prefs.getBool(_kMinimizeToTray) ?? true;
+        _notificationsEnabled = prefs.getBool(_kNotificationsEnabled) ?? true;
         _isLoading = false;
       });
     }
@@ -92,9 +100,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: const Text('最小化してトレイに格納'),
                   subtitle: const Text('閉じるボタンでウィンドウを隠します'),
                   value: _minimizeToTray,
-                  onChanged: (value) {
+                  onChanged: (value) async {
                     setState(() => _minimizeToTray = value);
-                    // TODO: Save to preferences
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool(_kMinimizeToTray, value);
                   },
                   secondary: const Icon(Icons.visibility_off),
                 ),
@@ -121,9 +130,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: const Text('新規メモ通知'),
                   subtitle: const Text('新しいAIメモが検出された時に通知を表示'),
                   value: _notificationsEnabled,
-                  onChanged: (value) {
+                  onChanged: (value) async {
                     setState(() => _notificationsEnabled = value);
-                    // TODO: Save to preferences
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool(_kNotificationsEnabled, value);
                   },
                   secondary: const Icon(Icons.notifications_active),
                 ),
@@ -335,9 +345,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   /// プライバシーポリシーを開く (MS Store Policy 10.5.1)
   Future<void> _openPrivacyPolicy() async {
-    // TODO: 実際のプライバシーポリシーURLに置き換え
     final url = Uri.parse(
-      'https://github.com/YOUR_USERNAME/synapse/blob/main/PRIVACY.md',
+      'https://github.com/hassan123789/synapse/blob/main/PRIVACY.md',
     );
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
@@ -346,9 +355,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   /// 利用規約を開く
   Future<void> _openTermsOfService() async {
-    // TODO: 実際の利用規約URLに置き換え
     final url = Uri.parse(
-      'https://github.com/YOUR_USERNAME/synapse/blob/main/TERMS.md',
+      'https://github.com/hassan123789/synapse/blob/main/TERMS.md',
     );
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
@@ -370,8 +378,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   /// GitHubを開く
   Future<void> _openGitHub() async {
-    // TODO: 実際のGitHubリポジトリURLに置き換え
-    final url = Uri.parse('https://github.com/YOUR_USERNAME/synapse');
+    final url = Uri.parse('https://github.com/hassan123789/synapse');
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     }

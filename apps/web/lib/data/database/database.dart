@@ -198,6 +198,14 @@ class SynapseWebDatabase extends _$SynapseWebDatabase {
     return query.watch().map((rows) => rows.map(_memoFromRow).toList());
   }
 
+  /// Delete all memos
+  Future<int> deleteAllMemos() async {
+    await delete(memoTags).go();
+    await delete(flashbackCards).go();
+    await delete(reviewLogs).go();
+    return await delete(memos).go();
+  }
+
   // ===== Tag Operations =====
 
   /// Get all tags
@@ -333,6 +341,17 @@ class SynapseWebDatabase extends _$SynapseWebDatabase {
       ..orderBy([(t) => OrderingTerm.asc(t.due)]);
     final rows = await query.get();
     return rows.map(_flashbackCardFromRow).toList();
+  }
+
+  /// Watch all cards due today or earlier (stream)
+  Stream<List<FlashbackCard>> watchDueCards(DateTime today) {
+    final endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+    final query = select(flashbackCards)
+      ..where((t) => t.due.isSmallerOrEqualValue(endOfDay))
+      ..orderBy([(t) => OrderingTerm.asc(t.due)]);
+    return query.watch().map(
+      (rows) => rows.map(_flashbackCardFromRow).toList(),
+    );
   }
 
   /// Get memo IDs of due cards

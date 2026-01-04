@@ -110,8 +110,10 @@ class DriftFlashbackCardRepository implements FlashbackCardRepository {
 
   @override
   Stream<List<FlashbackCard>> watchDueCards(DateTime today) {
-    // TODO: Implement stream-based watching when needed
-    _logger.debug('watchDueCards called - returning empty stream for now');
-    return Stream.value([]);
+    _logger.debug(
+      'watchDueCards stream started',
+      data: {'today': today.toIso8601String()},
+    );
+    return _db.watchDueCards(today);
   }
 }

@@ -359,6 +359,17 @@ class SynapseDatabase extends _$SynapseDatabase {
     return rows.map(_flashbackCardFromRow).toList();
   }
 
+  /// Watch all cards due today or earlier (stream)
+  Stream<List<FlashbackCard>> watchDueCards(DateTime today) {
+    final endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+    final query = select(flashbackCards)
+      ..where((t) => t.due.isSmallerOrEqualValue(endOfDay))
+      ..orderBy([(t) => OrderingTerm.asc(t.due)]);
+    return query.watch().map(
+      (rows) => rows.map(_flashbackCardFromRow).toList(),
+    );
+  }
+
   /// Get memo IDs of due cards
   Future<Set<String>> getDueCardMemoIds(DateTime today) async {
     final cards = await getDueCards(today);

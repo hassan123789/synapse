@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_ui/synapse_ui.dart';
 
+import '../../memo_detail/memo_detail_screen.dart';
 import '../../../providers/memo_providers.dart';
 
 /// Desktop版 フラッシュバックビュー
@@ -151,8 +152,9 @@ class _FlashbackContent extends ConsumerWidget {
                   .rateCard(memoId, rating);
             },
             onMemoTap: (memo) {
-              // TODO: メモ詳細画面へ遷移
-              debugPrint('Open memo: ${memo.id}');
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => MemoDetailScreen(memo: memo)),
+              );
             },
             onComplete: () {
               ref.read(flashbackSessionProvider.notifier).markCompleted();
