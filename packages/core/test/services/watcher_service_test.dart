@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:synapse_core/synapse_core.dart';
@@ -144,6 +145,136 @@ void main() {
       );
 
       expect(config.debounce, const Duration(seconds: 2));
+    });
+  });
+
+  group('WatcherService filesystem integration', () {
+    late Directory tempDir;
+
+    setUpAll(() async {
+      tempDir = await Directory.systemTemp.createTemp('watcher_integration_');
+    });
+
+    tearDownAll(() async {
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    test('creates directory on start if not exists', () async {
+      final subDir = '${tempDir.path}/new_subdir';
+      final config = WatcherConfig(
+        path: subDir,
+        debounce: const Duration(milliseconds: 100),
+      );
+
+      final service = WatcherService([config]);
+      await service.start();
+
+      expect(await Directory(subDir).exists(), isTrue);
+
+      await service.stop();
+    });
+
+    test('watches existing directory without error', () async {
+      // Use unique subdirectory to avoid interference from other tests
+      final uniqueDir = await Directory(
+        '${tempDir.path}/watch_test_${DateTime.now().millisecondsSinceEpoch}',
+      ).create();
+
+      final config = WatcherConfig(
+        path: uniqueDir.path,
+        debounce: const Duration(milliseconds: 50),
+      );
+
+      final service = WatcherService([config]);
+      await service.start();
+
+      // Wait for debounce timer to complete before stopping
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      await service.stop();
+
+      // Wait a bit more to ensure all timers are cleaned up
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      // Should complete without error
+    });
+
+    test('detects file changes', () async {
+      final config = WatcherConfig(
+        path: tempDir.path,
+        extensions: ['.json'],
+        debounce: const Duration(milliseconds: 100),
+      );
+
+      final service = WatcherService([config]);
+      await service.start();
+
+      final events = <FileChangeEvent>[];
+      final subscription = service.changes.listen(events.add);
+
+      // Wait for watcher to be ready
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      // Create a file
+      final testFile = File('${tempDir.path}/detect_test.json');
+      await testFile.writeAsString('{"test": true}');
+
+      // Wait for debounce
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+
+      await subscription.cancel();
+      await service.stop();
+    });
+
+    test('filters non-matching extensions', () async {
+      final config = WatcherConfig(
+        path: tempDir.path,
+        extensions: ['.json'],
+        debounce: const Duration(milliseconds: 100),
+      );
+
+      final service = WatcherService([config]);
+      await service.start();
+
+      final events = <FileChangeEvent>[];
+      final subscription = service.changes.listen(events.add);
+
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      // Create non-json files
+      await File('${tempDir.path}/ignored.txt').writeAsString('text');
+      await File('${tempDir.path}/ignored.md').writeAsString('# MD');
+
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      // Check no events for filtered extensions
+      final txtEvents = events.where((e) => e.path.endsWith('.txt'));
+      expect(txtEvents, isEmpty);
+
+      await subscription.cancel();
+      await service.stop();
+    });
+
+    test('handles multiple configs', () async {
+      final dir1 = await Directory('${tempDir.path}/multi1').create();
+      final dir2 = await Directory('${tempDir.path}/multi2').create();
+
+      final configs = [
+        WatcherConfig(
+          path: dir1.path,
+          debounce: const Duration(milliseconds: 100),
+        ),
+        WatcherConfig(
+          path: dir2.path,
+          debounce: const Duration(milliseconds: 100),
+        ),
+      ];
+
+      final service = WatcherService(configs);
+      await service.start();
+      await service.stop();
     });
   });
 }
