@@ -105,6 +105,7 @@ class MemoCard extends StatelessWidget {
         children: [
           // AI生成バッジ
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 Icons.auto_awesome,
@@ -112,11 +113,14 @@ class MemoCard extends StatelessWidget {
                 color: theme.colorScheme.primary.withValues(alpha: 0.7),
               ),
               const SizedBox(width: 4),
-              Text(
-                'AI Summary',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.7),
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  'AI Summary',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.7),
+                    fontWeight: FontWeight.w500,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -185,26 +189,56 @@ class MemoCard extends StatelessWidget {
   ) {
     return ExcludeSemantics(
       // フッター情報はカード全体のラベルに含まれるので除外
-      child: Row(
-        children: [
-          Icon(
-            _getSourceIcon(memo.source.platform),
-            size: 14,
-            color: theme.hintColor,
-          ),
-          const SizedBox(width: 4),
-          Icon(Icons.chat_bubble_outline, size: 12, color: theme.hintColor),
-          const SizedBox(width: 2),
-          Text(
-            '${memo.messages.length}',
-            style: theme.textTheme.labelSmall?.copyWith(color: theme.hintColor),
-          ),
-          const Spacer(),
-          Text(
-            _formatDate(memo.capturedAt),
-            style: theme.textTheme.labelSmall?.copyWith(color: theme.hintColor),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // 狭い幅の場合は日付のみ表示
+          if (constraints.maxWidth < 120) {
+            return Text(
+              _formatDate(memo.capturedAt),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.hintColor,
+              ),
+              overflow: TextOverflow.ellipsis,
+            );
+          }
+
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // 左側：プラットフォームアイコン + メッセージ数
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _getSourceIcon(memo.source.platform),
+                    size: 14,
+                    color: theme.hintColor,
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.chat_bubble_outline,
+                    size: 12,
+                    color: theme.hintColor,
+                  ),
+                  const SizedBox(width: 2),
+                  Text(
+                    '${memo.messages.length}',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.hintColor,
+                    ),
+                  ),
+                ],
+              ),
+              // 右側：日付
+              Text(
+                _formatDate(memo.capturedAt),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.hintColor,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

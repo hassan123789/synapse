@@ -151,8 +151,10 @@ class _SynapseSearchBarState extends State<SynapseSearchBar> {
                   ),
                 ),
               if (widget.shortcutHint != null) ...[
+                const SizedBox(width: 8),
                 ExcludeSemantics(
                   child: Container(
+                    constraints: const BoxConstraints(maxWidth: 80),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 4,
@@ -166,6 +168,7 @@ class _SynapseSearchBarState extends State<SynapseSearchBar> {
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.hintColor,
                       ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
