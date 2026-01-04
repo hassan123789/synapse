@@ -127,14 +127,55 @@ Windows 固有パッケージ:
 
 ## テスト
 
+### ローカル実行
+
 ```bash
-melos test                    # 全パッケージ
+# ターミナル経由
 cd packages/core && flutter test --coverage
+cd packages/ui && flutter test
+
+# VS Code 統合テスト（推奨）
+# Testing サイドバー → Run All Tests
+# または Ctrl+Shift+P → "Test: Run All Tests"
 ```
 
-- **ビジネスロジック**: 80-90% カバレッジ目標
+### カバレッジ目標
+
+- **ビジネスロジック**: 80-90%
 - **モデル**: 70-80%
 - **UI**: 60-70%
+
+### プッシュ前の CI 検証（必須）
+
+CI が失敗しないよう、プッシュ前に以下を実行:
+
+```powershell
+# 1. フォーマットチェック（自動修正）
+dart format .
+
+# 2. 静的解析
+flutter analyze
+
+# 3. 全パッケージのテスト
+cd packages/core; flutter test; cd ../ui; flutter test; cd ../../apps/desktop; flutter test; cd ../web; flutter test
+
+# ワンライナー（PowerShell）
+dart format . ; flutter analyze ; cd packages/core; flutter test; cd ../ui; flutter test; cd ..
+```
+
+### CI ワークフロー概要
+
+`.github/workflows/ci.yml` で以下を自動実行:
+
+| ジョブ          | 内容                           | 実行環境        |
+| --------------- | ------------------------------ | --------------- |
+| `analyze`       | Lint + Format チェック         | ubuntu-latest   |
+| `test-core`     | packages/core テスト + Coverage| ubuntu-latest   |
+| `test-ui`       | packages/ui テスト             | ubuntu-latest   |
+| `test-desktop`  | apps/desktop テスト            | windows-latest  |
+| `test-web`      | apps/web テスト                | ubuntu-latest   |
+| `build-windows` | Windows ビルド（main のみ）    | windows-latest  |
+| `build-web`     | Web ビルド（main のみ）        | ubuntu-latest   |
 
 ## 重要なファイル
 

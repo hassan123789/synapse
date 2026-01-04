@@ -21,7 +21,7 @@ void main() {
           const Message(role: MessageRole.assistant, content: 'Hi there!'),
         ],
         createdAt: DateTime(2024, 1, 15, 10, 30),
-        updatedAt: DateTime(2024, 1, 15, 11, 00),
+        updatedAt: DateTime(2024, 1, 15, 11),
         capturedAt: DateTime.now(),
       );
     });

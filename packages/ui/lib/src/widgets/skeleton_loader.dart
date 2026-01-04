@@ -129,25 +129,25 @@ class MemoCardSkeleton extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               // タグ/日時行 - Flexibleで画面幅に対応
-              Row(
+              const Row(
                 children: [
-                  const Flexible(
+                  Flexible(
                     child: SkeletonLoader(
                       width: 60,
                       height: 20,
                       borderRadius: 10,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  const Flexible(
+                  SizedBox(width: 8),
+                  Flexible(
                     child: SkeletonLoader(
                       width: 80,
                       height: 20,
                       borderRadius: 10,
                     ),
                   ),
-                  const Spacer(),
-                  const Flexible(
+                  Spacer(),
+                  Flexible(
                     child: SkeletonLoader(
                       width: 60,
                       height: 14,

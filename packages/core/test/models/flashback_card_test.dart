@@ -161,7 +161,7 @@ void main() {
 
       test('copies with new stability', () {
         final card = FlashbackCard.create(memoId: 'test');
-        final copied = card.copyWith(stability: 10.0);
+        final copied = card.copyWith(stability: 10);
 
         expect(copied.stability, 10.0);
         expect(card.stability, 0.0);
@@ -190,7 +190,7 @@ void main() {
           due: now,
           createdAt: now,
           updatedAt: now,
-          stability: 5.0,
+          stability: 5,
           difficulty: 0.6,
           reps: 3,
         );
@@ -255,7 +255,7 @@ void main() {
         final original = FlashbackCard.create(memoId: 'roundtrip');
         final withState = original.copyWith(
           state: CardState.review,
-          stability: 5.0,
+          stability: 5,
           reps: 10,
         );
 
@@ -353,7 +353,7 @@ void main() {
         stateAfter: CardState.relearning,
         elapsedDays: 7,
         scheduledDays: 1,
-        stability: 3.0,
+        stability: 3,
         difficulty: 0.8,
       );
 
@@ -419,7 +419,6 @@ void main() {
           rating: ReviewRating.good,
           stateBefore: CardState.newCard,
           stateAfter: CardState.learning,
-          elapsedDays: 0,
           scheduledDays: 1,
           stability: 1.5,
           difficulty: 0.55,

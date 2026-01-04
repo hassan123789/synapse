@@ -16,7 +16,7 @@ void main() {
 
   group('ImportProgress', () {
     test('creates with default values', () {
-      const progress = ImportProgress();
+      const progress = ImportProgress.initial;
 
       expect(progress.state, ImportState.idle);
       expect(progress.totalConversations, 0);
@@ -58,7 +58,7 @@ void main() {
       });
 
       test('returns false for idle state', () {
-        const progress = ImportProgress(state: ImportState.idle);
+        const progress = ImportProgress.initial;
         expect(progress.isActive, isFalse);
       });
 
@@ -75,10 +75,7 @@ void main() {
 
     group('progressPercent', () {
       test('returns 0 when totalConversations is 0', () {
-        const progress = ImportProgress(
-          totalConversations: 0,
-          processedConversations: 0,
-        );
+        const progress = ImportProgress.initial;
         expect(progress.progressPercent, 0.0);
       });
 
@@ -109,7 +106,7 @@ void main() {
 
     group('copyWith', () {
       test('copies with new state', () {
-        const original = ImportProgress(state: ImportState.idle);
+        const original = ImportProgress.initial;
         final copied = original.copyWith(state: ImportState.parsing);
 
         expect(copied.state, ImportState.parsing);
@@ -175,13 +172,13 @@ void main() {
 
   group('ImportResult', () {
     test('creates success result', () {
-      final result = ImportResult<String>(
+      const result = ImportResult<String>(
         success: true,
         memos: ['memo1', 'memo2'],
         newMemos: ['memo1'],
         updatedMemos: ['memo2'],
         skippedCount: 5,
-        duration: const Duration(seconds: 10),
+        duration: Duration(seconds: 10),
       );
 
       expect(result.success, isTrue);
@@ -236,7 +233,7 @@ void main() {
     });
 
     test('works with different generic types', () {
-      final intResult = ImportResult<int>(
+      const intResult = ImportResult<int>(
         success: true,
         memos: [1, 2, 3],
         newMemos: [1, 2],
