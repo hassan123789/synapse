@@ -1,0 +1,106 @@
+# API Documentation Workflow
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/**/*.dart'
+      - 'apps/**/*.dart'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          cd packages/core
+          flutter pub get
+          cd ../ui
+          flutter pub get
+
+      - name: Generate code
+        run: |
+          cd packages/core
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Generate dartdoc for packages/core
+        run: |
+          cd packages/core
+          dart doc .
+
+      - name: Generate dartdoc for packages/ui
+        run: |
+          cd packages/ui
+          dart doc .
+
+      - name: Combine documentation
+        run: |
+          mkdir -p docs-output
+          cp -r packages/core/doc/api docs-output/core
+          cp -r packages/ui/doc/api docs-output/ui
+          cat > docs-output/index.html << 'EOF'
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>Synapse API Documentation</title>
+            <style>
+              body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+              h1 { color: #333; }
+              .package { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+              a { color: #0066cc; text-decoration: none; }
+              a:hover { text-decoration: underline; }
+            </style>
+          </head>
+          <body>
+            <h1>Synapse API Documentation</h1>
+            <div class="package">
+              <h2><a href="core/index.html">synapse_core</a></h2>
+              <p>Core business logic, models, and services (Pure Dart)</p>
+            </div>
+            <div class="package">
+              <h2><a href="ui/index.html">synapse_ui</a></h2>
+              <p>Shared Flutter widgets and themes</p>
+            </div>
+          </body>
+          </html>
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'docs-output'
+
+  deploy:
+    name: Deploy to GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

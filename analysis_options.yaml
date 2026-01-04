@@ -32,3 +32,36 @@ linter:
     prefer_constructors_over_static_methods: false
     discarded_futures: false
     sort_pub_dependencies: false
+
+# =============================================================================
+# DCM (Dart Code Metrics) Configuration
+# https://dcm.dev/docs/configuration/
+# Note: DCM requires a license for full functionality. Free tier available.
+# =============================================================================
+dart_code_metrics:
+  # Metrics thresholds - fail if exceeded
+  metrics:
+    cyclomatic-complexity: 20 # Maximum complexity per function
+    number-of-parameters: 5 # Maximum parameters per function
+    maximum-nesting-level: 5 # Maximum nesting depth
+    number-of-methods: 15 # Maximum methods per class
+    source-lines-of-code: 50 # Maximum lines per function
+    maintainability-index: 40 # Minimum maintainability score
+    technical-debt:
+      threshold: 1 # Hours
+      todo-cost: 30 # Minutes per TODO
+      ignore-cost: 8 # Minutes per ignore
+      ignore-for-file-cost: 16 # Minutes per file ignore
+      as-dynamic-cost: 20 # Minutes per 'as dynamic'
+      deprecated-annotations-cost: 40 # Minutes per deprecated usage
+
+  # Anti-patterns to detect
+  anti-patterns:
+    - long-method
+    - long-parameter-list
+
+  # Metrics exclude patterns
+  metrics-exclude:
+    - test/**
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"

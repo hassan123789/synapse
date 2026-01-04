@@ -1,0 +1,115 @@
+# Security Workflow - SBOM Generation and Release Automation
+name: Security & Release
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  security-events: write
+
+jobs:
+  sbom:
+    name: Generate SBOM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate SBOM (SPDX)
+        uses: anchore/sbom-action@v0
+        with:
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Generate SBOM (CycloneDX)
+        uses: anchore/sbom-action@v0
+        with:
+          format: cyclonedx-json
+          output-file: sbom.cyclonedx.json
+
+      - name: Upload SBOM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: |
+            sbom.spdx.json
+            sbom.cyclonedx.json
+
+  release:
+    name: Create Release
+    runs-on: ubuntu-latest
+    needs: [sbom]
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download SBOM
+        uses: actions/download-artifact@v4
+        with:
+          name: sbom
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          cd packages/core
+          flutter pub get
+          cd ../ui
+          flutter pub get
+
+      - name: Build Windows
+        run: |
+          cd apps/desktop
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+          flutter build windows --release
+
+      - name: Build Web
+        run: |
+          cd apps/web
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+          flutter build web --release
+
+      - name: Package Windows build
+        run: |
+          cd apps/desktop/build/windows/x64/runner/Release
+          7z a ../../../../../synapse-windows-${{ github.ref_name }}.zip .
+
+      - name: Package Web build
+        run: |
+          cd apps/web/build/web
+          7z a ../../synapse-web-${{ github.ref_name }}.zip .
+
+      - name: Generate Changelog
+        id: changelog
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --latest --strip header
+        env:
+          OUTPUT: CHANGELOG.md
+        continue-on-error: true
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body: ${{ steps.changelog.outputs.content }}
+          files: |
+            apps/desktop/synapse-windows-${{ github.ref_name }}.zip
+            apps/web/synapse-web-${{ github.ref_name }}.zip
+            sbom.spdx.json
+            sbom.cyclonedx.json
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
