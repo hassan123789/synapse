@@ -175,4 +175,92 @@ void main() {
       expect(SyncStatus.values, contains(SyncStatus.pending));
     });
   });
+
+  group('AI Summary fields', () {
+    late DateTime now;
+
+    setUp(() {
+      now = DateTime(2024, 1, 15, 10, 30);
+    });
+
+    test('should have isSummaryGenerated default to false', () {
+      final memo = AIMemo(
+        id: 'memo-1',
+        title: 'Test',
+        source: const AISource(
+          platform: AIPlatform.chatgpt,
+          client: AIClient.browser,
+        ),
+        messages: [],
+        createdAt: now,
+        updatedAt: now,
+        capturedAt: now,
+      );
+
+      expect(memo.isSummaryGenerated, isFalse);
+      expect(memo.summaryGeneratedAt, isNull);
+    });
+
+    test('should serialize and deserialize AI summary fields', () {
+      final summaryTime = DateTime(2024, 1, 15, 12);
+      final memo = AIMemo(
+        id: 'memo-1',
+        title: 'AI Generated Title',
+        summary: '【意図】テスト。【主要トピック】Flutter',
+        source: const AISource(
+          platform: AIPlatform.chatgpt,
+          client: AIClient.browser,
+        ),
+        messages: [],
+        createdAt: now,
+        updatedAt: now,
+        capturedAt: now,
+        isSummaryGenerated: true,
+        summaryGeneratedAt: summaryTime,
+      );
+
+      // Use jsonEncode/jsonDecode for realistic serialization round-trip
+      final jsonString = jsonEncode(memo.toJson());
+      final json = jsonDecode(jsonString) as Map<String, dynamic>;
+      final restored = AIMemo.fromJson(json);
+
+      expect(restored.isSummaryGenerated, isTrue);
+      expect(restored.summaryGeneratedAt, summaryTime);
+      expect(restored.summary, contains('【意図】'));
+    });
+
+    test('should copyWith AI summary fields', () {
+      final memo = AIMemo(
+        id: 'memo-1',
+        title: 'Original Title',
+        source: const AISource(
+          platform: AIPlatform.chatgpt,
+          client: AIClient.browser,
+        ),
+        messages: [],
+        createdAt: now,
+        updatedAt: now,
+        capturedAt: now,
+      );
+
+      expect(memo.isSummaryGenerated, isFalse);
+
+      final summaryTime = DateTime.now();
+      final updated = memo.copyWith(
+        title: 'AI Generated Title',
+        summary: 'AI generated summary',
+        isSummaryGenerated: true,
+        summaryGeneratedAt: summaryTime,
+      );
+
+      expect(updated.title, 'AI Generated Title');
+      expect(updated.summary, 'AI generated summary');
+      expect(updated.isSummaryGenerated, isTrue);
+      expect(updated.summaryGeneratedAt, summaryTime);
+
+      // Original should be unchanged
+      expect(memo.isSummaryGenerated, isFalse);
+      expect(memo.summaryGeneratedAt, isNull);
+    });
+  });
 }

@@ -80,6 +80,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  mockito: ^5.4.5
+  http_mock_adapter: ^0.6.1
 
   # Code generation
   build_runner: ^2.10.4
