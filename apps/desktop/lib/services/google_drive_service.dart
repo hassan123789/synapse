@@ -425,6 +425,50 @@ class GoogleDriveService {
     }
   }
 
+  /// Google Drive 上の Synapse データを全て削除
+  ///
+  /// appDataFolder 内の synapse_memos.json と synapse_metadata.json を削除
+  Future<bool> deleteAllData() async {
+    if (!isAvailable) {
+      _logger.warning('Delete skipped: not signed in');
+      return false;
+    }
+
+    try {
+      _logger.info('Deleting all Synapse data from Drive...');
+
+      final client = await _authService.authenticatedClient;
+      if (client == null) {
+        throw Exception('認証済みクライアントを取得できません');
+      }
+
+      final driveApi = drive.DriveApi(client);
+      var deletedCount = 0;
+
+      // メモファイルを削除
+      final memosFileId = await _findFile(driveApi, _memosFileName);
+      if (memosFileId != null) {
+        await driveApi.files.delete(memosFileId);
+        deletedCount++;
+        _logger.debug('Deleted memos file: $memosFileId');
+      }
+
+      // メタデータファイルを削除
+      final metadataFileId = await _findFile(driveApi, _metadataFileName);
+      if (metadataFileId != null) {
+        await driveApi.files.delete(metadataFileId);
+        deletedCount++;
+        _logger.debug('Deleted metadata file: $metadataFileId');
+      }
+
+      _logger.info('Drive data deleted', data: {'deletedCount': deletedCount});
+      return true;
+    } catch (e, stack) {
+      _logger.error('Failed to delete Drive data', error: e, stackTrace: stack);
+      return false;
+    }
+  }
+
   /// リソースを解放
   void dispose() {
     _stateController.close();

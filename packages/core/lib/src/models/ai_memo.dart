@@ -37,6 +37,13 @@ abstract class AIMemo with _$AIMemo {
     required DateTime capturedAt,
     String? summary,
 
+    // AI Summary (auto-generated)
+    /// AIによって要約が生成済みかどうか
+    @Default(false) bool isSummaryGenerated,
+
+    /// 要約が生成された日時
+    DateTime? summaryGeneratedAt,
+
     // Organization
     @Default([]) List<String> tags,
     @Default(MemoColor.none) MemoColor color,

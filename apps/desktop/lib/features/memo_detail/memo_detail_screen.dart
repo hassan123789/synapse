@@ -8,6 +8,7 @@ import 'package:markdown_widget/markdown_widget.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 import 'package:synapse_core/synapse_core.dart';
 
+import '../../providers/ai_providers.dart';
 import '../../providers/memo_providers.dart';
 
 /// UI層のLogger
@@ -62,10 +63,25 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // AI設定を監視
+    final aiConfig = ref.watch(aiConfigProvider);
+    final hasApiKey = aiConfig.apiKey?.isNotEmpty ?? false;
+    final canSummarize = hasApiKey && !_memo.isSummaryGenerated;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(_memo.title),
         actions: [
+          // AI要約ボタン（APIキー設定時のみ表示、未要約のみ有効）
+          if (hasApiKey)
+            _SummarizeButton(
+              memo: _memo,
+              enabled: canSummarize,
+              onSummarized: (updatedMemo) {
+                _updateMemo(updatedMemo);
+                ref.invalidate(memosProvider);
+              },
+            ),
           // 色ラベル
           _ColorLabelButton(
             currentColor: _memo.color,
@@ -368,6 +384,56 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
               ),
             ],
           ),
+
+          // AI要約セクション（要約がある場合のみ表示）
+          if (_memo.isSummaryGenerated && _memo.summary != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: colorScheme.primaryContainer.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: colorScheme.primary.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.auto_awesome,
+                        size: 14,
+                        color: colorScheme.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'AI Summary',
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      const Spacer(),
+                      if (_memo.summaryGeneratedAt != null)
+                        Text(
+                          _formatDate(_memo.summaryGeneratedAt!),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(color: Theme.of(context).hintColor),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _memo.summary!,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ],
 
           // タグ（編集可能）
           const SizedBox(height: 8),
@@ -745,6 +811,118 @@ class _MarkdownContent extends StatelessWidget {
           const PConfig(textStyle: TextStyle(height: 1.5)),
         ],
       ),
+    );
+  }
+}
+
+/// AI要約ボタン
+class _SummarizeButton extends ConsumerStatefulWidget {
+  final AIMemo memo;
+  final bool enabled;
+  final ValueChanged<AIMemo> onSummarized;
+
+  const _SummarizeButton({
+    required this.memo,
+    required this.enabled,
+    required this.onSummarized,
+  });
+
+  @override
+  ConsumerState<_SummarizeButton> createState() => _SummarizeButtonState();
+}
+
+class _SummarizeButtonState extends ConsumerState<_SummarizeButton> {
+  bool _isLoading = false;
+
+  Future<void> _summarize() async {
+    if (_isLoading) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      final service = ref.read(summarizationServiceProvider);
+      if (service == null) {
+        throw Exception('要約サービスが利用できません');
+      }
+
+      final result = await service.summarize(widget.memo);
+
+      // メモを更新
+      final updatedMemo = widget.memo.copyWith(
+        title: result.title,
+        summary: result.summary,
+        isSummaryGenerated: true,
+        summaryGeneratedAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
+      // DBに保存
+      final db = ref.read(databaseProvider);
+      await db.upsertMemo(updatedMemo);
+
+      widget.onSummarized(updatedMemo);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('要約を生成しました'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e) {
+      _logger.warning('Summarization failed', data: {'error': e.toString()});
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('要約の生成に失敗しました: $e'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    // 既に要約済みの場合はバッジを表示
+    if (widget.memo.isSummaryGenerated) {
+      return Tooltip(
+        message: '要約済み',
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Icon(
+            Icons.auto_awesome,
+            color: theme.colorScheme.primary,
+            size: 20,
+          ),
+        ),
+      );
+    }
+
+    // ローディング中
+    if (_isLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12),
+        child: SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+
+    // 要約ボタン
+    return IconButton(
+      icon: const Icon(Icons.auto_awesome_outlined),
+      tooltip: 'AIで要約を生成',
+      onPressed: widget.enabled ? _summarize : null,
     );
   }
 }

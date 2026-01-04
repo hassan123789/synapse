@@ -10,6 +10,11 @@ class Memos extends Table {
   TextColumn get messagesJson => text()(); // JSON array of messages
   TextColumn get summary => text().nullable()();
 
+  // AI Summary
+  BoolColumn get isSummaryGenerated =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get summaryGeneratedAt => dateTime().nullable()();
+
   // Source info
   TextColumn get platform => text()(); // copilot, claude, etc.
   TextColumn get client => text()(); // vscode, desktop, browser

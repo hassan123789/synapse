@@ -64,20 +64,9 @@ class MemoCard extends StatelessWidget {
 
                   const SizedBox(height: 8),
 
-                  // Preview: 最初のメッセージ
+                  // Preview: 要約があれば要約を表示、なければ最初のメッセージ
                   Expanded(
-                    child: Text(
-                      memo.messages.isNotEmpty
-                          ? memo.messages.first.content
-                          : '',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.textTheme.bodyMedium?.color?.withValues(
-                          alpha: 0.7,
-                        ),
-                      ),
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: _buildPreviewContent(theme),
                   ),
 
                   const SizedBox(height: 8),
@@ -98,10 +87,68 @@ class MemoCard extends StatelessWidget {
     final parts = <String>[
       memo.title,
       if (memo.isPinned) 'ピン留め済み',
+      if (memo.isSummaryGenerated) 'AI要約済み',
       '${memo.messages.length}件のメッセージ',
       _formatDate(memo.capturedAt),
     ];
     return parts.join('、');
+  }
+
+  /// プレビューコンテンツを構築（要約 or 最初のメッセージ）
+  Widget _buildPreviewContent(ThemeData theme) {
+    // AI要約があれば要約を表示
+    if (memo.isSummaryGenerated &&
+        memo.summary != null &&
+        memo.summary!.isNotEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // AI生成バッジ
+          Row(
+            children: [
+              Icon(
+                Icons.auto_awesome,
+                size: 12,
+                color: theme.colorScheme.primary.withValues(alpha: 0.7),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                'AI Summary',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.7),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Expanded(
+            child: Text(
+              memo.summary!,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.textTheme.bodyMedium?.color?.withValues(
+                  alpha: 0.8,
+                ),
+              ),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      );
+    }
+
+    // 従来の最初のメッセージ表示
+    return Text(
+      memo.messages.isNotEmpty ? memo.messages.first.content : '',
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.textTheme.bodyMedium?.color?.withValues(
+          alpha: 0.7,
+        ),
+      ),
+      maxLines: 4,
+      overflow: TextOverflow.ellipsis,
+    );
   }
 
   Widget _buildHeader(BuildContext context, ThemeData theme) {

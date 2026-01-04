@@ -19,7 +19,7 @@ class SynapseDatabase extends _$SynapseDatabase {
   SynapseDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -31,6 +31,15 @@ class SynapseDatabase extends _$SynapseDatabase {
         // Add FlashbackCards and ReviewLogs tables
         await m.createTable(flashbackCards);
         await m.createTable(reviewLogs);
+      }
+      if (from < 3) {
+        // Add AI summary columns to memos using raw SQL
+        await customStatement(
+          'ALTER TABLE memos ADD COLUMN is_summary_generated INTEGER NOT NULL DEFAULT 0',
+        );
+        await customStatement(
+          'ALTER TABLE memos ADD COLUMN summary_generated_at INTEGER',
+        );
       }
     },
   );
@@ -264,6 +273,8 @@ class SynapseDatabase extends _$SynapseDatabase {
       ),
       messages: messages,
       summary: row.summary,
+      isSummaryGenerated: row.isSummaryGenerated,
+      summaryGeneratedAt: row.summaryGeneratedAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       capturedAt: row.capturedAt,
@@ -298,6 +309,8 @@ class SynapseDatabase extends _$SynapseDatabase {
       title: Value(memo.title),
       messagesJson: Value(jsonEncode(messagesJson)),
       summary: Value(memo.summary),
+      isSummaryGenerated: Value(memo.isSummaryGenerated),
+      summaryGeneratedAt: Value(memo.summaryGeneratedAt),
       platform: Value(memo.source.platform.name),
       client: Value(memo.source.client.name),
       sessionId: Value(memo.source.sessionId),
@@ -312,6 +325,11 @@ class SynapseDatabase extends _$SynapseDatabase {
       isArchived: Value(memo.isArchived),
       syncStatus: Value(memo.syncStatus.name),
     );
+  }
+
+  /// Upsert (insert or update) a memo
+  Future<void> upsertMemo(AIMemo memo) async {
+    await into(memos).insertOnConflictUpdate(_memoToCompanion(memo));
   }
 
   /// Delete all memos from database
