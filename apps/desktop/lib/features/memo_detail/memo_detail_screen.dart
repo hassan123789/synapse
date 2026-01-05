@@ -10,6 +10,7 @@ import 'package:synapse_core/synapse_core.dart';
 
 import '../../providers/ai_providers.dart';
 import '../../providers/memo_providers.dart';
+import 'prompt_compression_dialog.dart';
 
 /// UI層のLogger
 final _logger = Logger.ui('MemoDetail');
@@ -100,6 +101,12 @@ class _MemoDetailScreenState extends ConsumerState<MemoDetailScreen> {
             icon: const Icon(Icons.save_alt),
             tooltip: 'Markdownでエクスポート',
             onPressed: () => _exportToMarkdown(context),
+          ),
+          // 圧縮プロンプト生成
+          IconButton(
+            icon: const Icon(Icons.compress),
+            tooltip: '他AIへ引き継ぎ用プロンプト生成',
+            onPressed: () => PromptCompressionDialog.show(context, _memo),
           ),
           // コピーボタン
           IconButton(
