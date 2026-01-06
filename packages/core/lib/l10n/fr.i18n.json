@@ -1,0 +1,288 @@
+{
+	"@@locale": "fr",
+
+	"app": {
+		"name": "Synapse",
+		"tagline": "Conversations IA, organisées",
+		"description": "Gérez intelligemment vos conversations IA avec des fonctionnalités de collecte, d'organisation et de révision automatiques."
+	},
+
+	"common": {
+		"ok": "OK",
+		"cancel": "Annuler",
+		"save": "Enregistrer",
+		"delete": "Supprimer",
+		"edit": "Modifier",
+		"close": "Fermer",
+		"copy": "Copier",
+		"share": "Partager",
+		"search": "Rechercher",
+		"settings": "Paramètres",
+		"loading": "Chargement...",
+		"error": "Erreur",
+		"retry": "Réessayer",
+		"today": "Aujourd'hui",
+		"yesterday": "Hier",
+		"messages(count)": {
+			"one": "$count message",
+			"other": "$count messages"
+		}
+	},
+
+	"emptyState": {
+		"noResults": "Aucun résultat trouvé",
+		"error": "Une erreur s'est produite",
+		"noMemos": "Pas encore de mémos",
+		"noMemosDescription": "Démarrez une conversation avec l'IA et vos mémos apparaîtront ici.",
+		"startConversation": "Démarrer une conversation"
+	},
+
+	"memoCard": {
+		"pinned": "Épinglé",
+		"aiSummary": "Résumé IA",
+		"summarized": "Résumé par IA",
+		"doubleTapHint": "Appuyez deux fois pour ouvrir"
+	},
+
+	"flashback": {
+		"forgot": "Oublié",
+		"hard": "Difficile",
+		"remember": "Je me souviens",
+		"easy": "Facile",
+		"skip": "Passer",
+		"seen": "Vu",
+		"completed": "🎉 Révision du jour terminée !",
+		"seeYouTomorrow": "À demain",
+		"review": "Réviser",
+		"rediscovery": "Redécouverte",
+		"timeCapsule": "Capsule temporelle",
+		"related": "Associé"
+	},
+
+	"settings": {
+		"title": "Paramètres",
+		"appearance": "Apparence",
+		"theme": "Thème",
+		"themeSystem": "Système",
+		"themeLight": "Clair",
+		"themeDark": "Sombre",
+		"language": "Langue",
+		"languageSystem": "Système",
+		"import": {
+			"title": "Importer",
+			"claudeImport": "Import Claude",
+			"chatgptImport": "Import ChatGPT",
+			"importedMemos": "Mémos importés",
+			"selectFileToImport": "Sélectionner un fichier à importer",
+			"importing": "Importation...",
+			"importComplete(count)": {
+				"one": "$count mémo importé",
+				"other": "$count mémos importés"
+			},
+			"noChanges": "Aucun changement",
+			"importFailed": "Échec de l'importation",
+			"importFromClaude": "Importer l'historique de chat de Claude",
+			"claudeInstructions": "[Navigateur] claude.ai → Paramètres → Confidentialité → Exporter les données\n[Bureau] En haut à gauche ☰ → Fichier → Paramètres, ou en bas à gauche compte → Paramètres",
+			"openSettingsInBrowser": "Ouvrir les paramètres dans le navigateur",
+			"selectClaudeExportFile": "Sélectionner le fichier d'export Claude"
+		},
+		"sync": {
+			"title": "Synchronisation",
+			"googleDriveSync": "Synchronisation Google Drive",
+			"autoSync": "Synchronisation automatique",
+			"lastSync": "Dernière synchronisation",
+			"syncNow": "Synchroniser maintenant"
+		},
+		"advanced": {
+			"title": "Avancé",
+			"autoStart": "Démarrer à la connexion",
+			"minimizeToTray": "Réduire dans la barre",
+			"notifications": "Notifications"
+		},
+		"about": {
+			"title": "À propos",
+			"version": "Version",
+			"privacy": "Politique de confidentialité",
+			"terms": "Conditions d'utilisation",
+			"licenses": "Licences open source"
+		}
+	},
+
+	"memoDetail": {
+		"copiedToClipboard": "Conversation copiée dans le presse-papiers",
+		"copyConversation": "Copier la conversation",
+		"originalContent": "Contenu original",
+		"preview": "Aperçu",
+		"characters(count)": "$count caractères"
+	},
+
+	"notifications": {
+		"newMemoAdded": "Nouveau mémo ajouté",
+		"syncComplete": "Synchronisation terminée",
+		"syncFailed": "Échec de la synchronisation"
+	},
+
+	"a11y": {
+		"pinButton": "Épingler",
+		"unpinButton": "Désépingler",
+		"moreOptions": "Plus d'options",
+		"closeDialog": "Fermer la boîte de dialogue",
+		"searchMemos": "Rechercher des mémos",
+		"searchHint": "Entrez des mots-clés pour rechercher des mémos",
+		"clearSearch": "Effacer la recherche"
+	},
+
+	"navigation": {
+		"today": "Aujourd'hui",
+		"all": "Tout",
+		"flashback": "Révision",
+		"discover": "Découvrir"
+	},
+
+	"sort": {
+		"updatedDesc": "Mis à jour (Plus récent)",
+		"updatedAsc": "Mis à jour (Plus ancien)",
+		"createdDesc": "Créé (Plus récent)",
+		"createdAsc": "Créé (Plus ancien)",
+		"messageCountDesc": "Messages (Plus)",
+		"messageCountAsc": "Messages (Moins)",
+		"titleAsc": "Titre (A-Z)",
+		"titleDesc": "Titre (Z-A)"
+	},
+
+	"banner": {
+		"todayFlashback": "🎯 Révision du jour",
+		"itemsRemaining(count)": {
+			"one": "$count élément",
+			"other": "$count éléments"
+		}
+	},
+
+	"import": {
+		"title": "Importer des fichiers",
+		"supportedFormats": "Formats pris en charge",
+		"synapseFormat": "Format Synapse",
+		"synapseFormatDesc": "Fichier de sauvegarde exporté depuis Synapse",
+		"markdownText": "Markdown / Texte",
+		"markdownTextDesc": "Fichier Markdown ou texte de style conversation",
+		"importFromClaude": "Importer depuis Claude",
+		"claudeBrowserInstructions": "[Navigateur] claude.ai → Paramètres → Confidentialité → Exporter les données",
+		"claudeDesktopInstructions": "[Bureau] En haut à gauche ☰ → Fichier → Paramètres → Confidentialité → Exporter les données",
+		"selectConversationsJson": "Sélectionner conversations.json",
+		"claudeExportFile": "Fichier exporté depuis Claude",
+		"importFromChatGPT": "Importer depuis ChatGPT",
+		"chatgptInstructions1": "1. chatgpt.com → En haut à gauche votre nom → Paramètres",
+		"chatgptInstructions2": "2. Contrôle des données → Exporter les données",
+		"chatgptInstructions3": "3. Extraire le ZIP de l'e-mail et sélectionner conversations.json",
+		"chatgptExportFile": "Fichier exporté depuis ChatGPT",
+		"otherFiles": "Autres fichiers",
+		"jsonMarkdownText": "Fichiers JSON, Markdown, Texte",
+		"importing": "Importation...",
+		"processingFiles(count)": {
+			"one": "Traitement de $count fichier...",
+			"other": "Traitement de $count fichiers..."
+		},
+		"savingMemos(count)": {
+			"one": "Enregistrement de $count mémo...",
+			"other": "Enregistrement de $count mémos..."
+		},
+		"importResults": "Résultats de l'importation",
+		"memosCount(count)": {
+			"one": "$count mémo",
+			"other": "$count mémos"
+		},
+		"filesWithErrors(count)": {
+			"one": "$count fichier a eu des erreurs",
+			"other": "$count fichiers ont eu des erreurs"
+		},
+		"memosImported(count)": {
+			"one": "$count mémo importé",
+			"other": "$count mémos importés"
+		},
+		"couldNotReadFile": "Impossible de lire le fichier",
+		"parseFailed": "Échec de l'analyse",
+		"error": "Erreur",
+		"importFailed": "Échec de l'importation",
+		"parsingClaude": "Analyse des données Claude...",
+		"parsingChatGPT": "Analyse des données ChatGPT...",
+		"formatSynapse": "Synapse",
+		"formatClaude": "Claude",
+		"formatChatGPT": "ChatGPT",
+		"formatMarkdown": "Markdown",
+		"formatText": "Texte",
+		"formatUnknown": "Inconnu"
+	},
+
+	"webSettings": {
+		"googleDriveSync": "Synchronisation Google Drive",
+		"loggedInAs": "Connecté en tant que $email",
+		"notConnected": "Non connecté",
+		"checking": "Vérification...",
+		"logout": "Déconnexion",
+		"autoSync": "Synchronisation automatique",
+		"autoSyncDesc": "Synchroniser automatiquement lors des modifications",
+		"syncNow": "Synchroniser maintenant",
+		"manualSync": "Exécuter la synchronisation manuellement",
+		"lastSync": "Dernière synchronisation",
+		"lastSyncTime": "Dernière synchronisation : $time",
+		"syncComplete": "Synchronisation terminée",
+		"syncError": "Erreur de synchronisation",
+		"syncing": "Synchronisation...",
+		"justNow": "À l'instant",
+		"minutesAgo(count)": {
+			"one": "Il y a $count minute",
+			"other": "Il y a $count minutes"
+		},
+		"hoursAgo(count)": {
+			"one": "Il y a $count heure",
+			"other": "Il y a $count heures"
+		},
+		"dataManagement": "Données",
+		"exportData": "Exporter les données",
+		"exportDataDesc": "Exporter tous les mémos au format JSON",
+		"deleteAllData": "Supprimer toutes les données",
+		"deleteAllDataTitle": "Supprimer toutes les données",
+		"deleteAllDataDesc": "Cette action est irréversible",
+		"deleteAllDataConfirm": "Cette action est irréversible. Êtes-vous sûr de vouloir supprimer toutes les données ?",
+		"memosExported(count)": {
+			"one": "$count mémo exporté",
+			"other": "$count mémos exportés"
+		},
+		"exportFailed": "Échec de l'exportation : $error",
+		"memosDeleted(count)": {
+			"one": "$count mémo supprimé",
+			"other": "$count mémos supprimés"
+		},
+		"deleteFailed": "Échec de la suppression : $error",
+		"appInfo": "À propos",
+		"version": "Version",
+		"privacyPolicy": "Politique de confidentialité",
+		"privacyPolicyDesc": "À propos du traitement des données personnelles",
+		"termsOfService": "Conditions d'utilisation",
+		"openSourceLicenses": "Licences open source",
+		"viewLogs": "Voir les journaux",
+		"viewLogsDesc": "Vérifier les journaux de fonctionnement de l'app",
+		"github": "GitHub",
+		"logViewer": "Visionneuse de journaux",
+		"refresh": "Actualiser",
+		"clearLogs": "Effacer les journaux",
+		"logsCleared": "Journaux effacés",
+		"level": "Niveau",
+		"levelAll": "Tout",
+		"category": "Catégorie",
+		"categoryAll": "Tout",
+		"searchPlaceholder": "Rechercher...",
+		"entries(count)": {
+			"one": "$count entrée",
+			"other": "$count entrées"
+		},
+		"noLogs": "Aucun journal",
+		"message": "Message",
+		"data": "Données",
+		"errorLabel": "Erreur",
+		"systemMode": "Suit les paramètres système",
+		"lightMode": "Mode clair",
+		"darkMode": "Mode sombre",
+		"dateFormat": "$day/$month $hour:$minute"
+	}
+}

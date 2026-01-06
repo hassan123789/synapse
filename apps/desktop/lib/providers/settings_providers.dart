@@ -39,3 +39,64 @@ class ThemeModeNotifier extends AsyncNotifier<ThemeMode> {
 final themeModeProvider = AsyncNotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
 );
+
+/// Locale provider - null means use system locale
+class LocaleNotifier extends AsyncNotifier<AppLocale?> {
+  static const _key = 'app_locale';
+
+  @override
+  Future<AppLocale?> build() async {
+    final prefs = await ref.watch(sharedPreferencesProvider.future);
+    final value = prefs.getString(_key);
+    _logger.debug('Loading locale', data: {'value': value});
+    if (value == null) return null; // System locale
+    // Find matching AppLocale
+    for (final locale in AppLocale.values) {
+      if (locale.name == value) {
+        return locale;
+      }
+    }
+    return null;
+  }
+
+  Future<void> setLocale(AppLocale? locale) async {
+    _logger.info('Setting locale', data: {'locale': locale?.name ?? 'system'});
+    final prefs = await ref.read(sharedPreferencesProvider.future);
+    if (locale == null) {
+      await prefs.remove(_key);
+    } else {
+      await prefs.setString(_key, locale.name);
+    }
+    state = AsyncData(locale);
+
+    // Update slang locale
+    if (locale != null) {
+      LocaleSettings.instance.setLocale(locale);
+    } else {
+      // Reset to device locale
+      LocaleSettings.instance.useDeviceLocale();
+    }
+  }
+}
+
+final localeProvider = AsyncNotifierProvider<LocaleNotifier, AppLocale?>(
+  LocaleNotifier.new,
+);
+
+/// Helper extension for AppLocale display names
+extension AppLocaleDisplayName on AppLocale {
+  String get displayName => switch (this) {
+    AppLocale.en => 'English',
+    AppLocale.ja => '日本語',
+    AppLocale.zhCn => '简体中文',
+    AppLocale.zhTw => '繁體中文',
+    AppLocale.ko => '한국어',
+    AppLocale.es => 'Español',
+    AppLocale.fr => 'Français',
+    AppLocale.de => 'Deutsch',
+    AppLocale.pt => 'Português',
+    AppLocale.it => 'Italiano',
+    AppLocale.ru => 'Русский',
+    AppLocale.ar => 'العربية',
+  };
+}

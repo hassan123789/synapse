@@ -1,0 +1,288 @@
+{
+	"@@locale": "de",
+
+	"app": {
+		"name": "Synapse",
+		"tagline": "KI-Gespräche, organisiert",
+		"description": "Verwalten Sie Ihre KI-Gespräche intelligent mit automatischer Erfassung, Organisation und Überprüfungsfunktionen."
+	},
+
+	"common": {
+		"ok": "OK",
+		"cancel": "Abbrechen",
+		"save": "Speichern",
+		"delete": "Löschen",
+		"edit": "Bearbeiten",
+		"close": "Schließen",
+		"copy": "Kopieren",
+		"share": "Teilen",
+		"search": "Suchen",
+		"settings": "Einstellungen",
+		"loading": "Laden...",
+		"error": "Fehler",
+		"retry": "Wiederholen",
+		"today": "Heute",
+		"yesterday": "Gestern",
+		"messages(count)": {
+			"one": "$count Nachricht",
+			"other": "$count Nachrichten"
+		}
+	},
+
+	"emptyState": {
+		"noResults": "Keine Ergebnisse gefunden",
+		"error": "Ein Fehler ist aufgetreten",
+		"noMemos": "Noch keine Memos",
+		"noMemosDescription": "Starten Sie ein Gespräch mit KI, und Ihre Memos werden hier angezeigt.",
+		"startConversation": "Gespräch starten"
+	},
+
+	"memoCard": {
+		"pinned": "Angeheftet",
+		"aiSummary": "KI-Zusammenfassung",
+		"summarized": "KI-zusammengefasst",
+		"doubleTapHint": "Doppeltippen zum Öffnen"
+	},
+
+	"flashback": {
+		"forgot": "Vergessen",
+		"hard": "Schwer",
+		"remember": "Erinnern",
+		"easy": "Leicht",
+		"skip": "Überspringen",
+		"seen": "Gesehen",
+		"completed": "🎉 Heutiger Rückblick abgeschlossen!",
+		"seeYouTomorrow": "Bis morgen",
+		"review": "Überprüfen",
+		"rediscovery": "Wiederentdeckung",
+		"timeCapsule": "Zeitkapsel",
+		"related": "Verwandt"
+	},
+
+	"settings": {
+		"title": "Einstellungen",
+		"appearance": "Darstellung",
+		"theme": "Design",
+		"themeSystem": "System",
+		"themeLight": "Hell",
+		"themeDark": "Dunkel",
+		"language": "Sprache",
+		"languageSystem": "System",
+		"import": {
+			"title": "Importieren",
+			"claudeImport": "Claude-Import",
+			"chatgptImport": "ChatGPT-Import",
+			"importedMemos": "Importierte Memos",
+			"selectFileToImport": "Datei zum Importieren auswählen",
+			"importing": "Importieren...",
+			"importComplete(count)": {
+				"one": "$count Memo importiert",
+				"other": "$count Memos importiert"
+			},
+			"noChanges": "Keine Änderungen",
+			"importFailed": "Import fehlgeschlagen",
+			"importFromClaude": "Chatverlauf von Claude importieren",
+			"claudeInstructions": "[Browser] claude.ai → Einstellungen → Datenschutz → Daten exportieren\n[Desktop] Oben links ☰ → Datei → Einstellungen, oder unten links Konto → Einstellungen",
+			"openSettingsInBrowser": "Einstellungen im Browser öffnen",
+			"selectClaudeExportFile": "Claude-Exportdatei auswählen"
+		},
+		"sync": {
+			"title": "Synchronisierung",
+			"googleDriveSync": "Google Drive-Synchronisierung",
+			"autoSync": "Automatische Synchronisierung",
+			"lastSync": "Zuletzt synchronisiert",
+			"syncNow": "Jetzt synchronisieren"
+		},
+		"advanced": {
+			"title": "Erweitert",
+			"autoStart": "Bei Anmeldung starten",
+			"minimizeToTray": "In Taskleiste minimieren",
+			"notifications": "Benachrichtigungen"
+		},
+		"about": {
+			"title": "Über",
+			"version": "Version",
+			"privacy": "Datenschutzrichtlinie",
+			"terms": "Nutzungsbedingungen",
+			"licenses": "Open-Source-Lizenzen"
+		}
+	},
+
+	"memoDetail": {
+		"copiedToClipboard": "Gespräch in Zwischenablage kopiert",
+		"copyConversation": "Gespräch kopieren",
+		"originalContent": "Originalinhalt",
+		"preview": "Vorschau",
+		"characters(count)": "$count Zeichen"
+	},
+
+	"notifications": {
+		"newMemoAdded": "Neues Memo hinzugefügt",
+		"syncComplete": "Synchronisierung abgeschlossen",
+		"syncFailed": "Synchronisierung fehlgeschlagen"
+	},
+
+	"a11y": {
+		"pinButton": "Anheften",
+		"unpinButton": "Lösen",
+		"moreOptions": "Weitere Optionen",
+		"closeDialog": "Dialog schließen",
+		"searchMemos": "Memos suchen",
+		"searchHint": "Stichwörter eingeben, um Memos zu suchen",
+		"clearSearch": "Suche löschen"
+	},
+
+	"navigation": {
+		"today": "Heute",
+		"all": "Alle",
+		"flashback": "Rückblick",
+		"discover": "Entdecken"
+	},
+
+	"sort": {
+		"updatedDesc": "Aktualisiert (Neueste)",
+		"updatedAsc": "Aktualisiert (Älteste)",
+		"createdDesc": "Erstellt (Neueste)",
+		"createdAsc": "Erstellt (Älteste)",
+		"messageCountDesc": "Nachrichten (Meiste)",
+		"messageCountAsc": "Nachrichten (Wenigste)",
+		"titleAsc": "Titel (A-Z)",
+		"titleDesc": "Titel (Z-A)"
+	},
+
+	"banner": {
+		"todayFlashback": "🎯 Heutiger Rückblick",
+		"itemsRemaining(count)": {
+			"one": "$count Element",
+			"other": "$count Elemente"
+		}
+	},
+
+	"import": {
+		"title": "Dateien importieren",
+		"supportedFormats": "Unterstützte Formate",
+		"synapseFormat": "Synapse-Format",
+		"synapseFormatDesc": "Von Synapse exportierte Sicherungsdatei",
+		"markdownText": "Markdown / Text",
+		"markdownTextDesc": "Gesprächsartige Markdown- oder Textdatei",
+		"importFromClaude": "Von Claude importieren",
+		"claudeBrowserInstructions": "[Browser] claude.ai → Einstellungen → Datenschutz → Daten exportieren",
+		"claudeDesktopInstructions": "[Desktop] Oben links ☰ → Datei → Einstellungen → Datenschutz → Daten exportieren",
+		"selectConversationsJson": "conversations.json auswählen",
+		"claudeExportFile": "Von Claude exportierte Datei",
+		"importFromChatGPT": "Von ChatGPT importieren",
+		"chatgptInstructions1": "1. chatgpt.com → Oben links Ihr Name → Einstellungen",
+		"chatgptInstructions2": "2. Datensteuerung → Daten exportieren",
+		"chatgptInstructions3": "3. ZIP aus E-Mail entpacken und conversations.json auswählen",
+		"chatgptExportFile": "Von ChatGPT exportierte Datei",
+		"otherFiles": "Andere Dateien",
+		"jsonMarkdownText": "JSON-, Markdown-, Text-Dateien",
+		"importing": "Importieren...",
+		"processingFiles(count)": {
+			"one": "$count Datei wird verarbeitet...",
+			"other": "$count Dateien werden verarbeitet..."
+		},
+		"savingMemos(count)": {
+			"one": "$count Memo wird gespeichert...",
+			"other": "$count Memos werden gespeichert..."
+		},
+		"importResults": "Importergebnisse",
+		"memosCount(count)": {
+			"one": "$count Memo",
+			"other": "$count Memos"
+		},
+		"filesWithErrors(count)": {
+			"one": "$count Datei hatte Fehler",
+			"other": "$count Dateien hatten Fehler"
+		},
+		"memosImported(count)": {
+			"one": "$count Memo importiert",
+			"other": "$count Memos importiert"
+		},
+		"couldNotReadFile": "Datei konnte nicht gelesen werden",
+		"parseFailed": "Analyse fehlgeschlagen",
+		"error": "Fehler",
+		"importFailed": "Import fehlgeschlagen",
+		"parsingClaude": "Claude-Daten werden analysiert...",
+		"parsingChatGPT": "ChatGPT-Daten werden analysiert...",
+		"formatSynapse": "Synapse",
+		"formatClaude": "Claude",
+		"formatChatGPT": "ChatGPT",
+		"formatMarkdown": "Markdown",
+		"formatText": "Text",
+		"formatUnknown": "Unbekannt"
+	},
+
+	"webSettings": {
+		"googleDriveSync": "Google Drive-Synchronisierung",
+		"loggedInAs": "Angemeldet als $email",
+		"notConnected": "Nicht verbunden",
+		"checking": "Wird überprüft...",
+		"logout": "Abmelden",
+		"autoSync": "Automatische Synchronisierung",
+		"autoSyncDesc": "Automatisch synchronisieren bei Änderungen",
+		"syncNow": "Jetzt synchronisieren",
+		"manualSync": "Synchronisierung manuell ausführen",
+		"lastSync": "Zuletzt synchronisiert",
+		"lastSyncTime": "Zuletzt synchronisiert: $time",
+		"syncComplete": "Synchronisierung abgeschlossen",
+		"syncError": "Synchronisierungsfehler",
+		"syncing": "Synchronisieren...",
+		"justNow": "Gerade eben",
+		"minutesAgo(count)": {
+			"one": "Vor $count Minute",
+			"other": "Vor $count Minuten"
+		},
+		"hoursAgo(count)": {
+			"one": "Vor $count Stunde",
+			"other": "Vor $count Stunden"
+		},
+		"dataManagement": "Daten",
+		"exportData": "Daten exportieren",
+		"exportDataDesc": "Alle Memos als JSON exportieren",
+		"deleteAllData": "Alle Daten löschen",
+		"deleteAllDataTitle": "Alle Daten löschen",
+		"deleteAllDataDesc": "Diese Aktion kann nicht rückgängig gemacht werden",
+		"deleteAllDataConfirm": "Diese Aktion kann nicht rückgängig gemacht werden. Sind Sie sicher, dass Sie alle Daten löschen möchten?",
+		"memosExported(count)": {
+			"one": "$count Memo exportiert",
+			"other": "$count Memos exportiert"
+		},
+		"exportFailed": "Export fehlgeschlagen: $error",
+		"memosDeleted(count)": {
+			"one": "$count Memo gelöscht",
+			"other": "$count Memos gelöscht"
+		},
+		"deleteFailed": "Löschen fehlgeschlagen: $error",
+		"appInfo": "Über",
+		"version": "Version",
+		"privacyPolicy": "Datenschutzrichtlinie",
+		"privacyPolicyDesc": "Über die Verarbeitung personenbezogener Daten",
+		"termsOfService": "Nutzungsbedingungen",
+		"openSourceLicenses": "Open-Source-Lizenzen",
+		"viewLogs": "Protokolle anzeigen",
+		"viewLogsDesc": "App-Betriebsprotokolle überprüfen",
+		"github": "GitHub",
+		"logViewer": "Protokollansicht",
+		"refresh": "Aktualisieren",
+		"clearLogs": "Protokolle löschen",
+		"logsCleared": "Protokolle gelöscht",
+		"level": "Stufe",
+		"levelAll": "Alle",
+		"category": "Kategorie",
+		"categoryAll": "Alle",
+		"searchPlaceholder": "Suchen...",
+		"entries(count)": {
+			"one": "$count Eintrag",
+			"other": "$count Einträge"
+		},
+		"noLogs": "Keine Protokolle",
+		"message": "Nachricht",
+		"data": "Daten",
+		"errorLabel": "Fehler",
+		"systemMode": "Folgt Systemeinstellungen",
+		"lightMode": "Heller Modus",
+		"darkMode": "Dunkler Modus",
+		"dateFormat": "$day.$month $hour:$minute"
+	}
+}

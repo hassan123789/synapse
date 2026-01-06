@@ -1,0 +1,340 @@
+{
+	"@@locale": "ar",
+
+	"app": {
+		"name": "Synapse",
+		"tagline": "محادثات الذكاء الاصطناعي، منظمة",
+		"description": "أدر محادثات الذكاء الاصطناعي بذكاء مع ميزات الجمع والتنظيم والمراجعة التلقائية."
+	},
+
+	"common": {
+		"ok": "موافق",
+		"cancel": "إلغاء",
+		"save": "حفظ",
+		"delete": "حذف",
+		"edit": "تعديل",
+		"close": "إغلاق",
+		"copy": "نسخ",
+		"share": "مشاركة",
+		"search": "بحث",
+		"settings": "الإعدادات",
+		"loading": "جارٍ التحميل...",
+		"error": "خطأ",
+		"retry": "إعادة المحاولة",
+		"today": "اليوم",
+		"yesterday": "أمس",
+		"messages(count)": {
+			"zero": "لا توجد رسائل",
+			"one": "رسالة واحدة",
+			"two": "رسالتان",
+			"few": "$count رسائل",
+			"many": "$count رسالة",
+			"other": "$count رسالة"
+		}
+	},
+
+	"emptyState": {
+		"noResults": "لم يتم العثور على نتائج",
+		"error": "حدث خطأ",
+		"noMemos": "لا توجد مذكرات بعد",
+		"noMemosDescription": "ابدأ محادثة مع الذكاء الاصطناعي، وستظهر مذكراتك هنا.",
+		"startConversation": "ابدأ محادثة"
+	},
+
+	"memoCard": {
+		"pinned": "مثبت",
+		"aiSummary": "ملخص الذكاء الاصطناعي",
+		"summarized": "ملخص بواسطة AI",
+		"doubleTapHint": "انقر مرتين للفتح"
+	},
+
+	"flashback": {
+		"forgot": "نسيت",
+		"hard": "صعب",
+		"remember": "أتذكر",
+		"easy": "سهل",
+		"skip": "تخطي",
+		"seen": "تمت المشاهدة",
+		"completed": "🎉 اكتملت مراجعة اليوم!",
+		"seeYouTomorrow": "نراك غداً",
+		"review": "مراجعة",
+		"rediscovery": "إعادة اكتشاف",
+		"timeCapsule": "كبسولة الزمن",
+		"related": "ذو صلة"
+	},
+
+	"settings": {
+		"title": "الإعدادات",
+		"appearance": "المظهر",
+		"theme": "السمة",
+		"themeSystem": "النظام",
+		"themeLight": "فاتح",
+		"themeDark": "داكن",
+		"language": "اللغة",
+		"languageSystem": "النظام",
+		"import": {
+			"title": "استيراد",
+			"claudeImport": "استيراد Claude",
+			"chatgptImport": "استيراد ChatGPT",
+			"importedMemos": "المذكرات المستوردة",
+			"selectFileToImport": "اختر ملفاً للاستيراد",
+			"importing": "جارٍ الاستيراد...",
+			"importComplete(count)": {
+				"zero": "لم يتم استيراد أي مذكرة",
+				"one": "تم استيراد مذكرة واحدة",
+				"two": "تم استيراد مذكرتان",
+				"few": "تم استيراد $count مذكرات",
+				"many": "تم استيراد $count مذكرة",
+				"other": "تم استيراد $count مذكرة"
+			},
+			"noChanges": "لا توجد تغييرات",
+			"importFailed": "فشل الاستيراد",
+			"importFromClaude": "استيراد سجل المحادثات من Claude",
+			"claudeInstructions": "[المتصفح] claude.ai → الإعدادات → الخصوصية → تصدير البيانات\n[سطح المكتب] أعلى اليسار ☰ → ملف → الإعدادات، أو أسفل اليسار الحساب → الإعدادات",
+			"openSettingsInBrowser": "فتح الإعدادات في المتصفح",
+			"selectClaudeExportFile": "اختر ملف تصدير Claude"
+		},
+		"sync": {
+			"title": "المزامنة",
+			"googleDriveSync": "مزامنة Google Drive",
+			"autoSync": "مزامنة تلقائية",
+			"lastSync": "آخر مزامنة",
+			"syncNow": "مزامنة الآن"
+		},
+		"advanced": {
+			"title": "متقدم",
+			"autoStart": "البدء عند تسجيل الدخول",
+			"minimizeToTray": "تصغير إلى شريط المهام",
+			"notifications": "الإشعارات"
+		},
+		"about": {
+			"title": "حول",
+			"version": "الإصدار",
+			"privacy": "سياسة الخصوصية",
+			"terms": "شروط الخدمة",
+			"licenses": "تراخيص المصدر المفتوح"
+		}
+	},
+
+	"memoDetail": {
+		"copiedToClipboard": "تم نسخ المحادثة إلى الحافظة",
+		"copyConversation": "نسخ المحادثة",
+		"originalContent": "المحتوى الأصلي",
+		"preview": "معاينة",
+		"characters(count)": "$count حرف"
+	},
+
+	"notifications": {
+		"newMemoAdded": "تمت إضافة مذكرة جديدة",
+		"syncComplete": "اكتملت المزامنة",
+		"syncFailed": "فشلت المزامنة"
+	},
+
+	"a11y": {
+		"pinButton": "تثبيت",
+		"unpinButton": "إلغاء التثبيت",
+		"moreOptions": "المزيد من الخيارات",
+		"closeDialog": "إغلاق مربع الحوار",
+		"searchMemos": "البحث في المذكرات",
+		"searchHint": "أدخل كلمات مفتاحية للبحث في المذكرات",
+		"clearSearch": "مسح البحث"
+	},
+
+	"navigation": {
+		"today": "اليوم",
+		"all": "الكل",
+		"flashback": "مراجعة",
+		"discover": "اكتشف"
+	},
+
+	"sort": {
+		"updatedDesc": "التحديث (الأحدث)",
+		"updatedAsc": "التحديث (الأقدم)",
+		"createdDesc": "الإنشاء (الأحدث)",
+		"createdAsc": "الإنشاء (الأقدم)",
+		"messageCountDesc": "الرسائل (الأكثر)",
+		"messageCountAsc": "الرسائل (الأقل)",
+		"titleAsc": "العنوان (أ-ي)",
+		"titleDesc": "العنوان (ي-أ)"
+	},
+
+	"banner": {
+		"todayFlashback": "🎯 مراجعة اليوم",
+		"itemsRemaining(count)": {
+			"zero": "لا توجد عناصر",
+			"one": "عنصر واحد",
+			"two": "عنصران",
+			"few": "$count عناصر",
+			"many": "$count عنصر",
+			"other": "$count عنصر"
+		}
+	},
+
+	"import": {
+		"title": "استيراد الملفات",
+		"supportedFormats": "الصيغ المدعومة",
+		"synapseFormat": "صيغة Synapse",
+		"synapseFormatDesc": "ملف نسخة احتياطية مصدّر من Synapse",
+		"markdownText": "Markdown / نص",
+		"markdownTextDesc": "ملف Markdown أو نص بنمط المحادثة",
+		"importFromClaude": "استيراد من Claude",
+		"claudeBrowserInstructions": "[المتصفح] claude.ai → الإعدادات → الخصوصية → تصدير البيانات",
+		"claudeDesktopInstructions": "[سطح المكتب] أعلى اليسار ☰ → ملف → الإعدادات → الخصوصية → تصدير البيانات",
+		"selectConversationsJson": "اختر conversations.json",
+		"claudeExportFile": "ملف مصدّر من Claude",
+		"importFromChatGPT": "استيراد من ChatGPT",
+		"chatgptInstructions1": "1. chatgpt.com → أعلى اليسار اسمك → الإعدادات",
+		"chatgptInstructions2": "2. التحكم في البيانات → تصدير البيانات",
+		"chatgptInstructions3": "3. فك ضغط ZIP من البريد الإلكتروني واختر conversations.json",
+		"chatgptExportFile": "ملف مصدّر من ChatGPT",
+		"otherFiles": "ملفات أخرى",
+		"jsonMarkdownText": "ملفات JSON, Markdown, نص",
+		"importing": "جارٍ الاستيراد...",
+		"processingFiles(count)": {
+			"zero": "لا توجد ملفات للمعالجة",
+			"one": "جارٍ معالجة ملف واحد...",
+			"two": "جارٍ معالجة ملفين...",
+			"few": "جارٍ معالجة $count ملفات...",
+			"many": "جارٍ معالجة $count ملف...",
+			"other": "جارٍ معالجة $count ملف..."
+		},
+		"savingMemos(count)": {
+			"zero": "لا توجد مذكرات للحفظ",
+			"one": "جارٍ حفظ مذكرة واحدة...",
+			"two": "جارٍ حفظ مذكرتين...",
+			"few": "جارٍ حفظ $count مذكرات...",
+			"many": "جارٍ حفظ $count مذكرة...",
+			"other": "جارٍ حفظ $count مذكرة..."
+		},
+		"importResults": "نتائج الاستيراد",
+		"memosCount(count)": {
+			"zero": "لا توجد مذكرات",
+			"one": "مذكرة واحدة",
+			"two": "مذكرتان",
+			"few": "$count مذكرات",
+			"many": "$count مذكرة",
+			"other": "$count مذكرة"
+		},
+		"filesWithErrors(count)": {
+			"zero": "لا توجد ملفات بها أخطاء",
+			"one": "ملف واحد به أخطاء",
+			"two": "ملفان بهما أخطاء",
+			"few": "$count ملفات بها أخطاء",
+			"many": "$count ملف به أخطاء",
+			"other": "$count ملف به أخطاء"
+		},
+		"memosImported(count)": {
+			"zero": "لم يتم استيراد أي مذكرة",
+			"one": "تم استيراد مذكرة واحدة",
+			"two": "تم استيراد مذكرتان",
+			"few": "تم استيراد $count مذكرات",
+			"many": "تم استيراد $count مذكرة",
+			"other": "تم استيراد $count مذكرة"
+		},
+		"couldNotReadFile": "تعذر قراءة الملف",
+		"parseFailed": "فشل التحليل",
+		"error": "خطأ",
+		"importFailed": "فشل الاستيراد",
+		"parsingClaude": "جارٍ تحليل بيانات Claude...",
+		"parsingChatGPT": "جارٍ تحليل بيانات ChatGPT...",
+		"formatSynapse": "Synapse",
+		"formatClaude": "Claude",
+		"formatChatGPT": "ChatGPT",
+		"formatMarkdown": "Markdown",
+		"formatText": "نص",
+		"formatUnknown": "غير معروف"
+	},
+
+	"webSettings": {
+		"googleDriveSync": "مزامنة Google Drive",
+		"loggedInAs": "تم تسجيل الدخول كـ $email",
+		"notConnected": "غير متصل",
+		"checking": "جارٍ التحقق...",
+		"logout": "تسجيل الخروج",
+		"autoSync": "مزامنة تلقائية",
+		"autoSyncDesc": "مزامنة تلقائياً عند حدوث تغييرات",
+		"syncNow": "مزامنة الآن",
+		"manualSync": "تشغيل المزامنة يدوياً",
+		"lastSync": "آخر مزامنة",
+		"lastSyncTime": "آخر مزامنة: $time",
+		"syncComplete": "اكتملت المزامنة",
+		"syncError": "خطأ في المزامنة",
+		"syncing": "جارٍ المزامنة...",
+		"justNow": "الآن",
+		"minutesAgo(count)": {
+			"zero": "الآن",
+			"one": "منذ دقيقة",
+			"two": "منذ دقيقتين",
+			"few": "منذ $count دقائق",
+			"many": "منذ $count دقيقة",
+			"other": "منذ $count دقيقة"
+		},
+		"hoursAgo(count)": {
+			"zero": "الآن",
+			"one": "منذ ساعة",
+			"two": "منذ ساعتين",
+			"few": "منذ $count ساعات",
+			"many": "منذ $count ساعة",
+			"other": "منذ $count ساعة"
+		},
+		"dataManagement": "البيانات",
+		"exportData": "تصدير البيانات",
+		"exportDataDesc": "تصدير جميع المذكرات كـ JSON",
+		"deleteAllData": "حذف جميع البيانات",
+		"deleteAllDataTitle": "حذف جميع البيانات",
+		"deleteAllDataDesc": "لا يمكن التراجع عن هذا الإجراء",
+		"deleteAllDataConfirm": "لا يمكن التراجع عن هذا الإجراء. هل أنت متأكد أنك تريد حذف جميع البيانات؟",
+		"memosExported(count)": {
+			"zero": "لم يتم تصدير أي مذكرة",
+			"one": "تم تصدير مذكرة واحدة",
+			"two": "تم تصدير مذكرتان",
+			"few": "تم تصدير $count مذكرات",
+			"many": "تم تصدير $count مذكرة",
+			"other": "تم تصدير $count مذكرة"
+		},
+		"exportFailed": "فشل التصدير: $error",
+		"memosDeleted(count)": {
+			"zero": "لم يتم حذف أي مذكرة",
+			"one": "تم حذف مذكرة واحدة",
+			"two": "تم حذف مذكرتان",
+			"few": "تم حذف $count مذكرات",
+			"many": "تم حذف $count مذكرة",
+			"other": "تم حذف $count مذكرة"
+		},
+		"deleteFailed": "فشل الحذف: $error",
+		"appInfo": "حول",
+		"version": "الإصدار",
+		"privacyPolicy": "سياسة الخصوصية",
+		"privacyPolicyDesc": "حول معالجة البيانات الشخصية",
+		"termsOfService": "شروط الخدمة",
+		"openSourceLicenses": "تراخيص المصدر المفتوح",
+		"viewLogs": "عرض السجلات",
+		"viewLogsDesc": "التحقق من سجلات تشغيل التطبيق",
+		"github": "GitHub",
+		"logViewer": "عارض السجلات",
+		"refresh": "تحديث",
+		"clearLogs": "مسح السجلات",
+		"logsCleared": "تم مسح السجلات",
+		"level": "المستوى",
+		"levelAll": "الكل",
+		"category": "الفئة",
+		"categoryAll": "الكل",
+		"searchPlaceholder": "بحث...",
+		"entries(count)": {
+			"zero": "لا توجد إدخالات",
+			"one": "إدخال واحد",
+			"two": "إدخالان",
+			"few": "$count إدخالات",
+			"many": "$count إدخال",
+			"other": "$count إدخال"
+		},
+		"noLogs": "لا توجد سجلات",
+		"message": "رسالة",
+		"data": "بيانات",
+		"errorLabel": "خطأ",
+		"systemMode": "يتبع إعدادات النظام",
+		"lightMode": "الوضع الفاتح",
+		"darkMode": "الوضع الداكن",
+		"dateFormat": "$day/$month $hour:$minute"
+	}
+}

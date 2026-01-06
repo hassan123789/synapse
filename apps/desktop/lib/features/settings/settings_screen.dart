@@ -9,6 +9,7 @@ import '../../data/database/database.dart';
 import '../../providers/ai_providers.dart';
 import '../../providers/import_providers.dart';
 import '../../providers/memo_providers.dart';
+import '../../providers/settings_providers.dart';
 import '../../providers/sync_providers.dart';
 import '../../services/auto_start_service.dart';
 import '../../services/google_auth_service.dart';
@@ -79,10 +80,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('設定'), centerTitle: false),
+      appBar: AppBar(title: Text(t.settings.title), centerTitle: false),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // Appearance Section (Theme & Language)
+          _buildSectionHeader(context, t.settings.appearance, Icons.palette),
+          const SizedBox(height: 8),
+          const _AppearanceSection(),
+
+          const SizedBox(height: 24),
+
           // Startup Section
           _buildSectionHeader(context, 'スタートアップ', Icons.power_settings_new),
           const SizedBox(height: 8),
@@ -1987,5 +1995,93 @@ class _AISummarizationSectionState
         setState(() => _isSummarizing = false);
       }
     }
+  }
+}
+
+/// 外観設定セクション（テーマ＆言語）
+class _AppearanceSection extends ConsumerWidget {
+  const _AppearanceSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeModeAsync = ref.watch(themeModeProvider);
+    final localeAsync = ref.watch(localeProvider);
+
+    final themeMode = themeModeAsync.value ?? ThemeMode.system;
+    final currentLocale = localeAsync.value;
+
+    return Card(
+      child: Column(
+        children: [
+          // Theme selector
+          ListTile(
+            leading: const Icon(Icons.brightness_6),
+            title: Text(t.settings.theme),
+            trailing: SegmentedButton<ThemeMode>(
+              segments: [
+                ButtonSegment(
+                  value: ThemeMode.system,
+                  icon: const Icon(Icons.brightness_auto, size: 18),
+                  tooltip: t.settings.themeSystem,
+                ),
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  icon: const Icon(Icons.light_mode, size: 18),
+                  tooltip: t.settings.themeLight,
+                ),
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  icon: const Icon(Icons.dark_mode, size: 18),
+                  tooltip: t.settings.themeDark,
+                ),
+              ],
+              selected: {themeMode},
+              onSelectionChanged: (selection) {
+                ref
+                    .read(themeModeProvider.notifier)
+                    .setThemeMode(selection.first);
+              },
+              showSelectedIcon: false,
+              style: ButtonStyle(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ),
+          const Divider(height: 1),
+          // Language selector
+          ListTile(
+            leading: const Icon(Icons.language),
+            title: Text(t.settings.language),
+            trailing: DropdownButton<AppLocale?>(
+              value: currentLocale,
+              underline: const SizedBox.shrink(),
+              items: [
+                DropdownMenuItem<AppLocale?>(
+                  value: null,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.phone_android, size: 18),
+                      const SizedBox(width: 8),
+                      Text(t.settings.languageSystem),
+                    ],
+                  ),
+                ),
+                ...AppLocale.values.map(
+                  (locale) => DropdownMenuItem<AppLocale?>(
+                    value: locale,
+                    child: Text(locale.displayName),
+                  ),
+                ),
+              ],
+              onChanged: (locale) {
+                ref.read(localeProvider.notifier).setLocale(locale);
+              },
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -28,7 +28,7 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           // 外観設定
           _SectionHeader(title: t.settings.appearance),
-          const _ThemeModeTile(),
+          const _AppearanceSection(),
           const Divider(height: 32),
 
           // 同期設定
@@ -69,67 +69,122 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-/// テーマモード設定
-class _ThemeModeTile extends ConsumerWidget {
-  const _ThemeModeTile();
+/// 外観設定（テーマ + 言語）
+class _AppearanceSection extends ConsumerWidget {
+  const _AppearanceSection();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeModeAsync = ref.watch(themeModeProvider);
+    final localeAsync = ref.watch(localeProvider);
+    final theme = Theme.of(context);
 
-    return themeModeAsync.when(
-      data: (themeMode) => Card(
-        child: ListTile(
-          leading: const Icon(Icons.palette_outlined),
-          title: Text(t.settings.theme),
-          subtitle: Text(_getThemeModeLabel(themeMode)),
-          trailing: DropdownButton<ThemeMode>(
-            value: themeMode,
-            underline: const SizedBox(),
-            onChanged: (mode) {
-              if (mode != null) {
-                ref.read(themeModeProvider.notifier).setThemeMode(mode);
-              }
-            },
-            items: [
-              DropdownMenuItem(
-                value: ThemeMode.system,
-                child: Text(t.settings.themeSystem),
+    return Card(
+      child: Column(
+        children: [
+          // テーマ設定
+          ListTile(
+            leading: const Icon(Icons.palette_outlined),
+            title: Text(t.settings.theme),
+            subtitle: themeModeAsync.when(
+              data: (mode) => Text(_getThemeModeLabel(mode)),
+              loading: () => Text(t.common.loading),
+              error: (_, __) => Text(t.common.error),
+            ),
+            trailing: themeModeAsync.when(
+              data: (themeMode) => SegmentedButton<ThemeMode>(
+                segments: [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    icon: const Icon(Icons.brightness_auto),
+                    label: Text(t.settings.themeSystem),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    icon: const Icon(Icons.light_mode),
+                    label: Text(t.settings.themeLight),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    icon: const Icon(Icons.dark_mode),
+                    label: Text(t.settings.themeDark),
+                  ),
+                ],
+                selected: {themeMode},
+                onSelectionChanged: (selected) {
+                  ref
+                      .read(themeModeProvider.notifier)
+                      .setThemeMode(selected.first);
+                },
               ),
-              DropdownMenuItem(
-                value: ThemeMode.light,
-                child: Text(t.settings.themeLight),
+              loading: () => const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              DropdownMenuItem(
-                value: ThemeMode.dark,
-                child: Text(t.settings.themeDark),
-              ),
-            ],
+              error: (_, __) => const SizedBox.shrink(),
+            ),
           ),
-        ),
-      ),
-      loading: () => Card(
-        child: ListTile(
-          leading: const Icon(Icons.palette_outlined),
-          title: Text(t.settings.theme),
-          subtitle: Text(t.common.loading),
-        ),
-      ),
-      error: (error, _) => Card(
-        child: ListTile(
-          leading: const Icon(Icons.palette_outlined),
-          title: Text(t.settings.theme),
-          subtitle: Text(t.common.error),
-        ),
+          const Divider(height: 1),
+          // 言語設定
+          ListTile(
+            leading: const Icon(Icons.language),
+            title: Text(t.settings.language),
+            subtitle: localeAsync.when(
+              data: (locale) =>
+                  Text(locale?.displayName ?? t.settings.languageSystem),
+              loading: () => Text(t.common.loading),
+              error: (_, __) => Text(t.common.error),
+            ),
+            trailing: localeAsync.when(
+              data: (selectedLocale) => DropdownButton<AppLocale?>(
+                value: selectedLocale,
+                underline: const SizedBox(),
+                onChanged: (locale) {
+                  ref.read(localeProvider.notifier).setLocale(locale);
+                },
+                items: [
+                  DropdownMenuItem<AppLocale?>(
+                    value: null,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.devices,
+                          size: 16,
+                          color: theme.colorScheme.onSurface.withOpacity(0.7),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(t.settings.languageSystem),
+                      ],
+                    ),
+                  ),
+                  ...AppLocale.values.map(
+                    (locale) => DropdownMenuItem<AppLocale?>(
+                      value: locale,
+                      child: Text(locale.displayName),
+                    ),
+                  ),
+                ],
+              ),
+              loading: () => const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              error: (_, __) => const SizedBox.shrink(),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   String _getThemeModeLabel(ThemeMode mode) {
     return switch (mode) {
-      ThemeMode.system => t.webSettings.systemMode,
-      ThemeMode.light => t.webSettings.lightMode,
-      ThemeMode.dark => t.webSettings.darkMode,
+      ThemeMode.system => t.settings.themeSystem,
+      ThemeMode.light => t.settings.themeLight,
+      ThemeMode.dark => t.settings.themeDark,
     };
   }
 }

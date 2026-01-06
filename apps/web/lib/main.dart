@@ -152,11 +152,31 @@ Future<void> _initializeLogging() async {
 }
 
 /// Synapse Web Application
-class SynapseWebApp extends ConsumerWidget {
+class SynapseWebApp extends ConsumerStatefulWidget {
   const SynapseWebApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SynapseWebApp> createState() => _SynapseWebAppState();
+}
+
+class _SynapseWebAppState extends ConsumerState<SynapseWebApp> {
+  @override
+  void initState() {
+    super.initState();
+    _initializeLocale();
+  }
+
+  /// Initialize locale from saved preference or use system locale
+  Future<void> _initializeLocale() async {
+    final savedLocale = await ref.read(localeProvider.future);
+    if (savedLocale != null) {
+      LocaleSettings.instance.setLocale(savedLocale);
+    }
+    // If null, TranslationProvider already uses system locale by default
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final themeModeAsync = ref.watch(themeModeProvider);
     final themeMode = themeModeAsync.value ?? ThemeMode.system;
 

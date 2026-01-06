@@ -67,6 +67,7 @@
 		"themeLight": "ライト",
 		"themeDark": "ダーク",
 		"language": "言語",
+		"languageSystem": "システム",
 		"import": {
 			"title": "インポート",
 			"claudeImport": "Claude インポート",

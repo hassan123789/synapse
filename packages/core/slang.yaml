@@ -4,6 +4,21 @@
 base_locale: en
 fallback_strategy: base_locale
 
+# Supported locales
+locales:
+  - en
+  - ja
+  - zh-CN
+  - zh-TW
+  - ko
+  - es
+  - fr
+  - de
+  - pt
+  - it
+  - ru
+  - ar
+
 input_directory: lib/l10n
 input_file_pattern: .i18n.json
 

@@ -1,0 +1,288 @@
+{
+	"@@locale": "zh-TW",
+
+	"app": {
+		"name": "Synapse",
+		"tagline": "AI對話，井然有序",
+		"description": "透過自動收集、整理和複習功能，智慧管理您的AI對話。"
+	},
+
+	"common": {
+		"ok": "確定",
+		"cancel": "取消",
+		"save": "儲存",
+		"delete": "刪除",
+		"edit": "編輯",
+		"close": "關閉",
+		"copy": "複製",
+		"share": "分享",
+		"search": "搜尋",
+		"settings": "設定",
+		"loading": "載入中...",
+		"error": "錯誤",
+		"retry": "重試",
+		"today": "今天",
+		"yesterday": "昨天",
+		"messages(count)": {
+			"one": "$count則訊息",
+			"other": "$count則訊息"
+		}
+	},
+
+	"emptyState": {
+		"noResults": "找不到結果",
+		"error": "發生錯誤",
+		"noMemos": "尚無筆記",
+		"noMemosDescription": "開始與AI對話，您的筆記將顯示在此處。",
+		"startConversation": "開始對話"
+	},
+
+	"memoCard": {
+		"pinned": "已釘選",
+		"aiSummary": "AI摘要",
+		"summarized": "AI已摘要",
+		"doubleTapHint": "點兩下開啟"
+	},
+
+	"flashback": {
+		"forgot": "忘記了",
+		"hard": "困難",
+		"remember": "記得",
+		"easy": "簡單",
+		"skip": "跳過",
+		"seen": "已查看",
+		"completed": "🎉 今日複習已完成！",
+		"seeYouTomorrow": "明天見",
+		"review": "複習",
+		"rediscovery": "重新發現",
+		"timeCapsule": "時間膠囊",
+		"related": "相關"
+	},
+
+	"settings": {
+		"title": "設定",
+		"appearance": "外觀",
+		"theme": "主題",
+		"themeSystem": "系統",
+		"themeLight": "淺色",
+		"themeDark": "深色",
+		"language": "語言",
+		"languageSystem": "系統",
+		"import": {
+			"title": "匯入",
+			"claudeImport": "匯入Claude",
+			"chatgptImport": "匯入ChatGPT",
+			"importedMemos": "已匯入的筆記",
+			"selectFileToImport": "選擇要匯入的檔案",
+			"importing": "匯入中...",
+			"importComplete(count)": {
+				"one": "已匯入$count則筆記",
+				"other": "已匯入$count則筆記"
+			},
+			"noChanges": "無變更",
+			"importFailed": "匯入失敗",
+			"importFromClaude": "從Claude匯入聊天記錄",
+			"claudeInstructions": "[瀏覽器] claude.ai → 設定 → 隱私 → 匯出資料\n[桌面版] 左上角 ☰ → 檔案 → 設定，或左下角帳戶 → 設定",
+			"openSettingsInBrowser": "在瀏覽器中開啟設定",
+			"selectClaudeExportFile": "選擇Claude匯出檔案"
+		},
+		"sync": {
+			"title": "同步",
+			"googleDriveSync": "Google雲端硬碟同步",
+			"autoSync": "自動同步",
+			"lastSync": "上次同步",
+			"syncNow": "立即同步"
+		},
+		"advanced": {
+			"title": "進階",
+			"autoStart": "開機時啟動",
+			"minimizeToTray": "最小化至系統匣",
+			"notifications": "通知"
+		},
+		"about": {
+			"title": "關於",
+			"version": "版本",
+			"privacy": "隱私權政策",
+			"terms": "服務條款",
+			"licenses": "開放原始碼授權"
+		}
+	},
+
+	"memoDetail": {
+		"copiedToClipboard": "對話已複製到剪貼簿",
+		"copyConversation": "複製對話",
+		"originalContent": "原始內容",
+		"preview": "預覽",
+		"characters(count)": "$count個字元"
+	},
+
+	"notifications": {
+		"newMemoAdded": "已新增筆記",
+		"syncComplete": "同步完成",
+		"syncFailed": "同步失敗"
+	},
+
+	"a11y": {
+		"pinButton": "釘選",
+		"unpinButton": "取消釘選",
+		"moreOptions": "更多選項",
+		"closeDialog": "關閉對話方塊",
+		"searchMemos": "搜尋筆記",
+		"searchHint": "輸入關鍵字搜尋筆記",
+		"clearSearch": "清除搜尋"
+	},
+
+	"navigation": {
+		"today": "今天",
+		"all": "全部",
+		"flashback": "複習",
+		"discover": "探索"
+	},
+
+	"sort": {
+		"updatedDesc": "更新時間（最新）",
+		"updatedAsc": "更新時間（最舊）",
+		"createdDesc": "建立時間（最新）",
+		"createdAsc": "建立時間（最舊）",
+		"messageCountDesc": "訊息數（最多）",
+		"messageCountAsc": "訊息數（最少）",
+		"titleAsc": "標題（A-Z）",
+		"titleDesc": "標題（Z-A）"
+	},
+
+	"banner": {
+		"todayFlashback": "🎯 今日複習",
+		"itemsRemaining(count)": {
+			"one": "$count項",
+			"other": "$count項"
+		}
+	},
+
+	"import": {
+		"title": "匯入檔案",
+		"supportedFormats": "支援的格式",
+		"synapseFormat": "Synapse格式",
+		"synapseFormatDesc": "從Synapse匯出的備份檔案",
+		"markdownText": "Markdown / 文字",
+		"markdownTextDesc": "對話式Markdown或文字檔案",
+		"importFromClaude": "從Claude匯入",
+		"claudeBrowserInstructions": "[瀏覽器] claude.ai → 設定 → 隱私 → 匯出資料",
+		"claudeDesktopInstructions": "[桌面版] 左上角 ☰ → 檔案 → 設定 → 隱私 → 匯出資料",
+		"selectConversationsJson": "選擇conversations.json",
+		"claudeExportFile": "從Claude匯出的檔案",
+		"importFromChatGPT": "從ChatGPT匯入",
+		"chatgptInstructions1": "1. chatgpt.com → 左上角您的名字 → 設定",
+		"chatgptInstructions2": "2. 資料控制 → 匯出資料",
+		"chatgptInstructions3": "3. 解壓縮電子郵件中的ZIP並選擇conversations.json",
+		"chatgptExportFile": "從ChatGPT匯出的檔案",
+		"otherFiles": "其他檔案",
+		"jsonMarkdownText": "JSON、Markdown、文字檔案",
+		"importing": "匯入中...",
+		"processingFiles(count)": {
+			"one": "正在處理$count個檔案...",
+			"other": "正在處理$count個檔案..."
+		},
+		"savingMemos(count)": {
+			"one": "正在儲存$count則筆記...",
+			"other": "正在儲存$count則筆記..."
+		},
+		"importResults": "匯入結果",
+		"memosCount(count)": {
+			"one": "$count則筆記",
+			"other": "$count則筆記"
+		},
+		"filesWithErrors(count)": {
+			"one": "$count個檔案有錯誤",
+			"other": "$count個檔案有錯誤"
+		},
+		"memosImported(count)": {
+			"one": "已匯入$count則筆記",
+			"other": "已匯入$count則筆記"
+		},
+		"couldNotReadFile": "無法讀取檔案",
+		"parseFailed": "解析失敗",
+		"error": "錯誤",
+		"importFailed": "匯入失敗",
+		"parsingClaude": "正在解析Claude資料...",
+		"parsingChatGPT": "正在解析ChatGPT資料...",
+		"formatSynapse": "Synapse",
+		"formatClaude": "Claude",
+		"formatChatGPT": "ChatGPT",
+		"formatMarkdown": "Markdown",
+		"formatText": "文字",
+		"formatUnknown": "未知"
+	},
+
+	"webSettings": {
+		"googleDriveSync": "Google雲端硬碟同步",
+		"loggedInAs": "已登入為$email",
+		"notConnected": "未連線",
+		"checking": "檢查中...",
+		"logout": "登出",
+		"autoSync": "自動同步",
+		"autoSyncDesc": "有變更時自動同步",
+		"syncNow": "立即同步",
+		"manualSync": "手動執行同步",
+		"lastSync": "上次同步",
+		"lastSyncTime": "上次同步：$time",
+		"syncComplete": "同步完成",
+		"syncError": "同步錯誤",
+		"syncing": "同步中...",
+		"justNow": "剛剛",
+		"minutesAgo(count)": {
+			"one": "$count分鐘前",
+			"other": "$count分鐘前"
+		},
+		"hoursAgo(count)": {
+			"one": "$count小時前",
+			"other": "$count小時前"
+		},
+		"dataManagement": "資料",
+		"exportData": "匯出資料",
+		"exportDataDesc": "將所有筆記匯出為JSON",
+		"deleteAllData": "刪除所有資料",
+		"deleteAllDataTitle": "刪除所有資料",
+		"deleteAllDataDesc": "此操作無法復原",
+		"deleteAllDataConfirm": "此操作無法復原。確定要刪除所有資料嗎？",
+		"memosExported(count)": {
+			"one": "已匯出$count則筆記",
+			"other": "已匯出$count則筆記"
+		},
+		"exportFailed": "匯出失敗：$error",
+		"memosDeleted(count)": {
+			"one": "已刪除$count則筆記",
+			"other": "已刪除$count則筆記"
+		},
+		"deleteFailed": "刪除失敗：$error",
+		"appInfo": "關於",
+		"version": "版本",
+		"privacyPolicy": "隱私權政策",
+		"privacyPolicyDesc": "關於個人資料處理",
+		"termsOfService": "服務條款",
+		"openSourceLicenses": "開放原始碼授權",
+		"viewLogs": "檢視紀錄",
+		"viewLogsDesc": "檢查應用程式運作紀錄",
+		"github": "GitHub",
+		"logViewer": "紀錄檢視器",
+		"refresh": "重新整理",
+		"clearLogs": "清除紀錄",
+		"logsCleared": "紀錄已清除",
+		"level": "層級",
+		"levelAll": "全部",
+		"category": "類別",
+		"categoryAll": "全部",
+		"searchPlaceholder": "搜尋...",
+		"entries(count)": {
+			"one": "$count筆記錄",
+			"other": "$count筆記錄"
+		},
+		"noLogs": "無紀錄",
+		"message": "訊息",
+		"data": "資料",
+		"errorLabel": "錯誤",
+		"systemMode": "跟隨系統設定",
+		"lightMode": "淺色模式",
+		"darkMode": "深色模式",
+		"dateFormat": "$month/$day $hour:$minute"
+	}
+}

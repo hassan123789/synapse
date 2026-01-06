@@ -116,6 +116,7 @@ class _SynapseAppState extends ConsumerState<SynapseApp> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startWatcher();
       _initializeDriveSync();
+      _initializeLocale();
     });
   }
 
@@ -131,6 +132,15 @@ class _SynapseAppState extends ConsumerState<SynapseApp> {
 
     // セッション復元（サインイン済みの場合は自動で復元）
     ref.read(googleAuthProvider);
+  }
+
+  /// 言語設定を初期化
+  Future<void> _initializeLocale() async {
+    final savedLocale = await ref.read(localeProvider.future);
+    if (savedLocale != null) {
+      LocaleSettings.instance.setLocale(savedLocale);
+    }
+    // null の場合は TranslationProvider がデバイスロケールを使用
   }
 
   @override

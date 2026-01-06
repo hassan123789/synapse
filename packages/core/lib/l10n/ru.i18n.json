@@ -1,0 +1,314 @@
+{
+	"@@locale": "ru",
+
+	"app": {
+		"name": "Synapse",
+		"tagline": "ИИ-разговоры, организованные",
+		"description": "Умно управляйте вашими разговорами с ИИ с помощью функций автоматического сбора, организации и повторения."
+	},
+
+	"common": {
+		"ok": "ОК",
+		"cancel": "Отмена",
+		"save": "Сохранить",
+		"delete": "Удалить",
+		"edit": "Редактировать",
+		"close": "Закрыть",
+		"copy": "Копировать",
+		"share": "Поделиться",
+		"search": "Поиск",
+		"settings": "Настройки",
+		"loading": "Загрузка...",
+		"error": "Ошибка",
+		"retry": "Повторить",
+		"today": "Сегодня",
+		"yesterday": "Вчера",
+		"messages(count)": {
+			"one": "$count сообщение",
+			"few": "$count сообщения",
+			"many": "$count сообщений",
+			"other": "$count сообщений"
+		}
+	},
+
+	"emptyState": {
+		"noResults": "Результаты не найдены",
+		"error": "Произошла ошибка",
+		"noMemos": "Пока нет заметок",
+		"noMemosDescription": "Начните разговор с ИИ, и ваши заметки появятся здесь.",
+		"startConversation": "Начать разговор"
+	},
+
+	"memoCard": {
+		"pinned": "Закреплено",
+		"aiSummary": "Краткое изложение ИИ",
+		"summarized": "Резюмировано ИИ",
+		"doubleTapHint": "Дважды нажмите, чтобы открыть"
+	},
+
+	"flashback": {
+		"forgot": "Забыл",
+		"hard": "Сложно",
+		"remember": "Помню",
+		"easy": "Легко",
+		"skip": "Пропустить",
+		"seen": "Просмотрено",
+		"completed": "🎉 Сегодняшнее повторение завершено!",
+		"seeYouTomorrow": "До завтра",
+		"review": "Повторить",
+		"rediscovery": "Переоткрытие",
+		"timeCapsule": "Капсула времени",
+		"related": "Связанное"
+	},
+
+	"settings": {
+		"title": "Настройки",
+		"appearance": "Внешний вид",
+		"theme": "Тема",
+		"themeSystem": "Система",
+		"themeLight": "Светлая",
+		"themeDark": "Тёмная",
+		"language": "Язык",
+		"languageSystem": "Система",
+		"import": {
+			"title": "Импорт",
+			"claudeImport": "Импорт из Claude",
+			"chatgptImport": "Импорт из ChatGPT",
+			"importedMemos": "Импортированные заметки",
+			"selectFileToImport": "Выбрать файл для импорта",
+			"importing": "Импорт...",
+			"importComplete(count)": {
+				"one": "$count заметка импортирована",
+				"few": "$count заметки импортированы",
+				"many": "$count заметок импортировано",
+				"other": "$count заметок импортировано"
+			},
+			"noChanges": "Без изменений",
+			"importFailed": "Ошибка импорта",
+			"importFromClaude": "Импортировать историю чата из Claude",
+			"claudeInstructions": "[Браузер] claude.ai → Настройки → Конфиденциальность → Экспорт данных\n[Десктоп] Вверху слева ☰ → Файл → Настройки, или внизу слева аккаунт → Настройки",
+			"openSettingsInBrowser": "Открыть настройки в браузере",
+			"selectClaudeExportFile": "Выбрать экспортированный файл Claude"
+		},
+		"sync": {
+			"title": "Синхронизация",
+			"googleDriveSync": "Синхронизация с Google Диском",
+			"autoSync": "Автоматическая синхронизация",
+			"lastSync": "Последняя синхронизация",
+			"syncNow": "Синхронизировать сейчас"
+		},
+		"advanced": {
+			"title": "Дополнительно",
+			"autoStart": "Запускать при входе",
+			"minimizeToTray": "Сворачивать в трей",
+			"notifications": "Уведомления"
+		},
+		"about": {
+			"title": "О программе",
+			"version": "Версия",
+			"privacy": "Политика конфиденциальности",
+			"terms": "Условия использования",
+			"licenses": "Лицензии открытого ПО"
+		}
+	},
+
+	"memoDetail": {
+		"copiedToClipboard": "Разговор скопирован в буфер обмена",
+		"copyConversation": "Копировать разговор",
+		"originalContent": "Оригинальное содержимое",
+		"preview": "Предпросмотр",
+		"characters(count)": "$count символов"
+	},
+
+	"notifications": {
+		"newMemoAdded": "Добавлена новая заметка",
+		"syncComplete": "Синхронизация завершена",
+		"syncFailed": "Ошибка синхронизации"
+	},
+
+	"a11y": {
+		"pinButton": "Закрепить",
+		"unpinButton": "Открепить",
+		"moreOptions": "Другие опции",
+		"closeDialog": "Закрыть диалог",
+		"searchMemos": "Искать заметки",
+		"searchHint": "Введите ключевые слова для поиска заметок",
+		"clearSearch": "Очистить поиск"
+	},
+
+	"navigation": {
+		"today": "Сегодня",
+		"all": "Все",
+		"flashback": "Повторение",
+		"discover": "Открыть"
+	},
+
+	"sort": {
+		"updatedDesc": "Обновлено (Новые)",
+		"updatedAsc": "Обновлено (Старые)",
+		"createdDesc": "Создано (Новые)",
+		"createdAsc": "Создано (Старые)",
+		"messageCountDesc": "Сообщения (Больше)",
+		"messageCountAsc": "Сообщения (Меньше)",
+		"titleAsc": "Заголовок (А-Я)",
+		"titleDesc": "Заголовок (Я-А)"
+	},
+
+	"banner": {
+		"todayFlashback": "🎯 Сегодняшнее повторение",
+		"itemsRemaining(count)": {
+			"one": "$count элемент",
+			"few": "$count элемента",
+			"many": "$count элементов",
+			"other": "$count элементов"
+		}
+	},
+
+	"import": {
+		"title": "Импорт файлов",
+		"supportedFormats": "Поддерживаемые форматы",
+		"synapseFormat": "Формат Synapse",
+		"synapseFormatDesc": "Резервный файл, экспортированный из Synapse",
+		"markdownText": "Markdown / Текст",
+		"markdownTextDesc": "Markdown или текстовый файл в формате разговора",
+		"importFromClaude": "Импорт из Claude",
+		"claudeBrowserInstructions": "[Браузер] claude.ai → Настройки → Конфиденциальность → Экспорт данных",
+		"claudeDesktopInstructions": "[Десктоп] Вверху слева ☰ → Файл → Настройки → Конфиденциальность → Экспорт данных",
+		"selectConversationsJson": "Выбрать conversations.json",
+		"claudeExportFile": "Файл, экспортированный из Claude",
+		"importFromChatGPT": "Импорт из ChatGPT",
+		"chatgptInstructions1": "1. chatgpt.com → Вверху слева ваше имя → Настройки",
+		"chatgptInstructions2": "2. Управление данными → Экспорт данных",
+		"chatgptInstructions3": "3. Распакуйте ZIP из письма и выберите conversations.json",
+		"chatgptExportFile": "Файл, экспортированный из ChatGPT",
+		"otherFiles": "Другие файлы",
+		"jsonMarkdownText": "Файлы JSON, Markdown, Текст",
+		"importing": "Импорт...",
+		"processingFiles(count)": {
+			"one": "Обработка $count файла...",
+			"few": "Обработка $count файлов...",
+			"many": "Обработка $count файлов...",
+			"other": "Обработка $count файлов..."
+		},
+		"savingMemos(count)": {
+			"one": "Сохранение $count заметки...",
+			"few": "Сохранение $count заметок...",
+			"many": "Сохранение $count заметок...",
+			"other": "Сохранение $count заметок..."
+		},
+		"importResults": "Результаты импорта",
+		"memosCount(count)": {
+			"one": "$count заметка",
+			"few": "$count заметки",
+			"many": "$count заметок",
+			"other": "$count заметок"
+		},
+		"filesWithErrors(count)": {
+			"one": "$count файл с ошибками",
+			"few": "$count файла с ошибками",
+			"many": "$count файлов с ошибками",
+			"other": "$count файлов с ошибками"
+		},
+		"memosImported(count)": {
+			"one": "$count заметка импортирована",
+			"few": "$count заметки импортированы",
+			"many": "$count заметок импортировано",
+			"other": "$count заметок импортировано"
+		},
+		"couldNotReadFile": "Не удалось прочитать файл",
+		"parseFailed": "Ошибка анализа",
+		"error": "Ошибка",
+		"importFailed": "Ошибка импорта",
+		"parsingClaude": "Анализ данных Claude...",
+		"parsingChatGPT": "Анализ данных ChatGPT...",
+		"formatSynapse": "Synapse",
+		"formatClaude": "Claude",
+		"formatChatGPT": "ChatGPT",
+		"formatMarkdown": "Markdown",
+		"formatText": "Текст",
+		"formatUnknown": "Неизвестно"
+	},
+
+	"webSettings": {
+		"googleDriveSync": "Синхронизация с Google Диском",
+		"loggedInAs": "Вход выполнен как $email",
+		"notConnected": "Не подключено",
+		"checking": "Проверка...",
+		"logout": "Выход",
+		"autoSync": "Автоматическая синхронизация",
+		"autoSyncDesc": "Автоматически синхронизировать при изменениях",
+		"syncNow": "Синхронизировать сейчас",
+		"manualSync": "Запустить синхронизацию вручную",
+		"lastSync": "Последняя синхронизация",
+		"lastSyncTime": "Последняя синхронизация: $time",
+		"syncComplete": "Синхронизация завершена",
+		"syncError": "Ошибка синхронизации",
+		"syncing": "Синхронизация...",
+		"justNow": "Только что",
+		"minutesAgo(count)": {
+			"one": "$count минуту назад",
+			"few": "$count минуты назад",
+			"many": "$count минут назад",
+			"other": "$count минут назад"
+		},
+		"hoursAgo(count)": {
+			"one": "$count час назад",
+			"few": "$count часа назад",
+			"many": "$count часов назад",
+			"other": "$count часов назад"
+		},
+		"dataManagement": "Данные",
+		"exportData": "Экспорт данных",
+		"exportDataDesc": "Экспортировать все заметки в JSON",
+		"deleteAllData": "Удалить все данные",
+		"deleteAllDataTitle": "Удалить все данные",
+		"deleteAllDataDesc": "Это действие нельзя отменить",
+		"deleteAllDataConfirm": "Это действие нельзя отменить. Вы уверены, что хотите удалить все данные?",
+		"memosExported(count)": {
+			"one": "$count заметка экспортирована",
+			"few": "$count заметки экспортированы",
+			"many": "$count заметок экспортировано",
+			"other": "$count заметок экспортировано"
+		},
+		"exportFailed": "Ошибка экспорта: $error",
+		"memosDeleted(count)": {
+			"one": "$count заметка удалена",
+			"few": "$count заметки удалены",
+			"many": "$count заметок удалено",
+			"other": "$count заметок удалено"
+		},
+		"deleteFailed": "Ошибка удаления: $error",
+		"appInfo": "О программе",
+		"version": "Версия",
+		"privacyPolicy": "Политика конфиденциальности",
+		"privacyPolicyDesc": "Об обработке персональных данных",
+		"termsOfService": "Условия использования",
+		"openSourceLicenses": "Лицензии открытого ПО",
+		"viewLogs": "Просмотр логов",
+		"viewLogsDesc": "Проверить логи работы приложения",
+		"github": "GitHub",
+		"logViewer": "Просмотр логов",
+		"refresh": "Обновить",
+		"clearLogs": "Очистить логи",
+		"logsCleared": "Логи очищены",
+		"level": "Уровень",
+		"levelAll": "Все",
+		"category": "Категория",
+		"categoryAll": "Все",
+		"searchPlaceholder": "Поиск...",
+		"entries(count)": {
+			"one": "$count запись",
+			"few": "$count записи",
+			"many": "$count записей",
+			"other": "$count записей"
+		},
+		"noLogs": "Нет логов",
+		"message": "Сообщение",
+		"data": "Данные",
+		"errorLabel": "Ошибка",
+		"systemMode": "По настройкам системы",
+		"lightMode": "Светлый режим",
+		"darkMode": "Тёмный режим",
+		"dateFormat": "$day.$month $hour:$minute"
+	}
+}

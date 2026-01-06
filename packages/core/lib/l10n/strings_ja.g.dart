@@ -157,6 +157,7 @@ class _StringsSettingsJa extends StringsSettingsEn {
 	@override String get themeLight => 'ライト';
 	@override String get themeDark => 'ダーク';
 	@override String get language => '言語';
+	@override String get languageSystem => 'システム';
 	@override late final _StringsSettingsImportJa import = _StringsSettingsImportJa._(_root);
 	@override late final _StringsSettingsSyncJa sync = _StringsSettingsSyncJa._(_root);
 	@override late final _StringsSettingsAdvancedJa advanced = _StringsSettingsAdvancedJa._(_root);
@@ -510,6 +511,7 @@ extension on StringsJa {
 			'settings.themeLight' => 'ライト',
 			'settings.themeDark' => 'ダーク',
 			'settings.language' => '言語',
+			'settings.languageSystem' => 'システム',
 			'settings.import.title' => 'インポート',
 			'settings.import.claudeImport' => 'Claude インポート',
 			'settings.import.chatgptImport' => 'ChatGPT インポート',

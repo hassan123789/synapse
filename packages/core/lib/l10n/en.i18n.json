@@ -67,6 +67,7 @@
 		"themeLight": "Light",
 		"themeDark": "Dark",
 		"language": "Language",
+		"languageSystem": "System",
 		"import": {
 			"title": "Import",
 			"claudeImport": "Claude Import",

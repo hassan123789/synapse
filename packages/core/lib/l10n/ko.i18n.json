@@ -1,0 +1,288 @@
+{
+	"@@locale": "ko",
+
+	"app": {
+		"name": "Synapse",
+		"tagline": "AI 대화, 체계적으로 정리",
+		"description": "자동 수집, 정리 및 복습 기능으로 AI 대화를 스마트하게 관리하세요."
+	},
+
+	"common": {
+		"ok": "확인",
+		"cancel": "취소",
+		"save": "저장",
+		"delete": "삭제",
+		"edit": "편집",
+		"close": "닫기",
+		"copy": "복사",
+		"share": "공유",
+		"search": "검색",
+		"settings": "설정",
+		"loading": "로딩 중...",
+		"error": "오류",
+		"retry": "다시 시도",
+		"today": "오늘",
+		"yesterday": "어제",
+		"messages(count)": {
+			"one": "$count개 메시지",
+			"other": "$count개 메시지"
+		}
+	},
+
+	"emptyState": {
+		"noResults": "결과를 찾을 수 없습니다",
+		"error": "오류가 발생했습니다",
+		"noMemos": "아직 메모가 없습니다",
+		"noMemosDescription": "AI와 대화를 시작하면 메모가 여기에 표시됩니다.",
+		"startConversation": "대화 시작"
+	},
+
+	"memoCard": {
+		"pinned": "고정됨",
+		"aiSummary": "AI 요약",
+		"summarized": "AI가 요약함",
+		"doubleTapHint": "두 번 탭하여 열기"
+	},
+
+	"flashback": {
+		"forgot": "잊음",
+		"hard": "어려움",
+		"remember": "기억남",
+		"easy": "쉬움",
+		"skip": "건너뛰기",
+		"seen": "확인함",
+		"completed": "🎉 오늘의 복습 완료!",
+		"seeYouTomorrow": "내일 다시 만나요",
+		"review": "복습",
+		"rediscovery": "재발견",
+		"timeCapsule": "타임캡슐",
+		"related": "관련"
+	},
+
+	"settings": {
+		"title": "설정",
+		"appearance": "외관",
+		"theme": "테마",
+		"themeSystem": "시스템",
+		"themeLight": "라이트",
+		"themeDark": "다크",
+		"language": "언어",
+		"languageSystem": "시스템",
+		"import": {
+			"title": "가져오기",
+			"claudeImport": "Claude 가져오기",
+			"chatgptImport": "ChatGPT 가져오기",
+			"importedMemos": "가져온 메모",
+			"selectFileToImport": "가져올 파일 선택",
+			"importing": "가져오는 중...",
+			"importComplete(count)": {
+				"one": "$count개 메모 가져옴",
+				"other": "$count개 메모 가져옴"
+			},
+			"noChanges": "변경 사항 없음",
+			"importFailed": "가져오기 실패",
+			"importFromClaude": "Claude에서 채팅 기록 가져오기",
+			"claudeInstructions": "[브라우저] claude.ai → 설정 → 개인정보 → 데이터 내보내기\n[데스크톱] 왼쪽 상단 ☰ → 파일 → 설정, 또는 왼쪽 하단 계정 → 설정",
+			"openSettingsInBrowser": "브라우저에서 설정 열기",
+			"selectClaudeExportFile": "Claude 내보내기 파일 선택"
+		},
+		"sync": {
+			"title": "동기화",
+			"googleDriveSync": "Google 드라이브 동기화",
+			"autoSync": "자동 동기화",
+			"lastSync": "마지막 동기화",
+			"syncNow": "지금 동기화"
+		},
+		"advanced": {
+			"title": "고급",
+			"autoStart": "로그인 시 시작",
+			"minimizeToTray": "트레이로 최소화",
+			"notifications": "알림"
+		},
+		"about": {
+			"title": "정보",
+			"version": "버전",
+			"privacy": "개인정보 처리방침",
+			"terms": "서비스 약관",
+			"licenses": "오픈 소스 라이선스"
+		}
+	},
+
+	"memoDetail": {
+		"copiedToClipboard": "대화가 클립보드에 복사됨",
+		"copyConversation": "대화 복사",
+		"originalContent": "원본 콘텐츠",
+		"preview": "미리보기",
+		"characters(count)": "$count자"
+	},
+
+	"notifications": {
+		"newMemoAdded": "새 메모 추가됨",
+		"syncComplete": "동기화 완료",
+		"syncFailed": "동기화 실패"
+	},
+
+	"a11y": {
+		"pinButton": "고정",
+		"unpinButton": "고정 해제",
+		"moreOptions": "더 많은 옵션",
+		"closeDialog": "대화 상자 닫기",
+		"searchMemos": "메모 검색",
+		"searchHint": "키워드를 입력하여 메모 검색",
+		"clearSearch": "검색 지우기"
+	},
+
+	"navigation": {
+		"today": "오늘",
+		"all": "전체",
+		"flashback": "복습",
+		"discover": "발견"
+	},
+
+	"sort": {
+		"updatedDesc": "수정됨 (최신순)",
+		"updatedAsc": "수정됨 (오래된순)",
+		"createdDesc": "생성됨 (최신순)",
+		"createdAsc": "생성됨 (오래된순)",
+		"messageCountDesc": "메시지 (많은순)",
+		"messageCountAsc": "메시지 (적은순)",
+		"titleAsc": "제목 (가-하)",
+		"titleDesc": "제목 (하-가)"
+	},
+
+	"banner": {
+		"todayFlashback": "🎯 오늘의 복습",
+		"itemsRemaining(count)": {
+			"one": "$count개 항목",
+			"other": "$count개 항목"
+		}
+	},
+
+	"import": {
+		"title": "파일 가져오기",
+		"supportedFormats": "지원 형식",
+		"synapseFormat": "Synapse 형식",
+		"synapseFormatDesc": "Synapse에서 내보낸 백업 파일",
+		"markdownText": "Markdown / 텍스트",
+		"markdownTextDesc": "대화 스타일의 Markdown 또는 텍스트 파일",
+		"importFromClaude": "Claude에서 가져오기",
+		"claudeBrowserInstructions": "[브라우저] claude.ai → 설정 → 개인정보 → 데이터 내보내기",
+		"claudeDesktopInstructions": "[데스크톱] 왼쪽 상단 ☰ → 파일 → 설정 → 개인정보 → 데이터 내보내기",
+		"selectConversationsJson": "conversations.json 선택",
+		"claudeExportFile": "Claude에서 내보낸 파일",
+		"importFromChatGPT": "ChatGPT에서 가져오기",
+		"chatgptInstructions1": "1. chatgpt.com → 왼쪽 상단 이름 → 설정",
+		"chatgptInstructions2": "2. 데이터 제어 → 데이터 내보내기",
+		"chatgptInstructions3": "3. 이메일에서 ZIP 압축 해제 후 conversations.json 선택",
+		"chatgptExportFile": "ChatGPT에서 내보낸 파일",
+		"otherFiles": "기타 파일",
+		"jsonMarkdownText": "JSON, Markdown, 텍스트 파일",
+		"importing": "가져오는 중...",
+		"processingFiles(count)": {
+			"one": "$count개 파일 처리 중...",
+			"other": "$count개 파일 처리 중..."
+		},
+		"savingMemos(count)": {
+			"one": "$count개 메모 저장 중...",
+			"other": "$count개 메모 저장 중..."
+		},
+		"importResults": "가져오기 결과",
+		"memosCount(count)": {
+			"one": "$count개 메모",
+			"other": "$count개 메모"
+		},
+		"filesWithErrors(count)": {
+			"one": "$count개 파일에 오류 발생",
+			"other": "$count개 파일에 오류 발생"
+		},
+		"memosImported(count)": {
+			"one": "$count개 메모 가져옴",
+			"other": "$count개 메모 가져옴"
+		},
+		"couldNotReadFile": "파일을 읽을 수 없음",
+		"parseFailed": "분석 실패",
+		"error": "오류",
+		"importFailed": "가져오기 실패",
+		"parsingClaude": "Claude 데이터 분석 중...",
+		"parsingChatGPT": "ChatGPT 데이터 분석 중...",
+		"formatSynapse": "Synapse",
+		"formatClaude": "Claude",
+		"formatChatGPT": "ChatGPT",
+		"formatMarkdown": "Markdown",
+		"formatText": "텍스트",
+		"formatUnknown": "알 수 없음"
+	},
+
+	"webSettings": {
+		"googleDriveSync": "Google 드라이브 동기화",
+		"loggedInAs": "$email(으)로 로그인됨",
+		"notConnected": "연결되지 않음",
+		"checking": "확인 중...",
+		"logout": "로그아웃",
+		"autoSync": "자동 동기화",
+		"autoSyncDesc": "변경 시 자동으로 동기화",
+		"syncNow": "지금 동기화",
+		"manualSync": "수동으로 동기화 실행",
+		"lastSync": "마지막 동기화",
+		"lastSyncTime": "마지막 동기화: $time",
+		"syncComplete": "동기화 완료",
+		"syncError": "동기화 오류",
+		"syncing": "동기화 중...",
+		"justNow": "방금",
+		"minutesAgo(count)": {
+			"one": "$count분 전",
+			"other": "$count분 전"
+		},
+		"hoursAgo(count)": {
+			"one": "$count시간 전",
+			"other": "$count시간 전"
+		},
+		"dataManagement": "데이터",
+		"exportData": "데이터 내보내기",
+		"exportDataDesc": "모든 메모를 JSON으로 내보내기",
+		"deleteAllData": "모든 데이터 삭제",
+		"deleteAllDataTitle": "모든 데이터 삭제",
+		"deleteAllDataDesc": "이 작업은 취소할 수 없습니다",
+		"deleteAllDataConfirm": "이 작업은 취소할 수 없습니다. 모든 데이터를 삭제하시겠습니까?",
+		"memosExported(count)": {
+			"one": "$count개 메모 내보냄",
+			"other": "$count개 메모 내보냄"
+		},
+		"exportFailed": "내보내기 실패: $error",
+		"memosDeleted(count)": {
+			"one": "$count개 메모 삭제됨",
+			"other": "$count개 메모 삭제됨"
+		},
+		"deleteFailed": "삭제 실패: $error",
+		"appInfo": "정보",
+		"version": "버전",
+		"privacyPolicy": "개인정보 처리방침",
+		"privacyPolicyDesc": "개인 데이터 처리에 관하여",
+		"termsOfService": "서비스 약관",
+		"openSourceLicenses": "오픈 소스 라이선스",
+		"viewLogs": "로그 보기",
+		"viewLogsDesc": "앱 작동 로그 확인",
+		"github": "GitHub",
+		"logViewer": "로그 뷰어",
+		"refresh": "새로고침",
+		"clearLogs": "로그 지우기",
+		"logsCleared": "로그 삭제됨",
+		"level": "레벨",
+		"levelAll": "전체",
+		"category": "카테고리",
+		"categoryAll": "전체",
+		"searchPlaceholder": "검색...",
+		"entries(count)": {
+			"one": "$count개 항목",
+			"other": "$count개 항목"
+		},
+		"noLogs": "로그 없음",
+		"message": "메시지",
+		"data": "데이터",
+		"errorLabel": "오류",
+		"systemMode": "시스템 설정 따르기",
+		"lightMode": "라이트 모드",
+		"darkMode": "다크 모드",
+		"dateFormat": "$month/$day $hour:$minute"
+	}
+}

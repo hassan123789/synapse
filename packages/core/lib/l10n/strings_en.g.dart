@@ -253,6 +253,9 @@ class StringsSettingsEn {
 	/// en: 'Language'
 	String get language => 'Language';
 
+	/// en: 'System'
+	String get languageSystem => 'System';
+
 	late final StringsSettingsImportEn import = StringsSettingsImportEn.internal(_root);
 	late final StringsSettingsSyncEn sync = StringsSettingsSyncEn.internal(_root);
 	late final StringsSettingsAdvancedEn advanced = StringsSettingsAdvancedEn.internal(_root);
@@ -902,6 +905,7 @@ extension on Strings {
 			'settings.themeLight' => 'Light',
 			'settings.themeDark' => 'Dark',
 			'settings.language' => 'Language',
+			'settings.languageSystem' => 'System',
 			'settings.import.title' => 'Import',
 			'settings.import.claudeImport' => 'Claude Import',
 			'settings.import.chatgptImport' => 'ChatGPT Import',

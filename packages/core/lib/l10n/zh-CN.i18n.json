@@ -1,0 +1,288 @@
+{
+	"@@locale": "zh-CN",
+
+	"app": {
+		"name": "Synapse",
+		"tagline": "AI对话，井井有条",
+		"description": "通过自动收集、整理和复习功能，智能管理您的AI对话。"
+	},
+
+	"common": {
+		"ok": "确定",
+		"cancel": "取消",
+		"save": "保存",
+		"delete": "删除",
+		"edit": "编辑",
+		"close": "关闭",
+		"copy": "复制",
+		"share": "分享",
+		"search": "搜索",
+		"settings": "设置",
+		"loading": "加载中...",
+		"error": "错误",
+		"retry": "重试",
+		"today": "今天",
+		"yesterday": "昨天",
+		"messages(count)": {
+			"one": "$count条消息",
+			"other": "$count条消息"
+		}
+	},
+
+	"emptyState": {
+		"noResults": "未找到结果",
+		"error": "发生错误",
+		"noMemos": "暂无笔记",
+		"noMemosDescription": "开始与AI对话，您的笔记将显示在此处。",
+		"startConversation": "开始对话"
+	},
+
+	"memoCard": {
+		"pinned": "已固定",
+		"aiSummary": "AI摘要",
+		"summarized": "AI已总结",
+		"doubleTapHint": "双击打开"
+	},
+
+	"flashback": {
+		"forgot": "忘记了",
+		"hard": "困难",
+		"remember": "记得",
+		"easy": "简单",
+		"skip": "跳过",
+		"seen": "已查看",
+		"completed": "🎉 今日复习已完成！",
+		"seeYouTomorrow": "明天见",
+		"review": "复习",
+		"rediscovery": "重新发现",
+		"timeCapsule": "时间胶囊",
+		"related": "相关"
+	},
+
+	"settings": {
+		"title": "设置",
+		"appearance": "外观",
+		"theme": "主题",
+		"themeSystem": "系统",
+		"themeLight": "浅色",
+		"themeDark": "深色",
+		"language": "语言",
+		"languageSystem": "系统",
+		"import": {
+			"title": "导入",
+			"claudeImport": "导入Claude",
+			"chatgptImport": "导入ChatGPT",
+			"importedMemos": "已导入的笔记",
+			"selectFileToImport": "选择要导入的文件",
+			"importing": "导入中...",
+			"importComplete(count)": {
+				"one": "已导入$count条笔记",
+				"other": "已导入$count条笔记"
+			},
+			"noChanges": "无变化",
+			"importFailed": "导入失败",
+			"importFromClaude": "从Claude导入聊天记录",
+			"claudeInstructions": "[浏览器] claude.ai → 设置 → 隐私 → 导出数据\n[桌面版] 左上角 ☰ → 文件 → 设置，或左下角账户 → 设置",
+			"openSettingsInBrowser": "在浏览器中打开设置",
+			"selectClaudeExportFile": "选择Claude导出文件"
+		},
+		"sync": {
+			"title": "同步",
+			"googleDriveSync": "Google云端硬盘同步",
+			"autoSync": "自动同步",
+			"lastSync": "上次同步",
+			"syncNow": "立即同步"
+		},
+		"advanced": {
+			"title": "高级",
+			"autoStart": "开机启动",
+			"minimizeToTray": "最小化到托盘",
+			"notifications": "通知"
+		},
+		"about": {
+			"title": "关于",
+			"version": "版本",
+			"privacy": "隐私政策",
+			"terms": "服务条款",
+			"licenses": "开源许可证"
+		}
+	},
+
+	"memoDetail": {
+		"copiedToClipboard": "对话已复制到剪贴板",
+		"copyConversation": "复制对话",
+		"originalContent": "原始内容",
+		"preview": "预览",
+		"characters(count)": "$count个字符"
+	},
+
+	"notifications": {
+		"newMemoAdded": "新笔记已添加",
+		"syncComplete": "同步完成",
+		"syncFailed": "同步失败"
+	},
+
+	"a11y": {
+		"pinButton": "固定",
+		"unpinButton": "取消固定",
+		"moreOptions": "更多选项",
+		"closeDialog": "关闭对话框",
+		"searchMemos": "搜索笔记",
+		"searchHint": "输入关键词搜索笔记",
+		"clearSearch": "清除搜索"
+	},
+
+	"navigation": {
+		"today": "今天",
+		"all": "全部",
+		"flashback": "复习",
+		"discover": "发现"
+	},
+
+	"sort": {
+		"updatedDesc": "更新时间（最新）",
+		"updatedAsc": "更新时间（最早）",
+		"createdDesc": "创建时间（最新）",
+		"createdAsc": "创建时间（最早）",
+		"messageCountDesc": "消息数（最多）",
+		"messageCountAsc": "消息数（最少）",
+		"titleAsc": "标题（A-Z）",
+		"titleDesc": "标题（Z-A）"
+	},
+
+	"banner": {
+		"todayFlashback": "🎯 今日复习",
+		"itemsRemaining(count)": {
+			"one": "$count项",
+			"other": "$count项"
+		}
+	},
+
+	"import": {
+		"title": "导入文件",
+		"supportedFormats": "支持的格式",
+		"synapseFormat": "Synapse格式",
+		"synapseFormatDesc": "从Synapse导出的备份文件",
+		"markdownText": "Markdown / 文本",
+		"markdownTextDesc": "对话式Markdown或文本文件",
+		"importFromClaude": "从Claude导入",
+		"claudeBrowserInstructions": "[浏览器] claude.ai → 设置 → 隐私 → 导出数据",
+		"claudeDesktopInstructions": "[桌面版] 左上角 ☰ → 文件 → 设置 → 隐私 → 导出数据",
+		"selectConversationsJson": "选择conversations.json",
+		"claudeExportFile": "从Claude导出的文件",
+		"importFromChatGPT": "从ChatGPT导入",
+		"chatgptInstructions1": "1. chatgpt.com → 左上角您的名字 → 设置",
+		"chatgptInstructions2": "2. 数据控制 → 导出数据",
+		"chatgptInstructions3": "3. 解压邮件中的ZIP并选择conversations.json",
+		"chatgptExportFile": "从ChatGPT导出的文件",
+		"otherFiles": "其他文件",
+		"jsonMarkdownText": "JSON、Markdown、文本文件",
+		"importing": "导入中...",
+		"processingFiles(count)": {
+			"one": "正在处理$count个文件...",
+			"other": "正在处理$count个文件..."
+		},
+		"savingMemos(count)": {
+			"one": "正在保存$count条笔记...",
+			"other": "正在保存$count条笔记..."
+		},
+		"importResults": "导入结果",
+		"memosCount(count)": {
+			"one": "$count条笔记",
+			"other": "$count条笔记"
+		},
+		"filesWithErrors(count)": {
+			"one": "$count个文件有错误",
+			"other": "$count个文件有错误"
+		},
+		"memosImported(count)": {
+			"one": "已导入$count条笔记",
+			"other": "已导入$count条笔记"
+		},
+		"couldNotReadFile": "无法读取文件",
+		"parseFailed": "解析失败",
+		"error": "错误",
+		"importFailed": "导入失败",
+		"parsingClaude": "正在解析Claude数据...",
+		"parsingChatGPT": "正在解析ChatGPT数据...",
+		"formatSynapse": "Synapse",
+		"formatClaude": "Claude",
+		"formatChatGPT": "ChatGPT",
+		"formatMarkdown": "Markdown",
+		"formatText": "文本",
+		"formatUnknown": "未知"
+	},
+
+	"webSettings": {
+		"googleDriveSync": "Google云端硬盘同步",
+		"loggedInAs": "已登录为$email",
+		"notConnected": "未连接",
+		"checking": "检查中...",
+		"logout": "退出登录",
+		"autoSync": "自动同步",
+		"autoSyncDesc": "有更改时自动同步",
+		"syncNow": "立即同步",
+		"manualSync": "手动运行同步",
+		"lastSync": "上次同步",
+		"lastSyncTime": "上次同步：$time",
+		"syncComplete": "同步完成",
+		"syncError": "同步错误",
+		"syncing": "同步中...",
+		"justNow": "刚刚",
+		"minutesAgo(count)": {
+			"one": "$count分钟前",
+			"other": "$count分钟前"
+		},
+		"hoursAgo(count)": {
+			"one": "$count小时前",
+			"other": "$count小时前"
+		},
+		"dataManagement": "数据",
+		"exportData": "导出数据",
+		"exportDataDesc": "将所有笔记导出为JSON",
+		"deleteAllData": "删除所有数据",
+		"deleteAllDataTitle": "删除所有数据",
+		"deleteAllDataDesc": "此操作无法撤销",
+		"deleteAllDataConfirm": "此操作无法撤销。确定要删除所有数据吗？",
+		"memosExported(count)": {
+			"one": "已导出$count条笔记",
+			"other": "已导出$count条笔记"
+		},
+		"exportFailed": "导出失败：$error",
+		"memosDeleted(count)": {
+			"one": "已删除$count条笔记",
+			"other": "已删除$count条笔记"
+		},
+		"deleteFailed": "删除失败：$error",
+		"appInfo": "关于",
+		"version": "版本",
+		"privacyPolicy": "隐私政策",
+		"privacyPolicyDesc": "关于个人数据处理",
+		"termsOfService": "服务条款",
+		"openSourceLicenses": "开源许可证",
+		"viewLogs": "查看日志",
+		"viewLogsDesc": "检查应用运行日志",
+		"github": "GitHub",
+		"logViewer": "日志查看器",
+		"refresh": "刷新",
+		"clearLogs": "清除日志",
+		"logsCleared": "日志已清除",
+		"level": "级别",
+		"levelAll": "全部",
+		"category": "类别",
+		"categoryAll": "全部",
+		"searchPlaceholder": "搜索...",
+		"entries(count)": {
+			"one": "$count条记录",
+			"other": "$count条记录"
+		},
+		"noLogs": "无日志",
+		"message": "消息",
+		"data": "数据",
+		"errorLabel": "错误",
+		"systemMode": "跟随系统设置",
+		"lightMode": "浅色模式",
+		"darkMode": "深色模式",
+		"dateFormat": "$month/$day $hour:$minute"
+	}
+}
