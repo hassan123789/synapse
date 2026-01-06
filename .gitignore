@@ -50,6 +50,9 @@ app.*.map.json
 *.freezed.dart
 *.mocks.dart
 
+# Exception: slang translation files should be committed for CI consistency
+!packages/core/lib/l10n/strings*.g.dart
+
 # Coverage
 coverage/
 
