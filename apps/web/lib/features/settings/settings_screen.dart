@@ -89,7 +89,7 @@ class _AppearanceSection extends ConsumerWidget {
             subtitle: themeModeAsync.when(
               data: (mode) => Text(_getThemeModeLabel(mode)),
               loading: () => Text(t.common.loading),
-              error: (_, __) => Text(t.common.error),
+              error: (_, _) => Text(t.common.error),
             ),
             trailing: themeModeAsync.when(
               data: (themeMode) => SegmentedButton<ThemeMode>(
@@ -122,7 +122,7 @@ class _AppearanceSection extends ConsumerWidget {
                 height: 24,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              error: (_, __) => const SizedBox.shrink(),
+              error: (_, _) => const SizedBox.shrink(),
             ),
           ),
           const Divider(height: 1),
@@ -134,7 +134,7 @@ class _AppearanceSection extends ConsumerWidget {
               data: (locale) =>
                   Text(locale?.displayName ?? t.settings.languageSystem),
               loading: () => Text(t.common.loading),
-              error: (_, __) => Text(t.common.error),
+              error: (_, _) => Text(t.common.error),
             ),
             trailing: localeAsync.when(
               data: (selectedLocale) => DropdownButton<AppLocale?>(
@@ -152,7 +152,9 @@ class _AppearanceSection extends ConsumerWidget {
                         Icon(
                           Icons.devices,
                           size: 16,
-                          color: theme.colorScheme.onSurface.withOpacity(0.7),
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.7,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Text(t.settings.languageSystem),
@@ -172,7 +174,7 @@ class _AppearanceSection extends ConsumerWidget {
                 height: 24,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              error: (_, __) => const SizedBox.shrink(),
+              error: (_, _) => const SizedBox.shrink(),
             ),
           ),
         ],
