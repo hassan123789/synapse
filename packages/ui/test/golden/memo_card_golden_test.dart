@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:synapse_core/synapse_core.dart';
 import 'package:synapse_ui/synapse_ui.dart';
 
+import '../helpers/test_theme.dart';
+
 /// Golden Tests for MemoCard widget
 ///
 /// World-class visual regression testing:
@@ -52,10 +54,11 @@ void main() {
 
   // Widget builder for consistent testing
   // Use 500x300 for adequate space to prevent overflow
+  // Uses TestTheme to avoid Google Fonts network dependencies
   Widget buildMemoCard(AIMemo memo, {ThemeData? theme}) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: theme ?? SynapseTheme.light(),
+      theme: theme ?? TestTheme.light(),
       home: Scaffold(
         backgroundColor: Colors.grey.shade200,
         body: Center(
@@ -103,15 +106,15 @@ void main() {
       children: [
         GoldenTestScenario(
           name: 'Light Theme',
-          child: buildMemoCard(baseMemo, theme: SynapseTheme.light()),
+          child: buildMemoCard(baseMemo, theme: TestTheme.light()),
         ),
         GoldenTestScenario(
           name: 'Dark Theme',
-          child: buildMemoCard(baseMemo, theme: SynapseTheme.dark()),
+          child: buildMemoCard(baseMemo, theme: TestTheme.dark()),
         ),
         GoldenTestScenario(
           name: 'High Contrast',
-          child: buildMemoCard(baseMemo, theme: SynapseTheme.highContrast()),
+          child: buildMemoCard(baseMemo, theme: TestTheme.highContrast()),
         ),
       ],
     ),

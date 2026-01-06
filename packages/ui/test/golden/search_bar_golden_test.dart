@@ -2,6 +2,8 @@ import 'package:alchemist/alchemist.dart';
 import 'package:flutter/material.dart';
 import 'package:synapse_ui/synapse_ui.dart';
 
+import '../helpers/test_theme.dart';
+
 /// Golden Tests for SynapseSearchBar widget
 ///
 /// World-class visual regression testing:
@@ -10,6 +12,7 @@ import 'package:synapse_ui/synapse_ui.dart';
 /// - Focused state
 /// - Multi-theme support
 void main() {
+  // Uses TestTheme to avoid Google Fonts network dependencies
   Widget buildSearchBar({
     TextEditingController? controller,
     String hintText = 'Search memos...',
@@ -18,7 +21,7 @@ void main() {
   }) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: theme ?? SynapseTheme.light(),
+      theme: theme ?? TestTheme.light(),
       home: Scaffold(
         body: Padding(
           padding: const EdgeInsets.all(16),
@@ -68,15 +71,15 @@ void main() {
       children: [
         GoldenTestScenario(
           name: 'Light Theme',
-          child: buildSearchBar(theme: SynapseTheme.light()),
+          child: buildSearchBar(theme: TestTheme.light()),
         ),
         GoldenTestScenario(
           name: 'Dark Theme',
-          child: buildSearchBar(theme: SynapseTheme.dark()),
+          child: buildSearchBar(theme: TestTheme.dark()),
         ),
         GoldenTestScenario(
           name: 'High Contrast',
-          child: buildSearchBar(theme: SynapseTheme.highContrast()),
+          child: buildSearchBar(theme: TestTheme.highContrast()),
         ),
       ],
     ),

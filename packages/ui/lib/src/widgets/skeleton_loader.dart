@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 
+import 'package:synapse_ui/src/theme/tokens/tokens.dart';
+
 /// Shimmer効果を持つスケルトンローダー
 /// ローディング中のプレースホルダーとして使用
 ///
-/// 参考: web.dev のパフォーマンス ベストプラクティス
+/// 世界基準:
 /// - 知覚的パフォーマンスの向上
 /// - CLS（Cumulative Layout Shift）の防止
+/// - reduce-motion 対応
+/// - Design Tokens 使用
+///
+/// 参考: LogRocket, web.dev のベストプラクティス
 class SkeletonLoader extends StatefulWidget {
   const SkeletonLoader({
     required this.width,
     required this.height,
     super.key,
-    this.borderRadius = 8.0,
+    this.borderRadius,
   });
 
   /// スケルトンの幅
@@ -20,8 +26,8 @@ class SkeletonLoader extends StatefulWidget {
   /// スケルトンの高さ
   final double height;
 
-  /// 角丸の半径
-  final double borderRadius;
+  /// 角丸の半径（デフォルト: SynapseBorderRadius.xs）
+  final double? borderRadius;
 
   @override
   State<SkeletonLoader> createState() => _SkeletonLoaderState();
@@ -37,10 +43,10 @@ class _SkeletonLoaderState extends State<SkeletonLoader>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500),
+      duration: SynapseMotion.shimmer.duration,
     )..repeat();
     _animation = Tween<double>(begin: -1, end: 2).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
+      CurvedAnimation(parent: _controller, curve: SynapseCurves.shimmer),
     );
   }
 
@@ -54,13 +60,28 @@ class _SkeletonLoaderState extends State<SkeletonLoader>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
 
     final baseColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.08);
+        ? SynapsePrimitiveColors.white.withValues(alpha: 0.08)
+        : SynapsePrimitiveColors.black.withValues(alpha: 0.08);
     final shimmerColor = isDark
-        ? Colors.white.withValues(alpha: 0.15)
-        : Colors.black.withValues(alpha: 0.04);
+        ? SynapsePrimitiveColors.white.withValues(alpha: 0.15)
+        : SynapsePrimitiveColors.black.withValues(alpha: 0.04);
+
+    final effectiveRadius = widget.borderRadius ?? SynapseRadius.xs;
+
+    // reduce-motion: 静的な背景を表示
+    if (reduceMotion) {
+      return Container(
+        width: widget.width,
+        height: widget.height,
+        decoration: BoxDecoration(
+          color: baseColor,
+          borderRadius: BorderRadius.circular(effectiveRadius),
+        ),
+      );
+    }
 
     return AnimatedBuilder(
       animation: _animation,
@@ -69,7 +90,7 @@ class _SkeletonLoaderState extends State<SkeletonLoader>
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
+            borderRadius: BorderRadius.circular(effectiveRadius),
             gradient: LinearGradient(
               colors: [baseColor, shimmerColor, baseColor],
               stops: [
@@ -95,39 +116,40 @@ class MemoCardSkeleton extends StatelessWidget {
     return RepaintBoundary(
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(SynapseSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // タイトル行
               const Row(
                 children: [
-                  SkeletonLoader(width: 24, height: 24, borderRadius: 12),
-                  SizedBox(width: 12),
+                  SkeletonLoader(
+                    width: 24,
+                    height: 24,
+                    borderRadius: SynapseRadius.full,
+                  ),
+                  SizedBox(width: SynapseSpacing.sm),
                   Expanded(
                     child: SkeletonLoader(
                       width: double.infinity,
                       height: 20,
-                      borderRadius: 4,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SynapseSpacing.sm),
               // コンテンツ行 1
               const SkeletonLoader(
                 width: double.infinity,
                 height: 16,
-                borderRadius: 4,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SynapseSpacing.xs),
               // コンテンツ行 2 (動的サイズのためconstにできない)
               SkeletonLoader(
                 width: MediaQuery.of(context).size.width * 0.6,
                 height: 16,
-                borderRadius: 4,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: SynapseSpacing.md),
               // タグ/日時行 - Flexibleで画面幅に対応
               const Row(
                 children: [
@@ -135,15 +157,15 @@ class MemoCardSkeleton extends StatelessWidget {
                     child: SkeletonLoader(
                       width: 60,
                       height: 20,
-                      borderRadius: 10,
+                      borderRadius: SynapseRadius.full,
                     ),
                   ),
-                  SizedBox(width: 8),
+                  SizedBox(width: SynapseSpacing.xs),
                   Flexible(
                     child: SkeletonLoader(
                       width: 80,
                       height: 20,
-                      borderRadius: 10,
+                      borderRadius: SynapseRadius.full,
                     ),
                   ),
                   Spacer(),
@@ -151,7 +173,6 @@ class MemoCardSkeleton extends StatelessWidget {
                     child: SkeletonLoader(
                       width: 60,
                       height: 14,
-                      borderRadius: 4,
                     ),
                   ),
                 ],
@@ -176,10 +197,10 @@ class MemoListSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(SynapseSpacing.md),
       itemCount: itemCount,
       itemBuilder: (context, index) => const Padding(
-        padding: EdgeInsets.only(bottom: 12),
+        padding: EdgeInsets.only(bottom: SynapseSpacing.sm),
         child: MemoCardSkeleton(),
       ),
     );
@@ -200,11 +221,11 @@ class MemoGridSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(SynapseSpacing.md),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
-        mainAxisSpacing: 16,
-        crossAxisSpacing: 16,
+        mainAxisSpacing: SynapseSpacing.md,
+        crossAxisSpacing: SynapseSpacing.md,
         childAspectRatio: 1.2,
       ),
       itemCount: itemCount,

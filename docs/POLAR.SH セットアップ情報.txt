@@ -1,0 +1,31 @@
+┌─────────────────────────────────────────┐
+│  POLAR.SH セットアップ情報              │
+├─────────────────────────────────────────┤
+│                                         │
+│ Organization: Synapse                  │
+│ API Key: (Settings で取得可能)          │
+│                                         │
+│ Product                                 │
+│ ├─ Name: Synapse Pro                   │
+│ ├─ Price: $5/month                     │
+│ ├─ Trial: 7 days                       │
+│ └─ Benefit: Pro ユーザーライセンス     │
+│                                         │
+│ Checkout Link                           │
+│ └─ https://polar.sh/checkout/...       │
+│                                         │
+│ Webhook                                 │
+│ ├─ URL: https://api.synapse.app/       │
+│ │       webhooks/polar                 │
+│ ├─ Secret: polar_whs_K6hyBcrXUD60m... │
+│ └─ Events: subscription.*              │
+│                                         │
+│ License Key Benefit                     │
+│ ├─ Prefix: SYNAPSE_                    │
+│ ├─ Activation Limit: 3 devices         │
+│ └─ Validation API:                     │
+│    https://api.polar.sh/v1/            │
+│    customer-portal/license-keys/       │
+│    validate                            │
+│                                         │
+└─────────────────────────────────────────┘

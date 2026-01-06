@@ -1,255 +1,500 @@
 import 'package:flutter/material.dart';
 
+import 'package:synapse_ui/src/theme/tokens/tokens.dart';
+
 /// Synapse app theme configuration
 ///
-/// 世界基準対応:
-/// - WCAG AA コントラスト比: 4.5:1 (通常テキスト) / 3:1 (大テキスト)
-/// - ハイコントラストモード対応
-/// - ダークモード対応
-/// - Dynamic Type / テキスト拡大対応
+/// 世界最高水準対応:
+/// - Dieter Rams 10原則: "Good design is as little design as possible"
+/// - Apple HIG 4原則: Clarity, Consistency, Deference, Depth
+/// - Material Design 3: Expressive, Personal, Dynamic
+/// - WCAG 2.2: AA 4.5:1 / AAA 7:1 コントラスト
+/// - Inter フォント: Figma公式採用、デジタル画面最適化
+/// - Design Tokens: 3層構造 (Primitive → Semantic → Component)
+/// - Motion System: 200-500ms、reduce-motion対応
 class SynapseTheme {
-  // Brand colors
-  static const Color primaryColor = Color(0xFF6366F1); // Indigo 500
-  static const Color secondaryColor = Color(0xFF8B5CF6); // Violet 500
-  static const Color accentColor = Color(0xFF06B6D4); // Cyan 500
+  const SynapseTheme._();
 
-  // Memo colors - WCAG AA準拠（白背景でのコントラスト比確保）
-  static const Color memoRed = Color(0xFFFEE2E2);
-  static const Color memoOrange = Color(0xFFFFEDD5);
-  static const Color memoYellow = Color(0xFFFEF9C3);
-  static const Color memoGreen = Color(0xFFDCFCE7);
-  static const Color memoBlue = Color(0xFFDBEAFE);
-  static const Color memoPurple = Color(0xFFF3E8FF);
+  // Design Tokens (後方互換性のためのエイリアス)
+  static const Color primaryColor = SynapsePrimitiveColors.indigo500;
+  static const Color secondaryColor = SynapsePrimitiveColors.violet500;
+  static const Color accentColor = SynapsePrimitiveColors.teal500;
+
+  // Memo colors - WCAG AA準拠
+  static const Color memoRed = SynapseLightColors.memoRed;
+  static const Color memoOrange = SynapseLightColors.memoOrange;
+  static const Color memoYellow = SynapseLightColors.memoYellow;
+  static const Color memoGreen = SynapseLightColors.memoGreen;
+  static const Color memoBlue = SynapseLightColors.memoBlue;
+  static const Color memoPurple = SynapseLightColors.memoPurple;
 
   // Backgrounds
-  static const Color lightBackground = Color(0xFFF8FAFC);
-  static const Color darkBackground = Color(0xFF0F172A);
-  static const Color cardLight = Colors.white;
-  static const Color cardDark = Color(0xFF1E293B);
+  static const Color lightBackground = SynapseLightColors.background;
+  static const Color darkBackground = SynapseDarkColors.background;
+  static const Color cardLight = SynapseLightColors.surface;
+  static const Color cardDark = SynapseDarkColors.surface;
 
-  // アクセシビリティ: 最小タッチターゲットサイズ
-  // Material Design: 48dp / Apple HIG: 44pt
+  /// 最小タッチターゲットサイズ (Apple HIG: 44pt, Material: 48dp)
   static const double minTouchTargetSize = 48;
-
-  // アクセシビリティ: 最小コントラスト比
-  static const double minContrastRatioNormal = 4.5; // 通常テキスト
-  static const double minContrastRatioLarge = 3; // 大テキスト/太字
 
   /// Light theme
   static ThemeData light() {
+    const colorTokens = SynapseColorTokens.light;
+    final textTheme = SynapseTypography.textTheme;
+
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: ColorScheme.fromSeed(
         seedColor: primaryColor,
-        // WCAG AA準拠のコントラスト確保
-        onSurface: const Color(0xFF1E293B), // 暗めのテキスト
-        onSurfaceVariant: const Color(0xFF475569), // サブテキスト
+        surface: colorTokens.surface,
+        onSurface: colorTokens.textPrimary,
+        primary: colorTokens.primary,
+        onPrimary: colorTokens.textInverse,
+        secondary: colorTokens.secondary,
+        error: colorTokens.error,
       ),
-      scaffoldBackgroundColor: lightBackground,
+      scaffoldBackgroundColor: colorTokens.background,
+      textTheme: textTheme.apply(
+        bodyColor: colorTokens.textPrimary,
+        displayColor: colorTokens.textPrimary,
+      ),
       cardTheme: CardThemeData(
-        elevation: 1,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: SynapseBorderRadius.card,
+          side: BorderSide(color: colorTokens.border),
         ),
-        color: cardLight,
+        color: colorTokens.surface,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         elevation: 0,
         centerTitle: false,
-        backgroundColor: lightBackground,
-        foregroundColor: Color(0xFF1E293B), // 高コントラスト
+        backgroundColor: colorTokens.background,
+        foregroundColor: colorTokens.textPrimary,
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          color: colorTokens.textPrimary,
+          fontWeight: SynapseFontWeight.semiBold,
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: colorTokens.surfaceSecondary,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: SynapseBorderRadius.input,
           borderSide: BorderSide.none,
         ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: SynapseBorderRadius.input,
+          borderSide: BorderSide(color: colorTokens.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: SynapseBorderRadius.input,
+          borderSide: BorderSide(color: colorTokens.borderFocus, width: 2),
+        ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
+          horizontal: SynapseInsets.inputHorizontal,
+          vertical: SynapseInsets.inputVertical,
         ),
       ),
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: SynapseBorderRadius.chip),
+        backgroundColor: colorTokens.surfaceSecondary,
+        selectedColor: colorTokens.primarySubtle,
       ),
-      // アクセシビリティ: 最小タッチターゲット確保
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           minimumSize: const Size(minTouchTargetSize, minTouchTargetSize),
+          foregroundColor: colorTokens.textSecondary,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(minTouchTargetSize, minTouchTargetSize),
+          foregroundColor: colorTokens.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: SynapseBorderRadius.button,
+          ),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(minTouchTargetSize, minTouchTargetSize),
+          backgroundColor: colorTokens.primary,
+          foregroundColor: colorTokens.textInverse,
+          shape: RoundedRectangleBorder(
+            borderRadius: SynapseBorderRadius.button,
+          ),
         ),
       ),
-      // フォーカス表示を明確に
-      focusColor: primaryColor.withValues(alpha: 0.3),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(minTouchTargetSize, minTouchTargetSize),
+          elevation: 0,
+          backgroundColor: colorTokens.surface,
+          foregroundColor: colorTokens.textPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: SynapseBorderRadius.button,
+            side: BorderSide(color: colorTokens.border),
+          ),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colorTokens.primary,
+        foregroundColor: colorTokens.textInverse,
+        shape: RoundedRectangleBorder(borderRadius: SynapseBorderRadius.fab),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colorTokens.surface,
+        shape: RoundedRectangleBorder(borderRadius: SynapseBorderRadius.modal),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colorTokens.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: SynapseBorderRadius.sheet,
+        ),
+        dragHandleColor: colorTokens.textTertiary,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: colorTokens.textPrimary,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: colorTokens.textInverse,
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: colorTokens.background,
+        selectedIconTheme: IconThemeData(color: colorTokens.primary),
+        unselectedIconTheme: IconThemeData(color: colorTokens.textSecondary),
+        indicatorColor: colorTokens.primarySubtle,
+      ),
+      dividerTheme: DividerThemeData(color: colorTokens.divider, thickness: 1),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colorTokens.textInverse;
+          }
+          return colorTokens.textTertiary;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colorTokens.primary;
+          }
+          return colorTokens.surfaceTertiary;
+        }),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colorTokens.primary;
+          }
+          return Colors.transparent;
+        }),
+        checkColor: WidgetStateProperty.all(colorTokens.textInverse),
+        side: BorderSide(color: colorTokens.border, width: 2),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colorTokens.primary,
+        linearTrackColor: colorTokens.surfaceTertiary,
+      ),
+      listTileTheme: ListTileThemeData(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: SynapseSpacing.lg,
+          vertical: SynapseSpacing.xs,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: SynapseBorderRadius.md),
+        selectedTileColor: colorTokens.primarySubtle,
+        textColor: colorTokens.textPrimary,
+        iconColor: colorTokens.textSecondary,
+      ),
+      focusColor: colorTokens.borderFocus.withValues(alpha: 0.3),
+      splashColor: colorTokens.surfacePressed,
+      highlightColor: colorTokens.surfaceHover,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        },
+      ),
     );
   }
 
   /// Dark theme
   static ThemeData dark() {
+    const colorTokens = SynapseColorTokens.dark;
+    final textTheme = SynapseTypography.textTheme;
+
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: ColorScheme.fromSeed(
         seedColor: primaryColor,
         brightness: Brightness.dark,
-        // WCAG AA準拠のコントラスト確保
-        onSurface: const Color(0xFFF1F5F9), // 明るいテキスト
-        onSurfaceVariant: const Color(0xFFCBD5E1), // サブテキスト
+        surface: colorTokens.surface,
+        onSurface: colorTokens.textPrimary,
+        primary: colorTokens.primary,
+        onPrimary: colorTokens.textInverse,
+        secondary: colorTokens.secondary,
+        error: colorTokens.error,
       ),
-      scaffoldBackgroundColor: darkBackground,
+      scaffoldBackgroundColor: colorTokens.background,
+      textTheme: textTheme.apply(
+        bodyColor: colorTokens.textPrimary,
+        displayColor: colorTokens.textPrimary,
+      ),
       cardTheme: CardThemeData(
-        elevation: 1,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: SynapseBorderRadius.card,
+          side: BorderSide(color: colorTokens.border),
         ),
-        color: cardDark,
+        color: colorTokens.surface,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         elevation: 0,
         centerTitle: false,
-        backgroundColor: darkBackground,
-        foregroundColor: Color(0xFFF1F5F9), // 高コントラスト
+        backgroundColor: colorTokens.background,
+        foregroundColor: colorTokens.textPrimary,
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          color: colorTokens.textPrimary,
+          fontWeight: SynapseFontWeight.semiBold,
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: cardDark,
+        fillColor: colorTokens.surfaceSecondary,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: SynapseBorderRadius.input,
           borderSide: BorderSide.none,
         ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: SynapseBorderRadius.input,
+          borderSide: BorderSide(color: colorTokens.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: SynapseBorderRadius.input,
+          borderSide: BorderSide(color: colorTokens.borderFocus, width: 2),
+        ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
+          horizontal: SynapseInsets.inputHorizontal,
+          vertical: SynapseInsets.inputVertical,
         ),
       ),
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: SynapseBorderRadius.chip),
+        backgroundColor: colorTokens.surfaceSecondary,
+        selectedColor: colorTokens.primarySubtle,
       ),
-      // アクセシビリティ: 最小タッチターゲット確保
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           minimumSize: const Size(minTouchTargetSize, minTouchTargetSize),
+          foregroundColor: colorTokens.textSecondary,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(minTouchTargetSize, minTouchTargetSize),
+          foregroundColor: colorTokens.primary,
+          shape: RoundedRectangleBorder(
+            borderRadius: SynapseBorderRadius.button,
+          ),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(minTouchTargetSize, minTouchTargetSize),
+          backgroundColor: colorTokens.primary,
+          foregroundColor: colorTokens.textInverse,
+          shape: RoundedRectangleBorder(
+            borderRadius: SynapseBorderRadius.button,
+          ),
         ),
       ),
-      // フォーカス表示を明確に
-      focusColor: primaryColor.withValues(alpha: 0.4),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(minTouchTargetSize, minTouchTargetSize),
+          elevation: 0,
+          backgroundColor: colorTokens.surfaceSecondary,
+          foregroundColor: colorTokens.textPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: SynapseBorderRadius.button,
+            side: BorderSide(color: colorTokens.border),
+          ),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colorTokens.primary,
+        foregroundColor: colorTokens.textInverse,
+        shape: RoundedRectangleBorder(borderRadius: SynapseBorderRadius.fab),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colorTokens.surface,
+        shape: RoundedRectangleBorder(borderRadius: SynapseBorderRadius.modal),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colorTokens.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: SynapseBorderRadius.sheet,
+        ),
+        dragHandleColor: colorTokens.textTertiary,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: colorTokens.surfaceSecondary,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: colorTokens.textPrimary,
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: colorTokens.background,
+        selectedIconTheme: IconThemeData(color: colorTokens.primary),
+        unselectedIconTheme: IconThemeData(color: colorTokens.textSecondary),
+        indicatorColor: colorTokens.primarySubtle,
+      ),
+      dividerTheme: DividerThemeData(color: colorTokens.divider, thickness: 1),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colorTokens.textInverse;
+          }
+          return colorTokens.textTertiary;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colorTokens.primary;
+          }
+          return colorTokens.surfaceTertiary;
+        }),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colorTokens.primary;
+          }
+          return Colors.transparent;
+        }),
+        checkColor: WidgetStateProperty.all(colorTokens.textInverse),
+        side: BorderSide(color: colorTokens.border, width: 2),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colorTokens.primary,
+        linearTrackColor: colorTokens.surfaceTertiary,
+      ),
+      listTileTheme: ListTileThemeData(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: SynapseSpacing.lg,
+          vertical: SynapseSpacing.xs,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: SynapseBorderRadius.md),
+        selectedTileColor: colorTokens.primarySubtle,
+        textColor: colorTokens.textPrimary,
+        iconColor: colorTokens.textSecondary,
+      ),
+      focusColor: colorTokens.borderFocus.withValues(alpha: 0.4),
+      splashColor: colorTokens.surfacePressed,
+      highlightColor: colorTokens.surfaceHover,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        },
+      ),
     );
   }
 
-  /// High contrast theme for accessibility
-  ///
-  /// Windows ハイコントラストモード対応
-  /// WCAG AAA準拠: 7:1 コントラスト比
+  /// High contrast theme (WCAG AAA - 7:1 ratio)
   static ThemeData highContrast() {
+    final textTheme = SynapseTypography.textTheme;
+
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: const ColorScheme.highContrastDark(
-        primary: Colors.yellow,
-        secondary: Colors.cyan,
-        surface: Colors.black,
-        error: Colors.red,
+        primary: SynapseHighContrastColors.primary,
+        secondary: SynapseHighContrastColors.secondary,
+        surface: SynapseHighContrastColors.surface,
+        error: SynapseHighContrastColors.error,
       ),
-      scaffoldBackgroundColor: Colors.black,
+      scaffoldBackgroundColor: SynapseHighContrastColors.background,
+      textTheme: textTheme.apply(
+        bodyColor: SynapseHighContrastColors.textPrimary,
+        displayColor: SynapseHighContrastColors.textPrimary,
+      ),
       cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
-          side: const BorderSide(color: Colors.white, width: 2),
+          borderRadius: SynapseBorderRadius.sm,
+          side: const BorderSide(
+            color: SynapseHighContrastColors.border,
+            width: 2,
+          ),
         ),
-        color: Colors.black,
+        color: SynapseHighContrastColors.surface,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         elevation: 0,
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
+        backgroundColor: SynapseHighContrastColors.background,
+        foregroundColor: SynapseHighContrastColors.textPrimary,
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          color: SynapseHighContrastColors.textPrimary,
+          fontWeight: SynapseFontWeight.bold,
+        ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           minimumSize: const Size(minTouchTargetSize, minTouchTargetSize),
-          foregroundColor: Colors.white,
+          foregroundColor: SynapseHighContrastColors.textPrimary,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(minTouchTargetSize, minTouchTargetSize),
-          foregroundColor: Colors.yellow,
+          foregroundColor: SynapseHighContrastColors.primary,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(minTouchTargetSize, minTouchTargetSize),
-          backgroundColor: Colors.yellow,
-          foregroundColor: Colors.black,
+          backgroundColor: SynapseHighContrastColors.primary,
+          foregroundColor: SynapseHighContrastColors.background,
         ),
       ),
-      focusColor: Colors.yellow,
-      dividerColor: Colors.white,
+      focusColor: SynapseHighContrastColors.primary,
+      dividerColor: SynapseHighContrastColors.divider,
     );
   }
 
-  /// Get memo color by enum
-  static Color getMemoColor(String? colorName) {
+  /// Get memo color by name
+  static Color getMemoColor(String? colorName, {bool isDark = false}) {
+    final colors = isDark ? SynapseColorTokens.dark : SynapseColorTokens.light;
     switch (colorName) {
       case 'red':
-        return memoRed;
+        return colors.memoRed;
       case 'orange':
-        return memoOrange;
+        return colors.memoOrange;
       case 'yellow':
-        return memoYellow;
+        return colors.memoYellow;
       case 'green':
-        return memoGreen;
+        return colors.memoGreen;
       case 'blue':
-        return memoBlue;
+        return colors.memoBlue;
       case 'purple':
-        return memoPurple;
+        return colors.memoPurple;
       default:
-        return Colors.white;
+        return colors.surface;
     }
   }
 
-  /// レスポンス時間ガイドライン (Nielsen Norman Group)
-  ///
-  /// - instant: 0.1秒以内 - 即座のフィードバック
-  /// - flow: 1秒以内 - 思考の流れを維持
-  /// - attention: 10秒以内 - プログレス表示必須
-  static const Duration instantFeedback = Duration(milliseconds: 100);
-  static const Duration flowMaintained = Duration(seconds: 1);
-  static const Duration attentionLimit = Duration(seconds: 10);
-
-  /// 処理時間に応じた適切なフィードバックを判定
-  ///
-  /// [elapsed] 経過時間
-  /// returns: 'instant' | 'loading' | 'progress'
-  static String getFeedbackType(Duration elapsed) {
-    if (elapsed < instantFeedback) return 'instant';
-    if (elapsed < flowMaintained) return 'loading';
-    return 'progress';
+  /// Get color tokens for current brightness
+  static SynapseColorTokens getColorTokens(Brightness brightness) {
+    return brightness == Brightness.dark
+        ? SynapseColorTokens.dark
+        : SynapseColorTokens.light;
   }
 }
