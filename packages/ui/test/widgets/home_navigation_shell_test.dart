@@ -5,7 +5,8 @@ import 'package:synapse_ui/synapse_ui.dart';
 void main() {
   group('HomeDestination', () {
     test('has all expected values', () {
-      expect(HomeDestination.values, hasLength(3));
+      expect(HomeDestination.values, hasLength(4));
+      expect(HomeDestination.values, contains(HomeDestination.today));
       expect(HomeDestination.values, contains(HomeDestination.all));
       expect(HomeDestination.values, contains(HomeDestination.flashback));
       expect(HomeDestination.values, contains(HomeDestination.discover));
@@ -29,24 +30,30 @@ void main() {
   });
 
   group('kDefaultHomeNavigationItems', () {
-    test('has 3 items', () {
-      expect(kDefaultHomeNavigationItems, hasLength(3));
+    test('has 4 items', () {
+      expect(kDefaultHomeNavigationItems, hasLength(4));
     });
 
-    test('first item is All', () {
+    test('first item is Today', () {
       final item = kDefaultHomeNavigationItems[0];
+      expect(item.destination, HomeDestination.today);
+      expect(item.label, 'Today');
+    });
+
+    test('second item is All', () {
+      final item = kDefaultHomeNavigationItems[1];
       expect(item.destination, HomeDestination.all);
       expect(item.label, 'すべて');
     });
 
-    test('second item is Flashback', () {
-      final item = kDefaultHomeNavigationItems[1];
+    test('third item is Flashback', () {
+      final item = kDefaultHomeNavigationItems[2];
       expect(item.destination, HomeDestination.flashback);
       expect(item.label, 'フラッシュバック');
     });
 
-    test('third item is Discover', () {
-      final item = kDefaultHomeNavigationItems[2];
+    test('fourth item is Discover', () {
+      final item = kDefaultHomeNavigationItems[3];
       expect(item.destination, HomeDestination.discover);
       expect(item.label, '発見');
     });

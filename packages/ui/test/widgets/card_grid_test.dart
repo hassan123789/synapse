@@ -125,7 +125,7 @@ void main() {
         ),
       );
 
-      expect(find.text('No memos yet'), findsOneWidget);
+      expect(find.text('メモがありません'), findsOneWidget);
     });
 
     testWidgets('デフォルトのサブタイトルが表示される', (tester) async {
@@ -138,7 +138,7 @@ void main() {
       );
 
       expect(
-        find.text('Start a conversation with an AI to capture it here'),
+        find.text('AIとの会話を始めると、ここに保存されます'),
         findsOneWidget,
       );
     });

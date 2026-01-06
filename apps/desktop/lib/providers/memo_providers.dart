@@ -463,3 +463,43 @@ final flashbackItemCountProvider = Provider.autoDispose<AsyncValue<int>>((ref) {
   final flashbackAsync = ref.watch(dailyFlashbackProvider);
   return flashbackAsync.whenData((data) => data.itemCount);
 });
+
+// =============================================================================
+// Selected Memo Provider (3-column layout)
+// =============================================================================
+
+/// 選択されたメモを管理する Notifier（3カラムレイアウト用）
+class SelectedMemoNotifier extends Notifier<AIMemo?> {
+  @override
+  AIMemo? build() => null;
+
+  /// メモを選択
+  void select(AIMemo memo) => state = memo;
+
+  /// 選択を解除
+  void clear() => state = null;
+
+  /// メモを更新（詳細パネルでの編集後）
+  void update(AIMemo memo) {
+    if (state?.id == memo.id) {
+      state = memo;
+    }
+  }
+}
+
+/// 選択されたメモ provider
+final selectedMemoProvider = NotifierProvider<SelectedMemoNotifier, AIMemo?>(
+  SelectedMemoNotifier.new,
+);
+
+/// 選択されたメモのインデックスを提供
+final selectedMemoIndexProvider = Provider<int?>((ref) {
+  final selectedMemo = ref.watch(selectedMemoProvider);
+  final memosAsync = ref.watch(memosStreamProvider);
+
+  if (selectedMemo == null) return null;
+
+  return memosAsync.whenOrNull(
+    data: (memos) => memos.indexWhere((m) => m.id == selectedMemo.id),
+  );
+});

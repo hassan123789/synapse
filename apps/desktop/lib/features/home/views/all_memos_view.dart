@@ -8,6 +8,7 @@ import '../../../core/constants.dart';
 import '../../../providers/memo_providers.dart';
 import '../../../providers/watcher_providers.dart';
 import '../../memo_detail/memo_detail_screen.dart';
+import '../widgets/memo_detail_panel.dart';
 
 /// UI層のLogger
 final _logger = Logger.ui('AllMemosView');
@@ -67,11 +68,16 @@ class AllMemosView extends ConsumerStatefulWidget {
 class _AllMemosViewState extends ConsumerState<AllMemosView> {
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
+  final _listFocusNode = FocusNode();
+
+  /// 現在表示されているメモリスト（キーボードナビゲーション用）
+  List<AIMemo> _currentMemos = [];
 
   @override
   void dispose() {
     _searchController.dispose();
     _searchFocusNode.dispose();
+    _listFocusNode.dispose();
     super.dispose();
   }
 
@@ -82,6 +88,67 @@ class _AllMemosViewState extends ConsumerState<AllMemosView> {
   void _onSearchChanged(String query) {
     _logger.debug('Search query changed', data: {'query': query});
     ref.read(searchQueryProvider.notifier).set(query);
+  }
+
+  /// キーボードで前のメモを選択
+  void _selectPreviousMemo() {
+    if (_currentMemos.isEmpty) return;
+    final selectedMemo = ref.read(selectedMemoProvider);
+    if (selectedMemo == null) {
+      // 選択なし → 最初のメモを選択
+      ref.read(selectedMemoProvider.notifier).select(_currentMemos.first);
+    } else {
+      final currentIndex = _currentMemos.indexWhere(
+        (m) => m.id == selectedMemo.id,
+      );
+      if (currentIndex > 0) {
+        ref
+            .read(selectedMemoProvider.notifier)
+            .select(_currentMemos[currentIndex - 1]);
+      }
+    }
+  }
+
+  /// キーボードで次のメモを選択
+  void _selectNextMemo() {
+    if (_currentMemos.isEmpty) return;
+    final selectedMemo = ref.read(selectedMemoProvider);
+    if (selectedMemo == null) {
+      // 選択なし → 最初のメモを選択
+      ref.read(selectedMemoProvider.notifier).select(_currentMemos.first);
+    } else {
+      final currentIndex = _currentMemos.indexWhere(
+        (m) => m.id == selectedMemo.id,
+      );
+      if (currentIndex >= 0 && currentIndex < _currentMemos.length - 1) {
+        ref
+            .read(selectedMemoProvider.notifier)
+            .select(_currentMemos[currentIndex + 1]);
+      }
+    }
+  }
+
+  /// Enter で全画面表示
+  void _openSelectedMemo() {
+    final selectedMemo = ref.read(selectedMemoProvider);
+    if (selectedMemo != null) {
+      _openMemoDetail(context, selectedMemo);
+    }
+  }
+
+  /// Escape で選択解除
+  void _clearSelection() {
+    ref.read(selectedMemoProvider.notifier).clear();
+  }
+
+  void _openMemoDetail(BuildContext context, AIMemo memo) {
+    _logger.info(
+      'Opening memo detail',
+      data: {'memoId': memo.id, 'title': memo.title},
+    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => MemoDetailScreen(memo: memo)));
   }
 
   Future<void> _togglePin(AIMemo memo) async {
@@ -123,163 +190,223 @@ class _AllMemosViewState extends ConsumerState<AllMemosView> {
     final memosAsync = ref.watch(memosStreamProvider);
     final watcherState = ref.watch(watcherStateProvider);
     final searchQuery = ref.watch(searchQueryProvider);
+    final selectedMemo = ref.watch(selectedMemoProvider);
 
     return CallbackShortcuts(
       bindings: {
+        // 検索フォーカス
         const SingleActivator(LogicalKeyboardKey.keyK, control: true):
             _focusSearch,
         const SingleActivator(LogicalKeyboardKey.slash): _focusSearch,
+        // キーボードナビゲーション
+        const SingleActivator(LogicalKeyboardKey.arrowUp): _selectPreviousMemo,
+        const SingleActivator(LogicalKeyboardKey.arrowDown): _selectNextMemo,
+        const SingleActivator(LogicalKeyboardKey.keyJ): _selectNextMemo,
+        const SingleActivator(LogicalKeyboardKey.keyK): _selectPreviousMemo,
+        const SingleActivator(LogicalKeyboardKey.enter): _openSelectedMemo,
+        const SingleActivator(LogicalKeyboardKey.escape): _clearSelection,
       },
       child: Focus(
+        focusNode: _listFocusNode,
         autofocus: true,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 16),
+        child: ThreeColumnLayout(
+          // 詳細パネル
+          detail: selectedMemo != null
+              ? MemoDetailPanel(
+                  memo: selectedMemo,
+                  onOpenFullScreen: () =>
+                      _openMemoDetail(context, selectedMemo),
+                )
+              : null,
+          onDetailClose: _clearSelection,
+          detailTitle: selectedMemo?.title,
+          detailWidth: 480,
 
-              // Search bar with status and refresh
-              Row(
-                children: [
-                  Expanded(
-                    child: SynapseSearchBar(
-                      controller: _searchController,
-                      onChanged: _onSearchChanged,
-                      onClear: () => _onSearchChanged(''),
+          // リスト部分
+          list: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+
+                // Search bar with status and refresh
+                Row(
+                  children: [
+                    Expanded(
+                      child: SynapseSearchBar(
+                        controller: _searchController,
+                        onChanged: _onSearchChanged,
+                        onClear: () => _onSearchChanged(''),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  _RefreshButton(),
-                  const SizedBox(width: 8),
-                  _WatcherStatusBadge(state: watcherState),
-                ],
-              ),
-
-              const SizedBox(height: 24),
-
-              // Sort and filter options
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: const [
-                    _SortDropdown(),
-                    SizedBox(width: 16),
-                    _SourceFilterDropdown(),
-                    SizedBox(width: 16),
-                    _DateRangeFilterDropdown(),
-                    SizedBox(width: 16),
-                    _FilterDropdown(),
+                    const SizedBox(width: 8),
+                    _RefreshButton(),
+                    const SizedBox(width: 8),
+                    _WatcherStatusBadge(state: watcherState),
                   ],
                 ),
-              ),
 
-              const SizedBox(height: 16),
+                const SizedBox(height: 24),
 
-              // Content
-              Expanded(
-                child: memosAsync.when(
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
-                  error: (error, stack) => Center(child: Text('Error: $error')),
-                  data: (allMemos) {
-                    final searched = _filterMemos(allMemos, searchQuery);
-                    final sourceFilter = ref.watch(sourceFilterProvider);
-                    final dateFilter = ref.watch(dateRangeFilterProvider);
-                    final archiveFilter = ref.watch(filterOptionProvider);
+                // Sort and filter options
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: const [
+                      _SortDropdown(),
+                      SizedBox(width: 16),
+                      _SourceFilterDropdown(),
+                      SizedBox(width: 16),
+                      _DateRangeFilterDropdown(),
+                      SizedBox(width: 16),
+                      _FilterDropdown(),
+                    ],
+                  ),
+                ),
 
-                    final filtered = applyAllFilters(
-                      searched,
-                      sourceFilter: sourceFilter,
-                      dateFilter: dateFilter,
-                      archiveFilter: archiveFilter,
-                    );
+                const SizedBox(height: 16),
 
-                    if (filtered.isEmpty) {
-                      return const EmptyMemoState();
-                    }
+                // Content
+                Expanded(
+                  child: memosAsync.when(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (error, stack) =>
+                        Center(child: Text('Error: $error')),
+                    data: (allMemos) {
+                      final searched = _filterMemos(allMemos, searchQuery);
+                      final sourceFilter = ref.watch(sourceFilterProvider);
+                      final dateFilter = ref.watch(dateRangeFilterProvider);
+                      final archiveFilter = ref.watch(filterOptionProvider);
 
-                    final sortOption = ref.watch(sortOptionProvider);
-                    final memos = sortMemos(filtered, sortOption);
+                      final filtered = applyAllFilters(
+                        searched,
+                        sourceFilter: sourceFilter,
+                        dateFilter: dateFilter,
+                        archiveFilter: archiveFilter,
+                      );
 
-                    // アーカイブ表示時はピン止めセクションをスキップ
-                    if (archiveFilter == MemoFilterOption.archived) {
+                      // キーボードナビゲーション用にメモリストを保持
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        _currentMemos = sortMemos(
+                          filtered,
+                          ref.read(sortOptionProvider),
+                        );
+                      });
+
+                      if (filtered.isEmpty) {
+                        return const EmptyMemoState();
+                      }
+
+                      final sortOption = ref.watch(sortOptionProvider);
+                      final memos = sortMemos(filtered, sortOption);
+                      final selectedMemoId = ref
+                          .watch(selectedMemoProvider)
+                          ?.id;
+
+                      // アーカイブ表示時はピン止めセクションをスキップ
+                      if (archiveFilter == MemoFilterOption.archived) {
+                        return CustomScrollView(
+                          cacheExtent: 500,
+                          slivers: [
+                            SliverToBoxAdapter(
+                              child: _SectionHeader(
+                                icon: Icons.archive,
+                                title: 'Archived',
+                                count: memos.length,
+                              ),
+                            ),
+                            _MemoGrid(
+                              memos: memos,
+                              onPinToggle: _togglePin,
+                              selectedMemoId: selectedMemoId,
+                              onMemoSelected: (memo) {
+                                ref
+                                    .read(selectedMemoProvider.notifier)
+                                    .select(memo);
+                              },
+                            ),
+                          ],
+                        );
+                      }
+
+                      final pinnedMemos = memos
+                          .where((m) => m.isPinned && !m.isArchived)
+                          .toList();
+                      final recentMemos = memos
+                          .where((m) => !m.isPinned && !m.isArchived)
+                          .toList();
+
+                      // Flashback アイテム数を計算（簡易版）
+                      final flashbackCount =
+                          memos.where((m) => !m.isArchived).isNotEmpty
+                          ? (memos.length * 0.1).round().clamp(1, 10)
+                          : 0;
+
                       return CustomScrollView(
                         cacheExtent: 500,
                         slivers: [
-                          SliverToBoxAdapter(
-                            child: _SectionHeader(
-                              icon: Icons.archive,
-                              title: 'Archived',
-                              count: memos.length,
+                          // Today's Flashback バナー
+                          if (widget.showFlashbackBanner && flashbackCount > 0)
+                            SliverToBoxAdapter(
+                              child: TodayFlashbackBanner(
+                                itemCount: flashbackCount,
+                                onTap: widget.onFlashbackTap,
+                              ),
                             ),
-                          ),
-                          _MemoGrid(memos: memos, onPinToggle: _togglePin),
+
+                          // Pinned section
+                          if (pinnedMemos.isNotEmpty) ...[
+                            SliverToBoxAdapter(
+                              child: _SectionHeader(
+                                icon: Icons.push_pin,
+                                title: 'Pinned',
+                                count: pinnedMemos.length,
+                              ),
+                            ),
+                            _MemoGrid(
+                              memos: pinnedMemos,
+                              onPinToggle: _togglePin,
+                              selectedMemoId: selectedMemoId,
+                              onMemoSelected: (memo) {
+                                ref
+                                    .read(selectedMemoProvider.notifier)
+                                    .select(memo);
+                              },
+                            ),
+                            const SliverToBoxAdapter(
+                              child: SizedBox(height: 24),
+                            ),
+                          ],
+
+                          // Recent section
+                          if (recentMemos.isNotEmpty) ...[
+                            SliverToBoxAdapter(
+                              child: _SectionHeader(
+                                icon: Icons.access_time,
+                                title: 'Recent',
+                                count: recentMemos.length,
+                              ),
+                            ),
+                            _MemoGrid(
+                              memos: recentMemos,
+                              onPinToggle: _togglePin,
+                              selectedMemoId: selectedMemoId,
+                              onMemoSelected: (memo) {
+                                ref
+                                    .read(selectedMemoProvider.notifier)
+                                    .select(memo);
+                              },
+                            ),
+                          ],
                         ],
                       );
-                    }
-
-                    final pinnedMemos = memos
-                        .where((m) => m.isPinned && !m.isArchived)
-                        .toList();
-                    final recentMemos = memos
-                        .where((m) => !m.isPinned && !m.isArchived)
-                        .toList();
-
-                    // Flashback アイテム数を計算（簡易版）
-                    final flashbackCount =
-                        memos.where((m) => !m.isArchived).isNotEmpty
-                        ? (memos.length * 0.1).round().clamp(1, 10)
-                        : 0;
-
-                    return CustomScrollView(
-                      cacheExtent: 500,
-                      slivers: [
-                        // Today's Flashback バナー
-                        if (widget.showFlashbackBanner && flashbackCount > 0)
-                          SliverToBoxAdapter(
-                            child: TodayFlashbackBanner(
-                              itemCount: flashbackCount,
-                              onTap: widget.onFlashbackTap,
-                            ),
-                          ),
-
-                        // Pinned section
-                        if (pinnedMemos.isNotEmpty) ...[
-                          SliverToBoxAdapter(
-                            child: _SectionHeader(
-                              icon: Icons.push_pin,
-                              title: 'Pinned',
-                              count: pinnedMemos.length,
-                            ),
-                          ),
-                          _MemoGrid(
-                            memos: pinnedMemos,
-                            onPinToggle: _togglePin,
-                          ),
-                          const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                        ],
-
-                        // Recent section
-                        if (recentMemos.isNotEmpty) ...[
-                          SliverToBoxAdapter(
-                            child: _SectionHeader(
-                              icon: Icons.access_time,
-                              title: 'Recent',
-                              count: recentMemos.length,
-                            ),
-                          ),
-                          _MemoGrid(
-                            memos: recentMemos,
-                            onPinToggle: _togglePin,
-                          ),
-                        ],
-                      ],
-                    );
-                  },
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -767,8 +894,15 @@ class _DateRangeFilterDropdown extends ConsumerWidget {
 class _MemoGrid extends StatelessWidget {
   final List<AIMemo> memos;
   final void Function(AIMemo memo)? onPinToggle;
+  final String? selectedMemoId;
+  final void Function(AIMemo memo)? onMemoSelected;
 
-  const _MemoGrid({required this.memos, this.onPinToggle});
+  const _MemoGrid({
+    required this.memos,
+    this.onPinToggle,
+    this.selectedMemoId,
+    this.onMemoSelected,
+  });
 
   void _openMemoDetail(BuildContext context, AIMemo memo) {
     _logger.info(
@@ -782,6 +916,8 @@ class _MemoGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return SliverGrid(
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: UIConstants.memoCardMaxWidth,
@@ -792,12 +928,29 @@ class _MemoGrid extends StatelessWidget {
       delegate: SliverChildBuilderDelegate(
         (context, index) {
           final memo = memos[index];
+          final isSelected = memo.id == selectedMemoId;
+
           return RepaintBoundary(
-            child: MemoCard(
-              key: ValueKey(memo.id),
-              memo: memo,
-              onTap: () => _openMemoDetail(context, memo),
-              onPinToggle: () => onPinToggle?.call(memo),
+            child: Container(
+              decoration: isSelected
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: colorScheme.primary, width: 2),
+                    )
+                  : null,
+              child: MemoCard(
+                key: ValueKey(memo.id),
+                memo: memo,
+                onTap: () {
+                  // シングルクリックで選択、ダブルクリックは MemoCard 内で処理
+                  if (onMemoSelected != null) {
+                    onMemoSelected!(memo);
+                  } else {
+                    _openMemoDetail(context, memo);
+                  }
+                },
+                onPinToggle: () => onPinToggle?.call(memo),
+              ),
             ),
           );
         },

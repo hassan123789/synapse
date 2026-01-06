@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
-import '../../settings/settings_screen.dart';
-
 /// Custom title bar for Windows desktop app
 class TitleBar extends StatelessWidget {
   const TitleBar({super.key});
@@ -60,17 +58,6 @@ class TitleBar extends StatelessWidget {
               ),
             ),
           ),
-
-          // Settings button
-          _WindowButton(
-            icon: Icons.settings_outlined,
-            onPressed: () {
-              Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
-            },
-          ),
-          const SizedBox(width: 8),
 
           // Window controls
           _WindowButton(

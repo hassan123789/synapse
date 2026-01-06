@@ -208,6 +208,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildContent(HomeDestination destination) {
     return switch (destination) {
+      HomeDestination.today => AllMemosView(
+        showFlashbackBanner: true,
+        onFlashbackTap: () {
+          _onDestinationChanged(HomeDestination.flashback);
+        },
+      ),
       HomeDestination.all => AllMemosView(
         showFlashbackBanner: true,
         onFlashbackTap: () {

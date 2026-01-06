@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 /// ホームナビゲーションの目的地
 enum HomeDestination {
+  /// 今日のダッシュボード
+  today,
+
   /// すべてのメモ
   all,
 
@@ -28,6 +31,12 @@ class HomeNavigationItem {
 
 /// デフォルトのナビゲーションアイテム
 const kDefaultHomeNavigationItems = [
+  HomeNavigationItem(
+    destination: HomeDestination.today,
+    icon: Icons.wb_sunny_outlined,
+    selectedIcon: Icons.wb_sunny,
+    label: 'Today',
+  ),
   HomeNavigationItem(
     destination: HomeDestination.all,
     icon: Icons.home_outlined,

@@ -15,8 +15,14 @@ export 'src/theme/synapse_theme.dart';
 export 'src/theme/tokens/tokens.dart';
 // Widgets - Core
 export 'src/widgets/animated_pressable.dart';
+// Widgets - Animations
+export 'src/widgets/animations/animations_exports.dart';
+// Widgets - AppShell (Linear/Notion style layout)
+export 'src/widgets/app_shell/app_shell_exports.dart';
 // Widgets - Components
 export 'src/widgets/card_grid.dart';
+// Widgets - DetailPanel (3-column layout)
+export 'src/widgets/detail_panel/detail_panel_exports.dart';
 export 'src/widgets/empty_state.dart';
 export 'src/widgets/flashback_card.dart';
 export 'src/widgets/flashback_card_swiper.dart';
