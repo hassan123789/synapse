@@ -44,10 +44,9 @@ jobs:
           cd ../web
           flutter pub get
 
-      - name: Generate code (slang, freezed, json_serializable, drift)
+      - name: Generate code (freezed, json_serializable, drift)
         run: |
           cd packages/core
-          dart run slang
           dart run build_runner build --delete-conflicting-outputs
           cd ../../apps/desktop
           dart run build_runner build --delete-conflicting-outputs
@@ -77,10 +76,9 @@ jobs:
           cd packages/core
           flutter pub get
 
-      - name: Generate code (slang, freezed, json_serializable)
+      - name: Generate code (freezed, json_serializable)
         run: |
           cd packages/core
-          dart run slang
           dart run build_runner build --delete-conflicting-outputs
 
       - name: Run Core Tests with Coverage
@@ -115,10 +113,9 @@ jobs:
           cd ../ui
           flutter pub get
 
-      - name: Generate code (slang, freezed, json_serializable)
+      - name: Generate code (freezed, json_serializable)
         run: |
           cd packages/core
-          dart run slang
           dart run build_runner build --delete-conflicting-outputs
 
       - name: Run UI Tests
@@ -155,10 +152,9 @@ jobs:
           cd ../../apps/desktop
           flutter pub get
 
-      - name: Generate code (slang, freezed, json_serializable, drift)
+      - name: Generate code (freezed, json_serializable, drift)
         run: |
           cd packages/core
-          dart run slang
           dart run build_runner build --delete-conflicting-outputs
           cd ../../apps/desktop
           dart run build_runner build --delete-conflicting-outputs
@@ -197,10 +193,9 @@ jobs:
           cd ../../apps/web
           flutter pub get
 
-      - name: Generate code (slang, freezed, json_serializable, drift)
+      - name: Generate code (freezed, json_serializable, drift)
         run: |
           cd packages/core
-          dart run slang
           dart run build_runner build --delete-conflicting-outputs
           cd ../../apps/web
           dart run build_runner build --delete-conflicting-outputs
@@ -241,10 +236,9 @@ jobs:
           cd ../../apps/desktop
           flutter pub get
 
-      - name: Generate code (slang, freezed, json_serializable, drift)
+      - name: Generate code (freezed, json_serializable, drift)
         run: |
           cd packages/core
-          dart run slang
           dart run build_runner build --delete-conflicting-outputs
           cd ../../apps/desktop
           dart run build_runner build --delete-conflicting-outputs
@@ -283,10 +277,9 @@ jobs:
           cd ../../apps/web
           flutter pub get
 
-      - name: Generate code (slang, freezed, json_serializable, drift)
+      - name: Generate code (freezed, json_serializable, drift)
         run: |
           cd packages/core
-          dart run slang
           dart run build_runner build --delete-conflicting-outputs
           cd ../../apps/web
           dart run build_runner build --delete-conflicting-outputs
