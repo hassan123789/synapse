@@ -1,0 +1,287 @@
+{
+	"@@locale": "en",
+
+	"app": {
+		"name": "Synapse",
+		"tagline": "AI conversations, organized",
+		"description": "Smartly manage your AI conversations with automatic collection, organization, and review features."
+	},
+
+	"common": {
+		"ok": "OK",
+		"cancel": "Cancel",
+		"save": "Save",
+		"delete": "Delete",
+		"edit": "Edit",
+		"close": "Close",
+		"copy": "Copy",
+		"share": "Share",
+		"search": "Search",
+		"settings": "Settings",
+		"loading": "Loading...",
+		"error": "Error",
+		"retry": "Retry",
+		"today": "Today",
+		"yesterday": "Yesterday",
+		"messages(count)": {
+			"one": "$count message",
+			"other": "$count messages"
+		}
+	},
+
+	"emptyState": {
+		"noResults": "No results found",
+		"error": "An error occurred",
+		"noMemos": "No memos yet",
+		"noMemosDescription": "Start a conversation with AI, and your memos will appear here.",
+		"startConversation": "Start a conversation"
+	},
+
+	"memoCard": {
+		"pinned": "Pinned",
+		"aiSummary": "AI Summary",
+		"summarized": "AI summarized",
+		"doubleTapHint": "Double-tap to open"
+	},
+
+	"flashback": {
+		"forgot": "Forgot",
+		"hard": "Hard",
+		"remember": "Remember",
+		"easy": "Easy",
+		"skip": "Skip",
+		"seen": "Seen",
+		"completed": "🎉 Today's flashback is complete!",
+		"seeYouTomorrow": "See you again tomorrow",
+		"review": "Review",
+		"rediscovery": "Rediscovery",
+		"timeCapsule": "Time Capsule",
+		"related": "Related"
+	},
+
+	"settings": {
+		"title": "Settings",
+		"appearance": "Appearance",
+		"theme": "Theme",
+		"themeSystem": "System",
+		"themeLight": "Light",
+		"themeDark": "Dark",
+		"language": "Language",
+		"import": {
+			"title": "Import",
+			"claudeImport": "Claude Import",
+			"chatgptImport": "ChatGPT Import",
+			"importedMemos": "Imported memos",
+			"selectFileToImport": "Select file to import",
+			"importing": "Importing...",
+			"importComplete(count)": {
+				"one": "$count memo imported",
+				"other": "$count memos imported"
+			},
+			"noChanges": "No changes",
+			"importFailed": "Import failed",
+			"importFromClaude": "Import chat history from Claude",
+			"claudeInstructions": "[Browser] claude.ai → Settings → Privacy → Export data\n[Desktop] Top-left ☰ → File → Settings, or bottom-left account → Settings",
+			"openSettingsInBrowser": "Open settings in browser",
+			"selectClaudeExportFile": "Select Claude export file"
+		},
+		"sync": {
+			"title": "Sync",
+			"googleDriveSync": "Google Drive Sync",
+			"autoSync": "Auto sync",
+			"lastSync": "Last synced",
+			"syncNow": "Sync now"
+		},
+		"advanced": {
+			"title": "Advanced",
+			"autoStart": "Start at login",
+			"minimizeToTray": "Minimize to tray",
+			"notifications": "Notifications"
+		},
+		"about": {
+			"title": "About",
+			"version": "Version",
+			"privacy": "Privacy Policy",
+			"terms": "Terms of Service",
+			"licenses": "Open Source Licenses"
+		}
+	},
+
+	"memoDetail": {
+		"copiedToClipboard": "Conversation copied to clipboard",
+		"copyConversation": "Copy conversation",
+		"originalContent": "Original Content",
+		"preview": "Preview",
+		"characters(count)": "$count characters"
+	},
+
+	"notifications": {
+		"newMemoAdded": "New memo added",
+		"syncComplete": "Sync complete",
+		"syncFailed": "Sync failed"
+	},
+
+	"a11y": {
+		"pinButton": "Pin",
+		"unpinButton": "Unpin",
+		"moreOptions": "More options",
+		"closeDialog": "Close dialog",
+		"searchMemos": "Search memos",
+		"searchHint": "Enter keywords to search memos",
+		"clearSearch": "Clear search"
+	},
+
+	"navigation": {
+		"today": "Today",
+		"all": "All",
+		"flashback": "Flashback",
+		"discover": "Discover"
+	},
+
+	"sort": {
+		"updatedDesc": "Updated (Newest)",
+		"updatedAsc": "Updated (Oldest)",
+		"createdDesc": "Created (Newest)",
+		"createdAsc": "Created (Oldest)",
+		"messageCountDesc": "Messages (Most)",
+		"messageCountAsc": "Messages (Least)",
+		"titleAsc": "Title (A-Z)",
+		"titleDesc": "Title (Z-A)"
+	},
+
+	"banner": {
+		"todayFlashback": "🎯 Today's Flashback",
+		"itemsRemaining(count)": {
+			"one": "$count item",
+			"other": "$count items"
+		}
+	},
+
+	"import": {
+		"title": "Import Files",
+		"supportedFormats": "Supported Formats",
+		"synapseFormat": "Synapse Format",
+		"synapseFormatDesc": "Backup file exported from Synapse",
+		"markdownText": "Markdown / Text",
+		"markdownTextDesc": "Conversation-style Markdown or text file",
+		"importFromClaude": "Import from Claude",
+		"claudeBrowserInstructions": "[Browser] claude.ai → Settings → Privacy → Export data",
+		"claudeDesktopInstructions": "[Desktop] Top-left ☰ → File → Settings → Privacy → Export data",
+		"selectConversationsJson": "Select conversations.json",
+		"claudeExportFile": "File exported from Claude",
+		"importFromChatGPT": "Import from ChatGPT",
+		"chatgptInstructions1": "1. chatgpt.com → Top-left your name → Settings",
+		"chatgptInstructions2": "2. Data controls → Export data",
+		"chatgptInstructions3": "3. Extract the ZIP from email and select conversations.json",
+		"chatgptExportFile": "File exported from ChatGPT",
+		"otherFiles": "Other Files",
+		"jsonMarkdownText": "JSON, Markdown, Text files",
+		"importing": "Importing...",
+		"processingFiles(count)": {
+			"one": "Processing $count file...",
+			"other": "Processing $count files..."
+		},
+		"savingMemos(count)": {
+			"one": "Saving $count memo...",
+			"other": "Saving $count memos..."
+		},
+		"importResults": "Import Results",
+		"memosCount(count)": {
+			"one": "$count memo",
+			"other": "$count memos"
+		},
+		"filesWithErrors(count)": {
+			"one": "$count file had errors",
+			"other": "$count files had errors"
+		},
+		"memosImported(count)": {
+			"one": "$count memo imported",
+			"other": "$count memos imported"
+		},
+		"couldNotReadFile": "Could not read file",
+		"parseFailed": "Parse failed",
+		"error": "Error",
+		"importFailed": "Import failed",
+		"parsingClaude": "Parsing Claude data...",
+		"parsingChatGPT": "Parsing ChatGPT data...",
+		"formatSynapse": "Synapse",
+		"formatClaude": "Claude",
+		"formatChatGPT": "ChatGPT",
+		"formatMarkdown": "Markdown",
+		"formatText": "Text",
+		"formatUnknown": "Unknown"
+	},
+
+	"webSettings": {
+		"googleDriveSync": "Google Drive Sync",
+		"loggedInAs": "Logged in as $email",
+		"notConnected": "Not connected",
+		"checking": "Checking...",
+		"logout": "Logout",
+		"autoSync": "Auto sync",
+		"autoSyncDesc": "Sync automatically when changes occur",
+		"syncNow": "Sync now",
+		"manualSync": "Run sync manually",
+		"lastSync": "Last synced",
+		"lastSyncTime": "Last synced: $time",
+		"syncComplete": "Sync complete",
+		"syncError": "Sync error",
+		"syncing": "Syncing...",
+		"justNow": "Just now",
+		"minutesAgo(count)": {
+			"one": "$count minute ago",
+			"other": "$count minutes ago"
+		},
+		"hoursAgo(count)": {
+			"one": "$count hour ago",
+			"other": "$count hours ago"
+		},
+		"dataManagement": "Data",
+		"exportData": "Export Data",
+		"exportDataDesc": "Export all memos as JSON",
+		"deleteAllData": "Delete All Data",
+		"deleteAllDataTitle": "Delete All Data",
+		"deleteAllDataDesc": "This action cannot be undone",
+		"deleteAllDataConfirm": "This action cannot be undone. Are you sure you want to delete all data?",
+		"memosExported(count)": {
+			"one": "$count memo exported",
+			"other": "$count memos exported"
+		},
+		"exportFailed": "Export failed: $error",
+		"memosDeleted(count)": {
+			"one": "$count memo deleted",
+			"other": "$count memos deleted"
+		},
+		"deleteFailed": "Delete failed: $error",
+		"appInfo": "About",
+		"version": "Version",
+		"privacyPolicy": "Privacy Policy",
+		"privacyPolicyDesc": "About personal data handling",
+		"termsOfService": "Terms of Service",
+		"openSourceLicenses": "Open Source Licenses",
+		"viewLogs": "View Logs",
+		"viewLogsDesc": "Check app operation logs",
+		"github": "GitHub",
+		"logViewer": "Log Viewer",
+		"refresh": "Refresh",
+		"clearLogs": "Clear logs",
+		"logsCleared": "Logs cleared",
+		"level": "Level",
+		"levelAll": "All",
+		"category": "Category",
+		"categoryAll": "All",
+		"searchPlaceholder": "Search...",
+		"entries(count)": {
+			"one": "$count entry",
+			"other": "$count entries"
+		},
+		"noLogs": "No logs",
+		"message": "Message",
+		"data": "Data",
+		"errorLabel": "Error",
+		"systemMode": "Follows system settings",
+		"lightMode": "Light mode",
+		"darkMode": "Dark mode",
+		"dateFormat": "$month/$day $hour:$minute"
+	}
+}

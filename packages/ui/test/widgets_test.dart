@@ -290,7 +290,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
 
       final semantics = tester.getSemantics(find.byType(SynapseSearchBar));
-      expect(semantics.label, contains('メモを検索'));
+      expect(semantics.label, contains('Search memos'));
     });
 
     testWidgets('accepts focus', (tester) async {

@@ -133,13 +133,17 @@ class FlashbackCardWidget extends StatelessWidget {
   (IconData, Color, String) _getTypeInfo(ColorScheme colorScheme) {
     switch (type) {
       case FlashbackType.spacedRepetition:
-        return (Icons.psychology, colorScheme.primary, '復習');
+        return (Icons.psychology, colorScheme.primary, t.flashback.review);
       case FlashbackType.serendipity:
-        return (Icons.auto_awesome, colorScheme.tertiary, '再発見');
+        return (
+          Icons.auto_awesome,
+          colorScheme.tertiary,
+          t.flashback.rediscovery,
+        );
       case FlashbackType.timeCapsule:
-        return (Icons.history, colorScheme.secondary, 'タイムカプセル');
+        return (Icons.history, colorScheme.secondary, t.flashback.timeCapsule);
       case FlashbackType.relatedDiscovery:
-        return (Icons.link, colorScheme.primary, '関連');
+        return (Icons.link, colorScheme.primary, t.flashback.related);
     }
   }
 
@@ -166,30 +170,32 @@ class FlashbackCardWidget extends StatelessWidget {
   Widget _buildRatingButtons(ColorScheme colorScheme) {
     return Padding(
       padding: const EdgeInsets.only(top: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      child: Wrap(
+        alignment: WrapAlignment.spaceEvenly,
+        spacing: 8,
+        runSpacing: 8,
         children: [
           _RatingButton(
             icon: Icons.close,
-            label: '忘れた',
+            label: t.flashback.forgot,
             color: colorScheme.error,
             onTap: () => onRating?.call(ReviewRating.again),
           ),
           _RatingButton(
             icon: Icons.thumb_down_outlined,
-            label: '難しい',
+            label: t.flashback.hard,
             color: colorScheme.tertiary,
             onTap: () => onRating?.call(ReviewRating.hard),
           ),
           _RatingButton(
             icon: Icons.thumb_up_outlined,
-            label: '覚えてる',
+            label: t.flashback.remember,
             color: colorScheme.primary,
             onTap: () => onRating?.call(ReviewRating.good),
           ),
           _RatingButton(
             icon: Icons.check,
-            label: '簡単',
+            label: t.flashback.easy,
             color: colorScheme.secondary,
             onTap: () => onRating?.call(ReviewRating.easy),
           ),

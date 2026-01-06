@@ -13,8 +13,8 @@ void main() {
         ),
       );
 
-      expect(find.text('🎯 今日のフラッシュバック'), findsOneWidget);
-      expect(find.text('5件'), findsOneWidget);
+      expect(find.text("🎯 Today's Flashback"), findsOneWidget);
+      expect(find.text('5 items'), findsOneWidget);
     });
 
     testWidgets('アイテムがない場合はバナーが非表示', (tester) async {
@@ -26,7 +26,7 @@ void main() {
         ),
       );
 
-      expect(find.text('🎯 今日のフラッシュバック'), findsNothing);
+      expect(find.text("🎯 Today's Flashback"), findsNothing);
     });
 
     testWidgets('すべて完了している場合はバナーが非表示', (tester) async {
@@ -41,7 +41,7 @@ void main() {
         ),
       );
 
-      expect(find.text('🎯 今日のフラッシュバック'), findsNothing);
+      expect(find.text("🎯 Today's Flashback"), findsNothing);
     });
 
     testWidgets('残りの件数が正しく計算される', (tester) async {
@@ -56,7 +56,7 @@ void main() {
         ),
       );
 
-      expect(find.text('7件'), findsOneWidget);
+      expect(find.text('7 items'), findsOneWidget);
     });
 
     testWidgets('onTap コールバックが呼ばれる', (tester) async {

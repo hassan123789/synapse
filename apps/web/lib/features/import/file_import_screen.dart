@@ -12,15 +12,23 @@ final _logger = Logger.ui('FileImport');
 
 /// Import format detection result
 enum ImportFormat {
-  synapseExport('Synapse形式'),
-  claudeExport('Claude形式'),
-  chatgptExport('ChatGPT形式'),
-  markdown('Markdown'),
-  plainText('テキスト'),
-  unknown('不明');
+  synapseExport,
+  claudeExport,
+  chatgptExport,
+  markdown,
+  plainText,
+  unknown;
 
-  final String displayName;
-  const ImportFormat(this.displayName);
+  String get displayName {
+    return switch (this) {
+      ImportFormat.synapseExport => t.import.formatSynapse,
+      ImportFormat.claudeExport => t.import.formatClaude,
+      ImportFormat.chatgptExport => t.import.formatChatGPT,
+      ImportFormat.markdown => t.import.formatMarkdown,
+      ImportFormat.plainText => t.import.formatText,
+      ImportFormat.unknown => t.import.formatUnknown,
+    };
+  }
 }
 
 /// File import result for UI display
@@ -63,7 +71,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('ファイルをインポート')),
+      appBar: AppBar(title: Text(t.import.title)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -121,29 +129,33 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
               children: [
                 Icon(Icons.info_outline, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                Text('対応フォーマット', style: theme.textTheme.titleMedium),
+                Text(
+                  t.import.supportedFormats,
+                  style: theme.textTheme.titleMedium,
+                ),
               ],
             ),
             const SizedBox(height: 12),
-            const _FormatItem(
+            _FormatItem(
               icon: Icons.chat_bubble_outline,
-              title: 'Claude エクスポート',
-              description: 'claude.ai → 設定 → プライバシー → データのエクスポート',
+              title: 'Claude ${t.settings.import.title}',
+              description: 'claude.ai → Settings → Privacy → Export data',
             ),
-            const _FormatItem(
+            _FormatItem(
               icon: Icons.smart_toy,
-              title: 'ChatGPT エクスポート',
-              description: 'chatgpt.com → 設定 → データコントロール → データをエクスポート',
+              title: 'ChatGPT ${t.settings.import.title}',
+              description:
+                  'chatgpt.com → Settings → Data controls → Export data',
             ),
-            const _FormatItem(
+            _FormatItem(
               icon: Icons.sync,
-              title: 'Synapse形式',
-              description: 'Synapseからエクスポートしたバックアップファイル',
+              title: t.import.synapseFormat,
+              description: t.import.synapseFormatDesc,
             ),
-            const _FormatItem(
+            _FormatItem(
               icon: Icons.description,
-              title: 'Markdown / テキスト',
-              description: '会話形式のMarkdownまたはテキストファイル',
+              title: t.import.markdownText,
+              description: t.import.markdownTextDesc,
             ),
           ],
         ),
@@ -169,16 +181,15 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
                       size: 20,
                     ),
                     const SizedBox(width: 8),
-                    const Text(
-                      'Claude からインポート',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                    Text(
+                      t.import.importFromClaude,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '【ブラウザ版】claude.ai → 設定 → プライバシー → データのエクスポート\n'
-                  '【デスクトップ版】左上☰ → ファイル → 設定 → プライバシー → データのエクスポート',
+                  '${t.import.claudeBrowserInstructions}\n${t.import.claudeDesktopInstructions}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.hintColor,
                   ),
@@ -189,8 +200,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.file_upload),
-            title: const Text('conversations.json を選択'),
-            subtitle: const Text('Claudeからエクスポートしたファイル'),
+            title: Text(t.import.selectConversationsJson),
+            subtitle: Text(t.import.claudeExportFile),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _pickAndImportClaude(),
           ),
@@ -217,17 +228,15 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
                       size: 20,
                     ),
                     const SizedBox(width: 8),
-                    const Text(
-                      'ChatGPT からインポート',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                    Text(
+                      t.import.importFromChatGPT,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '1. chatgpt.com → 左上の自分の名前 → 設定\n'
-                  '2. データコントロール → データをエクスポート\n'
-                  '3. メールで届くZIPを解凍して conversations.json を選択',
+                  '${t.import.chatgptInstructions1}\n${t.import.chatgptInstructions2}\n${t.import.chatgptInstructions3}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.hintColor,
                   ),
@@ -238,8 +247,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.file_upload),
-            title: const Text('conversations.json を選択'),
-            subtitle: const Text('ChatGPTからエクスポートしたファイル'),
+            title: Text(t.import.selectConversationsJson),
+            subtitle: Text(t.import.chatgptExportFile),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _pickAndImportChatGPT(),
           ),
@@ -254,8 +263,8 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
         children: [
           ListTile(
             leading: const Icon(Icons.upload_file),
-            title: const Text('その他のファイル'),
-            subtitle: const Text('JSON, Markdown, テキストファイル'),
+            title: Text(t.import.otherFiles),
+            subtitle: Text(t.import.jsonMarkdownText),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _pickAndImportGeneric(),
           ),
@@ -274,7 +283,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             const CircularProgressIndicator(),
             const SizedBox(height: 16),
             Text(
-              _progress.statusMessage ?? 'インポート中...',
+              _progress.statusMessage ?? t.import.importing,
               style: theme.textTheme.bodyMedium,
             ),
             if (_progress.totalConversations > 0) ...[
@@ -311,10 +320,10 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       children: [
         Row(
           children: [
-            Text('インポート結果', style: theme.textTheme.titleMedium),
+            Text(t.import.importResults, style: theme.textTheme.titleMedium),
             const Spacer(),
             Chip(
-              label: Text('$totalMemos 件のメモ'),
+              label: Text(t.import.memosCount(count: totalMemos)),
               backgroundColor: Colors.green.withValues(alpha: 0.1),
             ),
           ],
@@ -325,7 +334,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              '${_results!.length - successCount} 件のファイルでエラーが発生しました',
+              t.import.filesWithErrors(count: _results!.length - successCount),
               style: TextStyle(color: theme.colorScheme.error),
             ),
           ),
@@ -350,14 +359,14 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
       final file = result.files.first;
       if (file.bytes == null) {
-        _showError('ファイルを読み取れませんでした');
+        _showError(t.import.couldNotReadFile);
         return;
       }
 
       await _importClaudeContent(file.name, utf8.decode(file.bytes!));
     } catch (e) {
       _logger.error('Claude import failed', data: {'error': e.toString()});
-      _showError('インポートに失敗しました: $e');
+      _showError('${t.import.importFailed}: $e');
     }
   }
 
@@ -376,14 +385,14 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
       final file = result.files.first;
       if (file.bytes == null) {
-        _showError('ファイルを読み取れませんでした');
+        _showError(t.import.couldNotReadFile);
         return;
       }
 
       await _importChatGPTContent(file.name, utf8.decode(file.bytes!));
     } catch (e) {
       _logger.error('ChatGPT import failed', data: {'error': e.toString()});
-      _showError('インポートに失敗しました: $e');
+      _showError('${t.import.importFailed}: $e');
     }
   }
 
@@ -403,7 +412,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       await _importGenericFiles(result.files);
     } catch (e) {
       _logger.error('Generic import failed', data: {'error': e.toString()});
-      _showError('インポートに失敗しました: $e');
+      _showError('${t.import.importFailed}: $e');
     }
   }
 
@@ -412,7 +421,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       _isImporting = true;
       _progress = ImportProgress(
         state: ImportState.parsing,
-        statusMessage: 'Claude データを解析中...',
+        statusMessage: t.import.parsingClaude,
       );
       _results = null;
     });
@@ -427,7 +436,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             FileImportResult(
               fileName: fileName,
               success: false,
-              message: parseResult.error ?? 'パースに失敗しました',
+              message: parseResult.error ?? t.import.parseFailed,
               format: ImportFormat.claudeExport,
             ),
           ];
@@ -439,7 +448,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       setState(() {
         _progress = ImportProgress(
           state: ImportState.importing,
-          statusMessage: '${parseResult.memos.length} 件のメモを保存中...',
+          statusMessage: t.import.savingMemos(count: parseResult.memos.length),
           totalConversations: parseResult.memos.length,
         );
       });
@@ -458,12 +467,14 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
       setState(() {
         _isImporting = false;
-        _statusMessage = '${parseResult.memos.length} 件のメモをインポートしました';
+        _statusMessage = t.import.memosImported(
+          count: parseResult.memos.length,
+        );
         _results = [
           FileImportResult(
             fileName: fileName,
             success: true,
-            message: '${parseResult.memos.length} 件のメモをインポート',
+            message: t.import.memosImported(count: parseResult.memos.length),
             format: ImportFormat.claudeExport,
             memoCount: parseResult.memos.length,
           ),
@@ -477,7 +488,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           FileImportResult(
             fileName: fileName,
             success: false,
-            message: 'エラー: $e',
+            message: '${t.import.error}: $e',
             format: ImportFormat.claudeExport,
           ),
         ];
@@ -490,7 +501,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       _isImporting = true;
       _progress = ImportProgress(
         state: ImportState.parsing,
-        statusMessage: 'ChatGPT データを解析中...',
+        statusMessage: t.import.parsingChatGPT,
       );
       _results = null;
     });
@@ -505,7 +516,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             FileImportResult(
               fileName: fileName,
               success: false,
-              message: parseResult.error ?? 'パースに失敗しました',
+              message: parseResult.error ?? t.import.parseFailed,
               format: ImportFormat.chatgptExport,
             ),
           ];
@@ -517,7 +528,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       setState(() {
         _progress = ImportProgress(
           state: ImportState.importing,
-          statusMessage: '${parseResult.memos.length} 件のメモを保存中...',
+          statusMessage: t.import.savingMemos(count: parseResult.memos.length),
           totalConversations: parseResult.memos.length,
         );
       });
@@ -536,12 +547,14 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
       setState(() {
         _isImporting = false;
-        _statusMessage = '${parseResult.memos.length} 件のメモをインポートしました';
+        _statusMessage = t.import.memosImported(
+          count: parseResult.memos.length,
+        );
         _results = [
           FileImportResult(
             fileName: fileName,
             success: true,
-            message: '${parseResult.memos.length} 件のメモをインポート',
+            message: t.import.memosImported(count: parseResult.memos.length),
             format: ImportFormat.chatgptExport,
             memoCount: parseResult.memos.length,
           ),
@@ -555,7 +568,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           FileImportResult(
             fileName: fileName,
             success: false,
-            message: 'エラー: $e',
+            message: '${t.import.error}: $e',
             format: ImportFormat.chatgptExport,
           ),
         ];
@@ -568,7 +581,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       _isImporting = true;
       _progress = ImportProgress(
         state: ImportState.parsing,
-        statusMessage: '${files.length} 個のファイルを処理中...',
+        statusMessage: t.import.processingFiles(count: files.length),
         totalConversations: files.length,
       );
       _results = null;
@@ -593,7 +606,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             FileImportResult(
               fileName: file.name,
               success: false,
-              message: 'ファイルを読み取れませんでした',
+              message: t.import.couldNotReadFile,
             ),
           );
           continue;
@@ -613,7 +626,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             FileImportResult(
               fileName: file.name,
               success: true,
-              message: '${parsedMemos.length} 件のメモをインポート',
+              message: t.import.memosImported(count: parsedMemos.length),
               format: format,
               memoCount: parsedMemos.length,
             ),
@@ -623,7 +636,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
             FileImportResult(
               fileName: file.name,
               success: false,
-              message: 'パースに失敗しました',
+              message: t.import.parseFailed,
               format: format,
             ),
           );
@@ -637,7 +650,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
           FileImportResult(
             fileName: file.name,
             success: false,
-            message: 'エラー: $e',
+            message: '${t.import.error}: $e',
           ),
         );
       }
@@ -648,7 +661,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
       setState(() {
         _progress = ImportProgress(
           state: ImportState.importing,
-          statusMessage: '${memos.length} 件のメモを保存中...',
+          statusMessage: t.import.savingMemos(count: memos.length),
         );
       });
 
@@ -659,7 +672,7 @@ class _FileImportScreenState extends ConsumerState<FileImportScreen> {
 
     setState(() {
       _isImporting = false;
-      _statusMessage = '${memos.length} 件のメモをインポートしました';
+      _statusMessage = t.import.memosImported(count: memos.length);
       _results = results;
     });
   }

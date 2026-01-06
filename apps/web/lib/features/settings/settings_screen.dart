@@ -22,27 +22,27 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('設定')),
+      appBar: AppBar(title: Text(t.settings.title)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           // 外観設定
-          _SectionHeader(title: '外観'),
+          _SectionHeader(title: t.settings.appearance),
           const _ThemeModeTile(),
           const Divider(height: 32),
 
           // 同期設定
-          _SectionHeader(title: 'Google Drive同期'),
+          _SectionHeader(title: t.webSettings.googleDriveSync),
           const _GoogleDriveSyncTile(),
           const Divider(height: 32),
 
           // データ管理
-          _SectionHeader(title: 'データ'),
+          _SectionHeader(title: t.webSettings.dataManagement),
           const _DataManagementTile(),
           const Divider(height: 32),
 
           // アプリ情報
-          _SectionHeader(title: 'アプリ情報'),
+          _SectionHeader(title: t.webSettings.appInfo),
           const _AppInfoTile(),
         ],
       ),
@@ -81,7 +81,7 @@ class _ThemeModeTile extends ConsumerWidget {
       data: (themeMode) => Card(
         child: ListTile(
           leading: const Icon(Icons.palette_outlined),
-          title: const Text('テーマ'),
+          title: Text(t.settings.theme),
           subtitle: Text(_getThemeModeLabel(themeMode)),
           trailing: DropdownButton<ThemeMode>(
             value: themeMode,
@@ -91,26 +91,35 @@ class _ThemeModeTile extends ConsumerWidget {
                 ref.read(themeModeProvider.notifier).setThemeMode(mode);
               }
             },
-            items: const [
-              DropdownMenuItem(value: ThemeMode.system, child: Text('システム')),
-              DropdownMenuItem(value: ThemeMode.light, child: Text('ライト')),
-              DropdownMenuItem(value: ThemeMode.dark, child: Text('ダーク')),
+            items: [
+              DropdownMenuItem(
+                value: ThemeMode.system,
+                child: Text(t.settings.themeSystem),
+              ),
+              DropdownMenuItem(
+                value: ThemeMode.light,
+                child: Text(t.settings.themeLight),
+              ),
+              DropdownMenuItem(
+                value: ThemeMode.dark,
+                child: Text(t.settings.themeDark),
+              ),
             ],
           ),
         ),
       ),
-      loading: () => const Card(
+      loading: () => Card(
         child: ListTile(
-          leading: Icon(Icons.palette_outlined),
-          title: Text('テーマ'),
-          subtitle: Text('読み込み中...'),
+          leading: const Icon(Icons.palette_outlined),
+          title: Text(t.settings.theme),
+          subtitle: Text(t.common.loading),
         ),
       ),
-      error: (error, _) => const Card(
+      error: (error, _) => Card(
         child: ListTile(
-          leading: Icon(Icons.palette_outlined),
-          title: Text('テーマ'),
-          subtitle: Text('エラー'),
+          leading: const Icon(Icons.palette_outlined),
+          title: Text(t.settings.theme),
+          subtitle: Text(t.common.error),
         ),
       ),
     );
@@ -118,9 +127,9 @@ class _ThemeModeTile extends ConsumerWidget {
 
   String _getThemeModeLabel(ThemeMode mode) {
     return switch (mode) {
-      ThemeMode.system => 'システム設定に従う',
-      ThemeMode.light => 'ライトモード',
-      ThemeMode.dark => 'ダークモード',
+      ThemeMode.system => t.webSettings.systemMode,
+      ThemeMode.light => t.webSettings.lightMode,
+      ThemeMode.dark => t.webSettings.darkMode,
     };
   }
 }
@@ -141,17 +150,17 @@ class _GoogleDriveSyncTile extends ConsumerWidget {
             title: const Text('Google Drive'),
             subtitle: authState.when(
               data: (user) => user != null
-                  ? Text('${user.email}でログイン中')
-                  : const Text('未接続'),
-              loading: () => const Text('確認中...'),
-              error: (error, _) => const Text('エラー'),
+                  ? Text(t.webSettings.loggedInAs(email: user.email))
+                  : Text(t.webSettings.notConnected),
+              loading: () => Text(t.webSettings.checking),
+              error: (error, _) => Text(t.common.error),
             ),
             trailing: authState.when(
               data: (user) => user != null
                   ? TextButton(
                       onPressed: () =>
                           ref.read(googleAuthStateProvider.notifier).signOut(),
-                      child: const Text('ログアウト'),
+                      child: Text(t.webSettings.logout),
                     )
                   : gsi_web.renderButton(),
               loading: () => const SizedBox(
@@ -191,8 +200,8 @@ class _SyncOptionsTile extends ConsumerWidget {
       children: [
         SwitchListTile(
           secondary: const Icon(Icons.sync),
-          title: const Text('自動同期'),
-          subtitle: const Text('変更時に自動的に同期'),
+          title: Text(t.webSettings.autoSync),
+          subtitle: Text(t.webSettings.autoSyncDesc),
           value: autoSync,
           onChanged: autoSyncAsync.isLoading
               ? null
@@ -219,15 +228,15 @@ class _ManualSyncButton extends ConsumerWidget {
       if (previous?.status == SyncStatus.syncing) {
         if (next.status == SyncStatus.success) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('同期が完了しました'),
-              duration: Duration(seconds: 2),
+            SnackBar(
+              content: Text(t.webSettings.syncComplete),
+              duration: const Duration(seconds: 2),
             ),
           );
         } else if (next.status == SyncStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(next.message ?? '同期エラー'),
+              content: Text(next.message ?? t.webSettings.syncError),
               backgroundColor: Colors.red,
             ),
           );
@@ -251,7 +260,7 @@ class _ManualSyncButton extends ConsumerWidget {
             child: Semantics(
               button: true,
               enabled: !isSyncing,
-              label: isSyncing ? '同期中' : '今すぐ同期を実行',
+              label: isSyncing ? t.webSettings.syncing : t.webSettings.syncNow,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -282,14 +291,19 @@ class _ManualSyncButton extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('今すぐ同期', style: TextStyle(fontSize: 16)),
+                          Text(
+                            t.webSettings.syncNow,
+                            style: const TextStyle(fontSize: 16),
+                          ),
                           const SizedBox(height: 2),
                           Text(
                             isSyncing
                                 ? syncState.progressLabel
                                 : syncState.lastSyncTime != null
-                                ? '最終同期: ${_formatTime(syncState.lastSyncTime!)}'
-                                : '手動で同期を実行',
+                                ? t.webSettings.lastSyncTime(
+                                    time: _formatTime(syncState.lastSyncTime!),
+                                  )
+                                : t.webSettings.manualSync,
                             style: TextStyle(
                               fontSize: 12,
                               color: Theme.of(context).hintColor,
@@ -341,10 +355,17 @@ class _ManualSyncButton extends ConsumerWidget {
   String _formatTime(DateTime time) {
     final now = DateTime.now();
     final diff = now.difference(time);
-    if (diff.inMinutes < 1) return 'たった今';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}分前';
-    if (diff.inHours < 24) return '${diff.inHours}時間前';
-    return '${time.month}/${time.day} ${time.hour}:${time.minute.toString().padLeft(2, '0')}';
+    if (diff.inMinutes < 1) return t.webSettings.justNow;
+    if (diff.inMinutes < 60) {
+      return t.webSettings.minutesAgo(count: diff.inMinutes);
+    }
+    if (diff.inHours < 24) return t.webSettings.hoursAgo(count: diff.inHours);
+    return t.webSettings.dateFormat(
+      month: time.month.toString(),
+      day: time.day.toString(),
+      hour: time.hour.toString(),
+      minute: time.minute.toString().padLeft(2, '0'),
+    );
   }
 }
 
@@ -359,8 +380,8 @@ class _DataManagementTile extends ConsumerWidget {
         children: [
           ListTile(
             leading: const Icon(Icons.download_outlined),
-            title: const Text('データエクスポート'),
-            subtitle: const Text('すべてのメモをJSONでエクスポート'),
+            title: Text(t.webSettings.exportData),
+            subtitle: Text(t.webSettings.exportDataDesc),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _exportData(context, ref),
           ),
@@ -368,10 +389,10 @@ class _DataManagementTile extends ConsumerWidget {
           ListTile(
             leading: Icon(Icons.delete_forever, color: Colors.red.shade400),
             title: Text(
-              'すべてのデータを削除',
+              t.webSettings.deleteAllData,
               style: TextStyle(color: Colors.red.shade400),
             ),
-            subtitle: const Text('この操作は取り消せません'),
+            subtitle: Text(t.webSettings.deleteAllDataDesc),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _clearAllData(context, ref),
           ),
@@ -410,7 +431,7 @@ class _DataManagementTile extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${memos.length}件のメモをエクスポートしました'),
+            content: Text(t.webSettings.memosExported(count: memos.length)),
             backgroundColor: Colors.green,
           ),
         );
@@ -420,7 +441,7 @@ class _DataManagementTile extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('エクスポートに失敗しました: $e'),
+            content: Text(t.webSettings.exportFailed(error: e.toString())),
             backgroundColor: Colors.red,
           ),
         );
@@ -432,17 +453,17 @@ class _DataManagementTile extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('すべてのデータを削除'),
-        content: const Text('この操作は取り消せません。本当にすべてのデータを削除しますか？'),
+        title: Text(t.webSettings.deleteAllDataTitle),
+        content: Text(t.webSettings.deleteAllDataConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('キャンセル'),
+            child: Text(t.common.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('削除'),
+            child: Text(t.common.delete),
           ),
         ],
       ),
@@ -458,7 +479,7 @@ class _DataManagementTile extends ConsumerWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('$count件のメモを削除しました'),
+              content: Text(t.webSettings.memosDeleted(count: count)),
               backgroundColor: Colors.green,
             ),
           );
@@ -468,7 +489,7 @@ class _DataManagementTile extends ConsumerWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('削除に失敗しました: $e'),
+              content: Text(t.webSettings.deleteFailed(error: e.toString())),
               backgroundColor: Colors.red,
             ),
           );
@@ -487,45 +508,45 @@ class _AppInfoTile extends StatelessWidget {
     return Card(
       child: Column(
         children: [
-          const ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('バージョン'),
-            trailing: Text('0.1.0'),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(t.webSettings.version),
+            trailing: const Text('0.1.0'),
           ),
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
-            title: const Text('プライバシーポリシー'),
-            subtitle: const Text('個人情報の取り扱いについて'),
+            title: Text(t.webSettings.privacyPolicy),
+            subtitle: Text(t.webSettings.privacyPolicyDesc),
             trailing: const Icon(Icons.open_in_new, size: 18),
             onTap: () => _openPrivacyPolicy(),
           ),
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.description_outlined),
-            title: const Text('利用規約'),
+            title: Text(t.webSettings.termsOfService),
             trailing: const Icon(Icons.open_in_new, size: 18),
             onTap: () => _openTermsOfService(),
           ),
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.article_outlined),
-            title: const Text('オープンソースライセンス'),
+            title: Text(t.webSettings.openSourceLicenses),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _showLicenses(context),
           ),
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.bug_report_outlined),
-            title: const Text('ログを表示'),
-            subtitle: const Text('アプリの動作ログを確認'),
+            title: Text(t.webSettings.viewLogs),
+            subtitle: Text(t.webSettings.viewLogsDesc),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _showLogViewer(context),
           ),
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.code),
-            title: const Text('GitHub'),
+            title: Text(t.webSettings.github),
             trailing: const Icon(Icons.open_in_new, size: 18),
             onTap: () => _openGitHub(),
           ),
@@ -619,17 +640,17 @@ class _LogViewerScreenState extends State<_LogViewerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ログビューア'),
+        title: Text(t.webSettings.logViewer),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _loadLogs,
-            tooltip: '更新',
+            tooltip: t.webSettings.refresh,
           ),
           IconButton(
             icon: const Icon(Icons.delete_sweep),
             onPressed: () => _clearLogs(context),
-            tooltip: 'ログをクリア',
+            tooltip: t.webSettings.clearLogs,
           ),
         ],
       ),
@@ -644,9 +665,12 @@ class _LogViewerScreenState extends State<_LogViewerScreen> {
                 // Level filter
                 DropdownButton<LogLevel?>(
                   value: _filterLevel,
-                  hint: const Text('レベル'),
+                  hint: Text(t.webSettings.level),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('すべて')),
+                    DropdownMenuItem(
+                      value: null,
+                      child: Text(t.webSettings.levelAll),
+                    ),
                     ...LogLevel.values.map(
                       (l) => DropdownMenuItem(
                         value: l,
@@ -663,9 +687,12 @@ class _LogViewerScreenState extends State<_LogViewerScreen> {
                 // Category filter
                 DropdownButton<LogCategory?>(
                   value: _filterCategory,
-                  hint: const Text('カテゴリ'),
+                  hint: Text(t.webSettings.category),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('すべて')),
+                    DropdownMenuItem(
+                      value: null,
+                      child: Text(t.webSettings.categoryAll),
+                    ),
                     ...LogCategory.values.map(
                       (c) => DropdownMenuItem(value: c, child: Text(c.name)),
                     ),
@@ -679,11 +706,11 @@ class _LogViewerScreenState extends State<_LogViewerScreen> {
                 // Search
                 Expanded(
                   child: TextField(
-                    decoration: const InputDecoration(
-                      hintText: '検索...',
-                      prefixIcon: Icon(Icons.search),
+                    decoration: InputDecoration(
+                      hintText: t.webSettings.searchPlaceholder,
+                      prefixIcon: const Icon(Icons.search),
                       isDense: true,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                     onChanged: (value) {
                       setState(() => _searchQuery = value);
@@ -692,14 +719,14 @@ class _LogViewerScreenState extends State<_LogViewerScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text('${_entries.length} 件'),
+                Text(t.webSettings.entries(count: _entries.length)),
               ],
             ),
           ),
           // Log list
           Expanded(
             child: _entries.isEmpty
-                ? const Center(child: Text('ログがありません'))
+                ? Center(child: Text(t.webSettings.noLogs))
                 : ListView.builder(
                     itemCount: _entries.length,
                     itemBuilder: (context, index) {
@@ -720,8 +747,8 @@ class _LogViewerScreenState extends State<_LogViewerScreen> {
         output.clear();
         _loadLogs();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('ログをクリアしました'),
+          SnackBar(
+            content: Text(t.webSettings.logsCleared),
             backgroundColor: Colors.green,
           ),
         );
@@ -763,15 +790,15 @@ class _LogEntryTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('メッセージ: ${entry.message}'),
+                Text('${t.webSettings.message}: ${entry.message}'),
                 if (entry.data != null) ...[
                   const SizedBox(height: 8),
-                  Text('データ: ${entry.data}'),
+                  Text('${t.webSettings.data}: ${entry.data}'),
                 ],
                 if (entry.error != null) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'エラー: ${entry.error}',
+                    '${t.webSettings.errorLabel}: ${entry.error}',
                     style: TextStyle(color: Colors.red.shade300),
                   ),
                 ],

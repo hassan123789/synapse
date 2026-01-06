@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_core/synapse_core.dart';
 import 'package:synapse_ui/synapse_ui.dart';
@@ -130,9 +131,11 @@ void main() async {
 
   // ProviderObserverでデバッグログを有効化
   runApp(
-    ProviderScope(
-      observers: kDebugMode ? [_AppProviderObserver()] : [],
-      child: const SynapseWebApp(),
+    TranslationProvider(
+      child: ProviderScope(
+        observers: kDebugMode ? [_AppProviderObserver()] : [],
+        child: const SynapseWebApp(),
+      ),
     ),
   );
 }
@@ -163,6 +166,10 @@ class SynapseWebApp extends ConsumerWidget {
       theme: SynapseTheme.light(),
       darkTheme: SynapseTheme.dark(),
       themeMode: themeMode,
+      // Localization support
+      locale: TranslationProvider.of(context).flutterLocale,
+      supportedLocales: AppLocaleUtils.supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: const HomeScreen(),
       // カスタムエラーウィジェット：ビルドエラー時にユーザーフレンドリーな表示
       builder: (context, widget) {
@@ -203,14 +210,14 @@ class _AppErrorWidget extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              '表示エラーが発生しました',
+              t.common.error,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'ページを再読み込みしてください',
+              t.common.retry,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),

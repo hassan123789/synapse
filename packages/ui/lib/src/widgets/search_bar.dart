@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:synapse_core/synapse_core.dart';
 
 /// Search bar widget with Raycast-style keyboard shortcuts hint
 ///
@@ -70,8 +71,8 @@ class _SynapseSearchBarState extends State<SynapseSearchBar> {
     final isHighContrast = MediaQuery.of(context).highContrast;
 
     return Semantics(
-      label: 'メモを検索',
-      hint: 'キーワードを入力してメモを検索します',
+      label: t.a11y.searchMemos,
+      hint: t.a11y.searchHint,
       textField: true,
       child: KeyboardListener(
         focusNode: FocusNode(), // キーボードイベント用
@@ -137,12 +138,12 @@ class _SynapseSearchBarState extends State<SynapseSearchBar> {
               ),
               if (widget.controller?.text.isNotEmpty ?? false)
                 Semantics(
-                  label: '検索をクリア',
+                  label: t.a11y.clearSearch,
                   button: true,
                   child: IconButton(
                     icon: const Icon(Icons.clear, size: 18),
                     onPressed: _clearSearch,
-                    tooltip: '検索をクリア (Esc)',
+                    tooltip: '${t.a11y.clearSearch} (Esc)',
                     // 48dp タッチターゲット確保
                     constraints: const BoxConstraints(
                       minWidth: 48,

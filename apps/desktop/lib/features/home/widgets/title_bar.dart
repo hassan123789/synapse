@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:synapse_core/l10n/strings.g.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../../../providers/settings_providers.dart';
+
 /// Custom title bar for Windows desktop app
-class TitleBar extends StatelessWidget {
+class TitleBar extends ConsumerWidget {
   const TitleBar({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeModeAsync = ref.watch(themeModeProvider);
+    final themeMode = themeModeAsync.value ?? ThemeMode.system;
+
     return Container(
       height: 40,
       color: Theme.of(context).scaffoldBackgroundColor,
@@ -59,6 +66,16 @@ class TitleBar extends StatelessWidget {
             ),
           ),
 
+          // Theme selector dropdown
+          _ThemeSelector(
+            currentMode: themeMode,
+            onChanged: (mode) {
+              ref.read(themeModeProvider.notifier).setThemeMode(mode);
+            },
+          ),
+
+          const SizedBox(width: 8),
+
           // Window controls
           _WindowButton(
             icon: Icons.remove,
@@ -79,6 +96,99 @@ class TitleBar extends StatelessWidget {
             isClose: true,
             onPressed: () => windowManager.close(),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Theme selector dropdown
+class _ThemeSelector extends StatelessWidget {
+  final ThemeMode currentMode;
+  final ValueChanged<ThemeMode> onChanged;
+
+  const _ThemeSelector({required this.currentMode, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return PopupMenuButton<ThemeMode>(
+      tooltip: t.settings.theme,
+      offset: const Offset(0, 40),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      onSelected: onChanged,
+      itemBuilder: (context) => [
+        _buildMenuItem(
+          context,
+          ThemeMode.system,
+          Icons.brightness_auto,
+          t.settings.themeSystem,
+        ),
+        _buildMenuItem(
+          context,
+          ThemeMode.light,
+          Icons.light_mode,
+          t.settings.themeLight,
+        ),
+        _buildMenuItem(
+          context,
+          ThemeMode.dark,
+          Icons.dark_mode,
+          t.settings.themeDark,
+        ),
+      ],
+      child: Container(
+        height: 32,
+        width: 32,
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.1)
+              : Colors.black.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Icon(
+          // システムテーマの場合は実際の表示モード（ライト/ダーク）に応じたアイコンを表示
+          isDark ? Icons.dark_mode : Icons.light_mode,
+          size: 16,
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
+        ),
+      ),
+    );
+  }
+
+  PopupMenuItem<ThemeMode> _buildMenuItem(
+    BuildContext context,
+    ThemeMode mode,
+    IconData icon,
+    String label,
+  ) {
+    final isSelected = currentMode == mode;
+    final theme = Theme.of(context);
+
+    return PopupMenuItem<ThemeMode>(
+      value: mode,
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            size: 18,
+            color: isSelected
+                ? theme.colorScheme.primary
+                : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            label,
+            style: TextStyle(
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+              color: isSelected ? theme.colorScheme.primary : null,
+            ),
+          ),
+          const Spacer(),
+          if (isSelected)
+            Icon(Icons.check, size: 18, color: theme.colorScheme.primary),
         ],
       ),
     );

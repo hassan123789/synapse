@@ -1,0 +1,31 @@
+# slang configuration
+# https://pub.dev/packages/slang
+
+base_locale: en
+fallback_strategy: base_locale
+
+input_directory: lib/l10n
+input_file_pattern: .i18n.json
+
+output_directory: lib/l10n
+output_file_name: strings.g.dart
+
+# Type-safe plural/context handling
+string_interpolation: dart
+
+# Generate rich comments from base translations
+translate_var: t
+enum_name: AppLocale
+class_name: Strings
+
+# Key case style (camelCase matches Dart convention)
+key_case: camel
+
+# Generate const constructors where possible
+obfuscation:
+  enabled: false
+
+# Maps for plural forms
+pluralization:
+  auto: cardinal
+  default_parameter: count

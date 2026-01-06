@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:synapse_core/synapse_core.dart';
 
 /// ホームナビゲーションの目的地
 enum HomeDestination {
@@ -29,7 +30,36 @@ class HomeNavigationItem {
   final String label;
 }
 
-/// デフォルトのナビゲーションアイテム
+/// Get default navigation items with localized labels
+List<HomeNavigationItem> getDefaultHomeNavigationItems() => [
+  HomeNavigationItem(
+    destination: HomeDestination.today,
+    icon: Icons.wb_sunny_outlined,
+    selectedIcon: Icons.wb_sunny,
+    label: t.navigation.today,
+  ),
+  HomeNavigationItem(
+    destination: HomeDestination.all,
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home,
+    label: t.navigation.all,
+  ),
+  HomeNavigationItem(
+    destination: HomeDestination.flashback,
+    icon: Icons.replay_outlined,
+    selectedIcon: Icons.replay_circle_filled,
+    label: t.navigation.flashback,
+  ),
+  HomeNavigationItem(
+    destination: HomeDestination.discover,
+    icon: Icons.explore_outlined,
+    selectedIcon: Icons.explore,
+    label: t.navigation.discover,
+  ),
+];
+
+/// デフォルトのナビゲーションアイテム (deprecated: use getDefaultHomeNavigationItems())
+@Deprecated('Use getDefaultHomeNavigationItems() for localized labels')
 const kDefaultHomeNavigationItems = [
   HomeNavigationItem(
     destination: HomeDestination.today,
@@ -41,19 +71,19 @@ const kDefaultHomeNavigationItems = [
     destination: HomeDestination.all,
     icon: Icons.home_outlined,
     selectedIcon: Icons.home,
-    label: 'すべて',
+    label: 'All',
   ),
   HomeNavigationItem(
     destination: HomeDestination.flashback,
     icon: Icons.replay_outlined,
     selectedIcon: Icons.replay_circle_filled,
-    label: 'フラッシュバック',
+    label: 'Flashback',
   ),
   HomeNavigationItem(
     destination: HomeDestination.discover,
     icon: Icons.explore_outlined,
     selectedIcon: Icons.explore,
-    label: '発見',
+    label: 'Discover',
   ),
 ];
 
@@ -67,10 +97,10 @@ class HomeNavigationShell extends StatelessWidget {
     required this.onDestinationChanged,
     required this.contentBuilder,
     super.key,
-    this.items = kDefaultHomeNavigationItems,
+    List<HomeNavigationItem>? items,
     this.railBreakpoint = 600,
     this.appBar,
-  });
+  }) : _items = items;
 
   /// 現在選択中の目的地
   final HomeDestination selectedDestination;
@@ -78,8 +108,12 @@ class HomeNavigationShell extends StatelessWidget {
   /// 目的地変更コールバック
   final ValueChanged<HomeDestination> onDestinationChanged;
 
+  /// ナビゲーションアイテム（nullの場合は getDefaultHomeNavigationItems() を使用）
+  final List<HomeNavigationItem>? _items;
+
   /// ナビゲーションアイテム
-  final List<HomeNavigationItem> items;
+  List<HomeNavigationItem> get items =>
+      _items ?? getDefaultHomeNavigationItems();
 
   /// コンテンツビルダー
   final Widget Function(HomeDestination destination) contentBuilder;

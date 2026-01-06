@@ -1,0 +1,287 @@
+{
+	"@@locale": "ja",
+
+	"app": {
+		"name": "Synapse",
+		"tagline": "AI会話を整理整頓",
+		"description": "AIとの会話を自動収集・整理し、スマートに管理できるツールです。"
+	},
+
+	"common": {
+		"ok": "OK",
+		"cancel": "キャンセル",
+		"save": "保存",
+		"delete": "削除",
+		"edit": "編集",
+		"close": "閉じる",
+		"copy": "コピー",
+		"share": "共有",
+		"search": "検索",
+		"settings": "設定",
+		"loading": "読み込み中...",
+		"error": "エラー",
+		"retry": "再試行",
+		"today": "今日",
+		"yesterday": "昨日",
+		"messages(count)": {
+			"one": "$count件のメッセージ",
+			"other": "$count件のメッセージ"
+		}
+	},
+
+	"emptyState": {
+		"noResults": "結果が見つかりません",
+		"error": "エラーが発生しました",
+		"noMemos": "メモがありません",
+		"noMemosDescription": "AIとの会話を始めると、ここにメモが表示されます。",
+		"startConversation": "会話を始める"
+	},
+
+	"memoCard": {
+		"pinned": "ピン留め済み",
+		"aiSummary": "AI Summary",
+		"summarized": "AI要約済み",
+		"doubleTapHint": "ダブルタップで開く"
+	},
+
+	"flashback": {
+		"forgot": "忘れた",
+		"hard": "難しい",
+		"remember": "覚えてる",
+		"easy": "簡単",
+		"skip": "スキップ",
+		"seen": "見た",
+		"completed": "🎉 今日のフラッシュバックは完了！",
+		"seeYouTomorrow": "また明日お会いしましょう",
+		"review": "復習",
+		"rediscovery": "再発見",
+		"timeCapsule": "タイムカプセル",
+		"related": "関連"
+	},
+
+	"settings": {
+		"title": "設定",
+		"appearance": "外観",
+		"theme": "テーマ",
+		"themeSystem": "システム",
+		"themeLight": "ライト",
+		"themeDark": "ダーク",
+		"language": "言語",
+		"import": {
+			"title": "インポート",
+			"claudeImport": "Claude インポート",
+			"chatgptImport": "ChatGPT インポート",
+			"importedMemos": "インポート済みメモ",
+			"selectFileToImport": "ファイルを選択してインポート",
+			"importing": "インポート中...",
+			"importComplete(count)": {
+				"one": "$count件インポート完了",
+				"other": "$count件インポート完了"
+			},
+			"noChanges": "変更なし",
+			"importFailed": "インポート失敗",
+			"importFromClaude": "Claude からチャット履歴をインポート",
+			"claudeInstructions": "【ブラウザ版】claude.ai → 設定 → プライバシー → データのエクスポート\n【デスクトップ版】左上☰ → ファイル → 設定、または左下アカウント → 設定",
+			"openSettingsInBrowser": "ブラウザで設定を開く",
+			"selectClaudeExportFile": "Claude のエクスポートファイルを選択"
+		},
+		"sync": {
+			"title": "同期",
+			"googleDriveSync": "Google Drive 同期",
+			"autoSync": "自動同期",
+			"lastSync": "最終同期",
+			"syncNow": "今すぐ同期"
+		},
+		"advanced": {
+			"title": "詳細設定",
+			"autoStart": "ログイン時に起動",
+			"minimizeToTray": "トレイに最小化",
+			"notifications": "通知"
+		},
+		"about": {
+			"title": "このアプリについて",
+			"version": "バージョン",
+			"privacy": "プライバシーポリシー",
+			"terms": "利用規約",
+			"licenses": "オープンソースライセンス"
+		}
+	},
+
+	"memoDetail": {
+		"copiedToClipboard": "会話をクリップボードにコピーしました",
+		"copyConversation": "会話をコピー",
+		"originalContent": "元のコンテンツ",
+		"preview": "プレビュー",
+		"characters(count)": "$count文字"
+	},
+
+	"notifications": {
+		"newMemoAdded": "新しいメモが追加されました",
+		"syncComplete": "同期完了",
+		"syncFailed": "同期失敗"
+	},
+
+	"a11y": {
+		"pinButton": "ピン留め",
+		"unpinButton": "ピン留め解除",
+		"moreOptions": "その他のオプション",
+		"closeDialog": "ダイアログを閉じる",
+		"searchMemos": "メモを検索",
+		"searchHint": "キーワードを入力してメモを検索します",
+		"clearSearch": "検索をクリア"
+	},
+
+	"navigation": {
+		"today": "今日",
+		"all": "すべて",
+		"flashback": "フラッシュバック",
+		"discover": "発見"
+	},
+
+	"sort": {
+		"updatedDesc": "更新日（新しい順）",
+		"updatedAsc": "更新日（古い順）",
+		"createdDesc": "作成日（新しい順）",
+		"createdAsc": "作成日（古い順）",
+		"messageCountDesc": "メッセージ数（多い順）",
+		"messageCountAsc": "メッセージ数（少ない順）",
+		"titleAsc": "タイトル（A-Z）",
+		"titleDesc": "タイトル（Z-A）"
+	},
+
+	"banner": {
+		"todayFlashback": "🎯 今日のフラッシュバック",
+		"itemsRemaining(count)": {
+			"one": "$count件",
+			"other": "$count件"
+		}
+	},
+
+	"import": {
+		"title": "ファイルをインポート",
+		"supportedFormats": "対応フォーマット",
+		"synapseFormat": "Synapse形式",
+		"synapseFormatDesc": "Synapseからエクスポートしたバックアップファイル",
+		"markdownText": "Markdown / テキスト",
+		"markdownTextDesc": "会話形式のMarkdownまたはテキストファイル",
+		"importFromClaude": "Claude からインポート",
+		"claudeBrowserInstructions": "【ブラウザ版】claude.ai → 設定 → プライバシー → データのエクスポート",
+		"claudeDesktopInstructions": "【デスクトップ版】左上☰ → ファイル → 設定 → プライバシー → データのエクスポート",
+		"selectConversationsJson": "conversations.json を選択",
+		"claudeExportFile": "Claudeからエクスポートしたファイル",
+		"importFromChatGPT": "ChatGPT からインポート",
+		"chatgptInstructions1": "1. chatgpt.com → 左上の自分の名前 → 設定",
+		"chatgptInstructions2": "2. データコントロール → データをエクスポート",
+		"chatgptInstructions3": "3. メールで届くZIPを解凍して conversations.json を選択",
+		"chatgptExportFile": "ChatGPTからエクスポートしたファイル",
+		"otherFiles": "その他のファイル",
+		"jsonMarkdownText": "JSON, Markdown, テキストファイル",
+		"importing": "インポート中...",
+		"processingFiles(count)": {
+			"one": "$count個のファイルを処理中...",
+			"other": "$count個のファイルを処理中..."
+		},
+		"savingMemos(count)": {
+			"one": "$count件のメモを保存中...",
+			"other": "$count件のメモを保存中..."
+		},
+		"importResults": "インポート結果",
+		"memosCount(count)": {
+			"one": "$count件のメモ",
+			"other": "$count件のメモ"
+		},
+		"filesWithErrors(count)": {
+			"one": "$count件のファイルでエラーが発生しました",
+			"other": "$count件のファイルでエラーが発生しました"
+		},
+		"memosImported(count)": {
+			"one": "$count件のメモをインポート",
+			"other": "$count件のメモをインポート"
+		},
+		"couldNotReadFile": "ファイルを読み取れませんでした",
+		"parseFailed": "パースに失敗しました",
+		"error": "エラー",
+		"importFailed": "インポートに失敗しました",
+		"parsingClaude": "Claude データを解析中...",
+		"parsingChatGPT": "ChatGPT データを解析中...",
+		"formatSynapse": "Synapse形式",
+		"formatClaude": "Claude形式",
+		"formatChatGPT": "ChatGPT形式",
+		"formatMarkdown": "Markdown",
+		"formatText": "テキスト",
+		"formatUnknown": "不明"
+	},
+
+	"webSettings": {
+		"googleDriveSync": "Google Drive同期",
+		"loggedInAs": "$emailでログイン中",
+		"notConnected": "未接続",
+		"checking": "確認中...",
+		"logout": "ログアウト",
+		"autoSync": "自動同期",
+		"autoSyncDesc": "変更時に自動的に同期",
+		"syncNow": "今すぐ同期",
+		"manualSync": "手動で同期を実行",
+		"lastSync": "最終同期",
+		"lastSyncTime": "最終同期: $time",
+		"syncComplete": "同期が完了しました",
+		"syncError": "同期エラー",
+		"syncing": "同期中",
+		"justNow": "たった今",
+		"minutesAgo(count)": {
+			"one": "$count分前",
+			"other": "$count分前"
+		},
+		"hoursAgo(count)": {
+			"one": "$count時間前",
+			"other": "$count時間前"
+		},
+		"dataManagement": "データ",
+		"exportData": "データエクスポート",
+		"exportDataDesc": "すべてのメモをJSONでエクスポート",
+		"deleteAllData": "すべてのデータを削除",
+		"deleteAllDataTitle": "すべてのデータを削除",
+		"deleteAllDataDesc": "この操作は取り消せません",
+		"deleteAllDataConfirm": "この操作は取り消せません。本当にすべてのデータを削除しますか？",
+		"memosExported(count)": {
+			"one": "$count件のメモをエクスポートしました",
+			"other": "$count件のメモをエクスポートしました"
+		},
+		"exportFailed": "エクスポートに失敗しました: $error",
+		"memosDeleted(count)": {
+			"one": "$count件のメモを削除しました",
+			"other": "$count件のメモを削除しました"
+		},
+		"deleteFailed": "削除に失敗しました: $error",
+		"appInfo": "アプリ情報",
+		"version": "バージョン",
+		"privacyPolicy": "プライバシーポリシー",
+		"privacyPolicyDesc": "個人情報の取り扱いについて",
+		"termsOfService": "利用規約",
+		"openSourceLicenses": "オープンソースライセンス",
+		"viewLogs": "ログを表示",
+		"viewLogsDesc": "アプリの動作ログを確認",
+		"github": "GitHub",
+		"logViewer": "ログビューア",
+		"refresh": "更新",
+		"clearLogs": "ログをクリア",
+		"logsCleared": "ログをクリアしました",
+		"level": "レベル",
+		"levelAll": "すべて",
+		"category": "カテゴリ",
+		"categoryAll": "すべて",
+		"searchPlaceholder": "検索...",
+		"entries(count)": {
+			"one": "$count件",
+			"other": "$count件"
+		},
+		"noLogs": "ログがありません",
+		"message": "メッセージ",
+		"data": "データ",
+		"errorLabel": "エラー",
+		"systemMode": "システム設定に従う",
+		"lightMode": "ライトモード",
+		"darkMode": "ダークモード",
+		"dateFormat": "$month/$day $hour:$minute"
+	}
+}

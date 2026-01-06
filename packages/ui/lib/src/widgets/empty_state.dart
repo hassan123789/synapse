@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:synapse_core/synapse_core.dart';
 
 import 'package:synapse_ui/src/theme/tokens/tokens.dart';
 import 'package:synapse_ui/src/widgets/synapse_button.dart';
@@ -52,30 +53,38 @@ class EmptyState extends StatelessWidget {
        compact = false;
 
   /// No results empty state
-  const EmptyState.noResults({
-    super.key,
-    this.description,
-    this.actionLabel,
-    this.onAction,
-  }) : icon = Icons.search_off_outlined,
-       title = '結果が見つかりません',
-       secondaryActionLabel = null,
-       onSecondaryAction = null,
-       iconSize = 64,
-       compact = false;
+  factory EmptyState.noResults({
+    Key? key,
+    String? description,
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    return EmptyState(
+      key: key,
+      icon: Icons.search_off_outlined,
+      title: t.emptyState.noResults,
+      description: description,
+      actionLabel: actionLabel,
+      onAction: onAction,
+    );
+  }
 
   /// Error empty state
-  const EmptyState.error({
-    super.key,
-    this.description,
-    this.actionLabel,
-    this.onAction,
-  }) : icon = Icons.error_outline,
-       title = 'エラーが発生しました',
-       secondaryActionLabel = null,
-       onSecondaryAction = null,
-       iconSize = 64,
-       compact = false;
+  factory EmptyState.error({
+    Key? key,
+    String? description,
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    return EmptyState(
+      key: key,
+      icon: Icons.error_outline,
+      title: t.emptyState.error,
+      description: description,
+      actionLabel: actionLabel,
+      onAction: onAction,
+    );
+  }
 
   /// The icon to display.
   final IconData icon;

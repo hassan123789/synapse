@@ -4,14 +4,14 @@ import 'package:synapse_core/synapse_core.dart';
 void main() {
   group('MemoSortOption', () {
     test('should have correct labels', () {
-      expect(MemoSortOption.updatedDesc.label, '更新日（新しい順）');
-      expect(MemoSortOption.updatedAsc.label, '更新日（古い順）');
-      expect(MemoSortOption.createdDesc.label, '作成日（新しい順）');
-      expect(MemoSortOption.createdAsc.label, '作成日（古い順）');
-      expect(MemoSortOption.messageCountDesc.label, 'メッセージ数（多い順）');
-      expect(MemoSortOption.messageCountAsc.label, 'メッセージ数（少ない順）');
-      expect(MemoSortOption.titleAsc.label, 'タイトル（A-Z）');
-      expect(MemoSortOption.titleDesc.label, 'タイトル（Z-A）');
+      expect(MemoSortOption.updatedDesc.label, t.sort.updatedDesc);
+      expect(MemoSortOption.updatedAsc.label, t.sort.updatedAsc);
+      expect(MemoSortOption.createdDesc.label, t.sort.createdDesc);
+      expect(MemoSortOption.createdAsc.label, t.sort.createdAsc);
+      expect(MemoSortOption.messageCountDesc.label, t.sort.messageCountDesc);
+      expect(MemoSortOption.messageCountAsc.label, t.sort.messageCountAsc);
+      expect(MemoSortOption.titleAsc.label, t.sort.titleAsc);
+      expect(MemoSortOption.titleDesc.label, t.sort.titleDesc);
     });
 
     test('should have 8 sort options', () {

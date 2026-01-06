@@ -45,7 +45,7 @@ class MemoCard extends StatelessWidget {
         button: true,
         enabled: onTap != null,
         label: _buildAccessibilityLabel(),
-        hint: 'ダブルタップで開く',
+        hint: t.memoCard.doubleTapHint,
         child: Card(
           color: backgroundColor,
           clipBehavior: Clip.antiAlias,
@@ -86,12 +86,12 @@ class MemoCard extends StatelessWidget {
   String _buildAccessibilityLabel() {
     final parts = <String>[
       memo.title,
-      if (memo.isPinned) 'ピン留め済み',
-      if (memo.isSummaryGenerated) 'AI要約済み',
-      '${memo.messages.length}件のメッセージ',
+      if (memo.isPinned) t.memoCard.pinned,
+      if (memo.isSummaryGenerated) t.memoCard.summarized,
+      t.common.messages(count: memo.messages.length),
       _formatDate(memo.capturedAt),
     ];
-    return parts.join('、');
+    return parts.join(', ');
   }
 
   /// プレビューコンテンツを構築（要約 or 最初のメッセージ）
@@ -170,7 +170,7 @@ class MemoCard extends StatelessWidget {
         ),
         if (memo.isPinned)
           Semantics(
-            label: 'ピン留め',
+            label: t.a11y.pinButton,
             excludeSemantics: true,
             child: Icon(
               Icons.push_pin,

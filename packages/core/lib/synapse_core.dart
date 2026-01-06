@@ -3,6 +3,9 @@
 /// Contains business logic, models, and services for the Synapse AI Memos app.
 library;
 
+// Localization (i18n)
+export 'l10n/strings.g.dart';
+
 // Models
 export 'src/models/ai_memo.dart';
 export 'src/models/ai_source.dart';

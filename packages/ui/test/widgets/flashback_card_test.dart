@@ -72,10 +72,10 @@ void main() {
         ),
       );
 
-      expect(find.text('忘れた'), findsOneWidget);
-      expect(find.text('難しい'), findsOneWidget);
-      expect(find.text('覚えてる'), findsOneWidget);
-      expect(find.text('簡単'), findsOneWidget);
+      expect(find.text('Forgot'), findsOneWidget);
+      expect(find.text('Hard'), findsOneWidget);
+      expect(find.text('Remember'), findsOneWidget);
+      expect(find.text('Easy'), findsOneWidget);
     });
 
     testWidgets('onRating がないと評価ボタンは非表示', (tester) async {
@@ -95,7 +95,7 @@ void main() {
         ),
       );
 
-      expect(find.text('忘れた'), findsNothing);
+      expect(find.text('Forgot'), findsNothing);
     });
 
     testWidgets('serendipity タイプでは評価ボタンが非表示', (tester) async {
@@ -115,7 +115,7 @@ void main() {
         ),
       );
 
-      expect(find.text('忘れた'), findsNothing);
+      expect(find.text('Forgot'), findsNothing);
     });
 
     testWidgets('カスタムラベルが表示される', (tester) async {
@@ -200,7 +200,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('簡単'));
+      await tester.tap(find.text('Easy'));
       await tester.pumpAndSettle();
 
       expect(receivedRating, ReviewRating.easy);

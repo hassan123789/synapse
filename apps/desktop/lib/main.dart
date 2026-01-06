@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:synapse_core/synapse_core.dart';
@@ -10,6 +11,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:windows_single_instance/windows_single_instance.dart';
 
 import 'features/home/home_screen.dart';
+import 'providers/settings_providers.dart';
 import 'providers/sync_providers.dart';
 import 'providers/watcher_providers.dart';
 import 'services/auto_start_service.dart';
@@ -62,7 +64,7 @@ void main(List<String> args) async {
   ]);
 
   appLogger.info('App initialization complete, launching UI');
-  runApp(const ProviderScope(child: SynapseApp()));
+  runApp(TranslationProvider(child: const ProviderScope(child: SynapseApp())));
 }
 
 /// Initialize the professional logging system
@@ -133,6 +135,14 @@ class _SynapseAppState extends ConsumerState<SynapseApp> {
 
   @override
   Widget build(BuildContext context) {
+    // テーマモード設定を取得（保存された設定またはシステムデフォルト）
+    final themeModeAsync = ref.watch(themeModeProvider);
+    final themeMode = themeModeAsync.when(
+      data: (mode) => mode,
+      loading: () => ThemeMode.system,
+      error: (_, _) => ThemeMode.system,
+    );
+
     return MaterialApp(
       title: 'Synapse',
       debugShowCheckedModeBanner: false,
@@ -141,7 +151,11 @@ class _SynapseAppState extends ConsumerState<SynapseApp> {
       // Windows ハイコントラストモード対応
       highContrastTheme: SynapseTheme.highContrast(),
       highContrastDarkTheme: SynapseTheme.highContrast(),
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
+      // Localization support
+      locale: TranslationProvider.of(context).flutterLocale,
+      supportedLocales: AppLocaleUtils.supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: const HomeScreen(),
       // アクセシビリティ: スクリーンリーダー対応
       builder: (context, child) {

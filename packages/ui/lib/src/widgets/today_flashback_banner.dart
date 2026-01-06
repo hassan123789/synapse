@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:synapse_core/synapse_core.dart';
 
 /// Today's Flashback バナー
 ///
@@ -39,7 +40,8 @@ class TodayFlashbackBanner extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: '今日のフラッシュバック、$remaining件',
+      label:
+          '${t.banner.todayFlashback}, ${t.banner.itemsRemaining(count: remaining)}',
       child: Card(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         color: colorScheme.primaryContainer.withValues(alpha: 0.3),
@@ -78,7 +80,7 @@ class TodayFlashbackBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '🎯 今日のフラッシュバック',
+                        t.banner.todayFlashback,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -100,7 +102,7 @@ class TodayFlashbackBanner extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            '$remaining件',
+                            t.banner.itemsRemaining(count: remaining),
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: colorScheme.primary,
                               fontWeight: FontWeight.w500,
@@ -126,7 +128,7 @@ class TodayFlashbackBanner extends StatelessWidget {
                     onPressed: onDismiss,
                     icon: const Icon(Icons.close, size: 18),
                     visualDensity: VisualDensity.compact,
-                    tooltip: '閉じる',
+                    tooltip: t.common.close,
                   ),
                 ],
               ],

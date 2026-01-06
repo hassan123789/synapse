@@ -42,8 +42,8 @@ void main() {
     testWidgets('空のリストで完了メッセージが表示される', (tester) async {
       await tester.pumpWidget(buildApp(memos: testMemos, items: []));
 
-      expect(find.text('🎉 今日のフラッシュバックは完了！'), findsOneWidget);
-      expect(find.text('また明日お会いしましょう'), findsOneWidget);
+      expect(find.text("🎉 Today's flashback is complete!"), findsOneWidget);
+      expect(find.text('See you again tomorrow'), findsOneWidget);
     });
 
     testWidgets('最初のカードが正しく表示される', (tester) async {
@@ -89,7 +89,7 @@ void main() {
       await tester.pumpWidget(buildApp(memos: testMemos, items: items));
 
       // 評価ボタン（FlashbackCardWidget 内）
-      expect(find.text('忘れた'), findsOneWidget);
+      expect(find.text('Forgot'), findsOneWidget);
     });
 
     testWidgets('非 spacedRepetition タイプでスキップボタンが表示される', (tester) async {
@@ -102,8 +102,8 @@ void main() {
 
       await tester.pumpWidget(buildApp(memos: testMemos, items: items));
 
-      expect(find.text('スキップ'), findsOneWidget);
-      expect(find.text('見た'), findsOneWidget);
+      expect(find.text('Skip'), findsOneWidget);
+      expect(find.text('Seen'), findsOneWidget);
     });
 
     testWidgets('スキップボタンで次のカードへ移動', (tester) async {
@@ -123,7 +123,7 @@ void main() {
       expect(find.text('Test Memo 1'), findsOneWidget);
       expect(find.text('1/2'), findsOneWidget);
 
-      await tester.tap(find.text('スキップ'));
+      await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
 
       expect(find.text('Test Memo 2'), findsOneWidget);
@@ -152,7 +152,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('見た'));
+      await tester.tap(find.text('Seen'));
       await tester.pumpAndSettle();
 
       expect(ratedMemoId, 'memo-1');
@@ -177,7 +177,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('スキップ'));
+      await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
 
       expect(completed, isTrue);
@@ -269,17 +269,17 @@ void main() {
       expect(find.text('1/3'), findsOneWidget);
 
       // 1st card
-      await tester.tap(find.text('スキップ'));
+      await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
       expect(find.text('2/3'), findsOneWidget);
 
       // 2nd card
-      await tester.tap(find.text('スキップ'));
+      await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
       expect(find.text('3/3'), findsOneWidget);
 
       // 3rd card (last)
-      await tester.tap(find.text('スキップ'));
+      await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
 
       expect(completedCount, 1);

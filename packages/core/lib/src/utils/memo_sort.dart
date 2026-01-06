@@ -1,19 +1,31 @@
+import 'package:synapse_core/l10n/strings.g.dart';
 import 'package:synapse_core/src/models/ai_memo.dart';
 
 /// ソートオプション
 enum MemoSortOption {
-  updatedDesc('更新日（新しい順）'),
-  updatedAsc('更新日（古い順）'),
-  createdDesc('作成日（新しい順）'),
-  createdAsc('作成日（古い順）'),
-  messageCountDesc('メッセージ数（多い順）'),
-  messageCountAsc('メッセージ数（少ない順）'),
-  titleAsc('タイトル（A-Z）'),
-  titleDesc('タイトル（Z-A）')
+  updatedDesc,
+  updatedAsc,
+  createdDesc,
+  createdAsc,
+  messageCountDesc,
+  messageCountAsc,
+  titleAsc,
+  titleDesc,
   ;
 
-  final String label;
-  const MemoSortOption(this.label);
+  /// Get localized label for this sort option
+  String get label {
+    return switch (this) {
+      MemoSortOption.updatedDesc => t.sort.updatedDesc,
+      MemoSortOption.updatedAsc => t.sort.updatedAsc,
+      MemoSortOption.createdDesc => t.sort.createdDesc,
+      MemoSortOption.createdAsc => t.sort.createdAsc,
+      MemoSortOption.messageCountDesc => t.sort.messageCountDesc,
+      MemoSortOption.messageCountAsc => t.sort.messageCountAsc,
+      MemoSortOption.titleAsc => t.sort.titleAsc,
+      MemoSortOption.titleDesc => t.sort.titleDesc,
+    };
+  }
 }
 
 /// ソート済みメモリストを返す

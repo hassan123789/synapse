@@ -29,33 +29,33 @@ void main() {
     });
   });
 
-  group('kDefaultHomeNavigationItems', () {
+  group('getDefaultHomeNavigationItems', () {
     test('has 4 items', () {
-      expect(kDefaultHomeNavigationItems, hasLength(4));
+      expect(getDefaultHomeNavigationItems(), hasLength(4));
     });
 
     test('first item is Today', () {
-      final item = kDefaultHomeNavigationItems[0];
+      final item = getDefaultHomeNavigationItems()[0];
       expect(item.destination, HomeDestination.today);
       expect(item.label, 'Today');
     });
 
     test('second item is All', () {
-      final item = kDefaultHomeNavigationItems[1];
+      final item = getDefaultHomeNavigationItems()[1];
       expect(item.destination, HomeDestination.all);
-      expect(item.label, 'すべて');
+      expect(item.label, 'All');
     });
 
     test('third item is Flashback', () {
-      final item = kDefaultHomeNavigationItems[2];
+      final item = getDefaultHomeNavigationItems()[2];
       expect(item.destination, HomeDestination.flashback);
-      expect(item.label, 'フラッシュバック');
+      expect(item.label, 'Flashback');
     });
 
     test('fourth item is Discover', () {
-      final item = kDefaultHomeNavigationItems[3];
+      final item = getDefaultHomeNavigationItems()[3];
       expect(item.destination, HomeDestination.discover);
-      expect(item.label, '発見');
+      expect(item.label, 'Discover');
     });
   });
 
@@ -77,7 +77,7 @@ void main() {
           home: HomeNavigationShell(
             selectedDestination: selectedDestination,
             onDestinationChanged: onDestinationChanged,
-            items: items ?? kDefaultHomeNavigationItems,
+            items: items ?? getDefaultHomeNavigationItems(),
             railBreakpoint: railBreakpoint,
             appBar: appBar,
             contentBuilder: (destination) => Center(
@@ -147,7 +147,7 @@ void main() {
       );
 
       // Find and tap the Flashback navigation destination
-      final flashbackLabel = find.text('フラッシュバック');
+      final flashbackLabel = find.text('Flashback');
       expect(flashbackLabel, findsOneWidget);
       await tester.tap(flashbackLabel);
       await tester.pump();
@@ -168,7 +168,7 @@ void main() {
       );
 
       // Find and tap the Discover navigation destination
-      final discoverLabel = find.text('発見');
+      final discoverLabel = find.text('Discover');
       expect(discoverLabel, findsOneWidget);
       await tester.tap(discoverLabel);
       await tester.pump();
@@ -271,9 +271,9 @@ void main() {
         onDestinationChanged: (_) {},
       );
 
-      expect(find.text('すべて'), findsOneWidget);
-      expect(find.text('フラッシュバック'), findsOneWidget);
-      expect(find.text('発見'), findsOneWidget);
+      expect(find.text('All'), findsOneWidget);
+      expect(find.text('Flashback'), findsOneWidget);
+      expect(find.text('Discover'), findsOneWidget);
     });
 
     group('edge cases', () {
@@ -324,7 +324,7 @@ void main() {
         expect(find.text('Content: all'), findsOneWidget);
 
         // Tap flashback
-        await tester.tap(find.text('フラッシュバック'));
+        await tester.tap(find.text('Flashback'));
         await tester.pump();
 
         expect(find.text('Content: flashback'), findsOneWidget);

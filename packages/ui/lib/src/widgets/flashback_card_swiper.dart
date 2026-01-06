@@ -142,7 +142,7 @@ class _FlashbackCardSwiperState extends State<FlashbackCardSwiper> {
           OutlinedButton.icon(
             onPressed: _next,
             icon: const Icon(Icons.skip_next),
-            label: const Text('スキップ'),
+            label: Text(t.flashback.skip),
           ),
           const SizedBox(width: 16),
           // 見た（Good評価として記録）
@@ -153,7 +153,7 @@ class _FlashbackCardSwiperState extends State<FlashbackCardSwiper> {
               _next();
             },
             icon: const Icon(Icons.check),
-            label: const Text('見た'),
+            label: Text(t.flashback.seen),
           ),
         ],
       ),
@@ -171,14 +171,14 @@ class _FlashbackCardSwiperState extends State<FlashbackCardSwiper> {
           Icon(Icons.celebration, size: 64, color: colorScheme.primary),
           const SizedBox(height: 16),
           Text(
-            '🎉 今日のフラッシュバックは完了！',
+            t.flashback.completed,
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'また明日お会いしましょう',
+            t.flashback.seeYouTomorrow,
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
           ),
         ],
