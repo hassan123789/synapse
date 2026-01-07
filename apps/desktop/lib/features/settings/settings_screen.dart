@@ -1870,8 +1870,10 @@ class _AISummarizationSectionState
     // すべて要約済みの場合：再要約
     return ListTile(
       leading: const Icon(Icons.refresh),
-      title: const Text('全メモを再要約'),
-      subtitle: Text(totalMemos > 0 ? '$totalMemos 件のメモを再生成します' : 'メモがありません'),
+      title: const Text('全チャット履歴を再要約'),
+      subtitle: Text(
+        totalMemos > 0 ? '$totalMemos 件のチャット履歴を再生成します' : 'チャット履歴がありません',
+      ),
       trailing: totalMemos > 0 && aiConfig.hasApiKey && !_isSummarizing
           ? OutlinedButton(
               onPressed: () => _startResummarization(totalMemos),
@@ -1959,11 +1961,11 @@ class _AISummarizationSectionState
           children: [
             Icon(Icons.refresh, color: Colors.orange),
             SizedBox(width: 8),
-            Text('全メモを再要約'),
+            Text('全チャット履歴を再要約'),
           ],
         ),
         content: Text(
-          '$memoCount 件のメモを再要約します。\n'
+          '$memoCount 件のチャット履歴を再要約します。\n'
           'これにより既存のタイトルと要約が上書きされます。\n\n'
           'APIコストが発生する可能性があります。続行しますか？',
         ),
@@ -1993,7 +1995,7 @@ class _AISummarizationSectionState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('$count 件のメモを再要約しました'),
+            content: Text('$count 件のチャット履歴を再要約しました'),
             backgroundColor: Colors.green,
           ),
         );

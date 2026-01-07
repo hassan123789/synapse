@@ -129,11 +129,19 @@ class _AllMemosViewState extends ConsumerState<AllMemosView> {
             const SizedBox(height: 16),
           ],
 
-          // Search bar
-          SynapseSearchBar(
-            controller: _searchController,
-            onChanged: _onSearchChanged,
-            onClear: () => _onSearchChanged(''),
+          // Search bar with refresh button
+          Row(
+            children: [
+              Expanded(
+                child: SynapseSearchBar(
+                  controller: _searchController,
+                  onChanged: _onSearchChanged,
+                  onClear: () => _onSearchChanged(''),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const _RefreshButton(),
+            ],
           ),
 
           const SizedBox(height: 24),
@@ -356,6 +364,71 @@ class _ErrorState extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 更新ボタン（データを再読み込み）
+class _RefreshButton extends ConsumerStatefulWidget {
+  const _RefreshButton();
+
+  @override
+  ConsumerState<_RefreshButton> createState() => _RefreshButtonState();
+}
+
+class _RefreshButtonState extends ConsumerState<_RefreshButton> {
+  bool _isRefreshing = false;
+
+  Future<void> _refresh() async {
+    if (_isRefreshing) return;
+
+    _logger.info('Manual refresh started');
+    setState(() => _isRefreshing = true);
+
+    try {
+      ref.invalidate(memosStreamProvider);
+      ref.read(displayCountProvider.notifier).reset();
+
+      // 少し待機してUI更新を確認
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('データを更新しました'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e, stackTrace) {
+      _logger.error('Manual refresh failed', error: e, stackTrace: stackTrace);
+    } finally {
+      if (mounted) {
+        setState(() => _isRefreshing = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: _isRefreshing ? 'データを更新中' : 'データを更新',
+      hint: 'データを再読み込みします',
+      button: true,
+      child: Tooltip(
+        message: 'データを更新',
+        child: IconButton(
+          onPressed: _isRefreshing ? null : _refresh,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          icon: _isRefreshing
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.refresh, size: 20),
         ),
       ),
     );

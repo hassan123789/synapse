@@ -5,12 +5,18 @@ import 'dart:html' as html;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_core/synapse_core.dart' hide SyncStatus;
+import 'package:synapse_ui/synapse_ui.dart'
+    hide
+        flashbackSessionProvider,
+        FlashbackSessionNotifier,
+        autoSyncEnabledProvider;
 import 'package:google_sign_in_web/web_only.dart' as gsi_web;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../providers/settings_providers.dart';
 import '../../providers/google_drive_providers.dart';
 import '../../providers/memo_providers.dart';
+import '../import/file_import_screen.dart';
 
 /// UI層のLogger
 final _logger = Logger.ui('Settings');
@@ -34,6 +40,16 @@ class SettingsScreen extends ConsumerWidget {
           // 同期設定
           _SectionHeader(title: t.webSettings.googleDriveSync),
           const _GoogleDriveSyncTile(),
+          const Divider(height: 32),
+
+          // AI 要約
+          _SectionHeader(title: 'AI 要約'),
+          const _AISummarizationSection(),
+          const Divider(height: 32),
+
+          // インポート
+          _SectionHeader(title: 'インポート'),
+          const _ImportSection(),
           const Divider(height: 32),
 
           // データ管理
@@ -434,9 +450,41 @@ class _DataManagementTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final memoCount = ref.watch(memoCountProvider);
+    final isConnected = ref.watch(isDriveConnectedProvider);
+
     return Card(
       child: Column(
         children: [
+          // 保存済みメモ数
+          memoCount.when(
+            data: (count) => ListTile(
+              leading: const Icon(Icons.article),
+              title: const Text('保存済みメモ'),
+              trailing: Text(
+                '$count 件',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).hintColor,
+                ),
+              ),
+            ),
+            loading: () => const ListTile(
+              leading: Icon(Icons.article),
+              title: Text('保存済みメモ'),
+              trailing: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+            error: (e, s) => const ListTile(
+              leading: Icon(Icons.article),
+              title: Text('保存済みメモ'),
+              trailing: Text('エラー'),
+            ),
+          ),
+          const Divider(height: 1),
+          // データエクスポート
           ListTile(
             leading: const Icon(Icons.download_outlined),
             title: Text(t.webSettings.exportData),
@@ -445,19 +493,95 @@ class _DataManagementTile extends ConsumerWidget {
             onTap: () => _exportData(context, ref),
           ),
           const Divider(height: 1),
+          // ローカルデータ削除
           ListTile(
             leading: Icon(Icons.delete_forever, color: Colors.red.shade400),
             title: Text(
-              t.webSettings.deleteAllData,
+              'ローカルデータを削除',
               style: TextStyle(color: Colors.red.shade400),
             ),
-            subtitle: Text(t.webSettings.deleteAllDataDesc),
+            subtitle: const Text('すべてのメモを削除して初期状態に戻します'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _clearAllData(context, ref),
+          ),
+          const Divider(height: 1),
+          // Google Drive データ削除
+          ListTile(
+            leading: Icon(
+              Icons.cloud_off,
+              color: isConnected ? Colors.orange : Colors.grey,
+            ),
+            title: const Text('クラウドデータを削除'),
+            subtitle: Text(
+              isConnected
+                  ? 'Google Drive上のバックアップを削除'
+                  : 'Google Driveに接続されていません',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: isConnected
+                ? () => _showDriveDeleteConfirmation(context, ref)
+                : null,
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _showDriveDeleteConfirmation(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.cloud_off, color: Colors.orange),
+            SizedBox(width: 8),
+            Text('クラウドデータを削除'),
+          ],
+        ),
+        content: const Text(
+          'Google Drive上のSynapseバックアップフォルダを削除します。\n\n'
+          'ローカルのデータは削除されません。\n'
+          'この操作は取り消せません。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t.common.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.orange),
+            child: const Text('削除する'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      try {
+        await ref.read(googleDriveServiceProvider).deleteAllBackups();
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('クラウドデータを削除しました'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('削除に失敗しました: $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    }
   }
 
   Future<void> _exportData(BuildContext context, WidgetRef ref) async {
@@ -912,5 +1036,487 @@ class _LogEntryTile extends StatelessWidget {
         '${time.minute.toString().padLeft(2, '0')}:'
         '${time.second.toString().padLeft(2, '0')}.'
         '${time.millisecond.toString().padLeft(3, '0')}';
+  }
+}
+
+// ============================================================================
+// AI 要約セクション（Desktop と同等機能）
+// ============================================================================
+
+/// AI 要約設定セクション
+class _AISummarizationSection extends ConsumerStatefulWidget {
+  const _AISummarizationSection();
+
+  @override
+  ConsumerState<_AISummarizationSection> createState() =>
+      _AISummarizationSectionState();
+}
+
+class _AISummarizationSectionState
+    extends ConsumerState<_AISummarizationSection> {
+  final _apiKeyController = TextEditingController();
+  bool _obscureApiKey = true;
+  bool _isTesting = false;
+  bool _isSummarizing = false;
+
+  @override
+  void dispose() {
+    _apiKeyController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final aiConfig = ref.watch(aiConfigProvider);
+    final unsummarizedCount = ref.watch(unsummarizedMemoCountProvider);
+    final batchProgress = ref.watch(batchSummarizationProgressProvider);
+
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 説明
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      size: 20,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'AIでチャット履歴を自動要約',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'APIキーを設定すると、インポート時に自動でタイトルと要約を生成します。\n'
+                  'Gemini API は Google AI Studio から無料で取得できます。',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.hintColor,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _openGeminiApiPage,
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('Google AI Studio でAPIキーを取得'),
+                ),
+              ],
+            ),
+          ),
+
+          const Divider(height: 1),
+
+          // プロバイダー選択
+          ListTile(
+            leading: const Icon(Icons.smart_toy),
+            title: const Text('AIプロバイダー'),
+            trailing: DropdownButton<AIProvider>(
+              value: aiConfig.provider,
+              underline: const SizedBox.shrink(),
+              items: const [
+                DropdownMenuItem(
+                  value: AIProvider.gemini,
+                  child: Text('Gemini (推奨)'),
+                ),
+                DropdownMenuItem(
+                  value: AIProvider.openai,
+                  child: Text('OpenAI'),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  ref.read(aiConfigProvider.notifier).setProvider(value);
+                }
+              },
+            ),
+          ),
+
+          const Divider(height: 1),
+
+          // APIキー入力
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: _apiKeyController,
+                  obscureText: _obscureApiKey,
+                  decoration: InputDecoration(
+                    labelText: 'APIキー',
+                    hintText: aiConfig.hasApiKey ? '設定済み' : 'APIキーを入力',
+                    border: const OutlineInputBorder(),
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: Icon(
+                            _obscureApiKey
+                                ? Icons.visibility
+                                : Icons.visibility_off,
+                          ),
+                          onPressed: () {
+                            setState(() => _obscureApiKey = !_obscureApiKey);
+                          },
+                        ),
+                        if (_apiKeyController.text.isNotEmpty ||
+                            aiConfig.hasApiKey)
+                          IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              _apiKeyController.clear();
+                              ref.read(aiConfigProvider.notifier).clearApiKey();
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                  onChanged: (value) {
+                    setState(() {});
+                  },
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    FilledButton.icon(
+                      onPressed: _apiKeyController.text.isEmpty
+                          ? null
+                          : _saveApiKey,
+                      icon: const Icon(Icons.save, size: 18),
+                      label: const Text('保存'),
+                    ),
+                    const SizedBox(width: 12),
+                    OutlinedButton.icon(
+                      onPressed: (!aiConfig.hasApiKey || _isTesting)
+                          ? null
+                          : _testConnection,
+                      icon: _isTesting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.wifi, size: 18),
+                      label: Text(_isTesting ? 'テスト中...' : '接続テスト'),
+                    ),
+                  ],
+                ),
+                if (aiConfig.error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    aiConfig.error!,
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                ],
+              ],
+            ),
+          ),
+
+          const Divider(height: 1),
+
+          // 自動要約設定
+          SwitchListTile(
+            secondary: const Icon(Icons.auto_mode),
+            title: const Text('インポート時に自動要約'),
+            subtitle: const Text('新しいメモをインポートした時に自動で要約を生成'),
+            value: aiConfig.autoSummarize,
+            onChanged: aiConfig.hasApiKey
+                ? (value) {
+                    ref
+                        .read(aiConfigProvider.notifier)
+                        .setAutoSummarize(enabled: value);
+                  }
+                : null,
+          ),
+
+          const Divider(height: 1),
+
+          // 一括要約 / 再要約
+          unsummarizedCount.when(
+            loading: () => const ListTile(
+              leading: Icon(Icons.batch_prediction),
+              title: Text('未要約メモ'),
+              trailing: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+            error: (e, _) => ListTile(
+              leading: const Icon(Icons.error, color: Colors.red),
+              title: const Text('エラー'),
+              subtitle: Text(e.toString()),
+            ),
+            data: (count) => _buildSummarizeTile(
+              context,
+              theme,
+              count,
+              aiConfig,
+              batchProgress,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummarizeTile(
+    BuildContext context,
+    ThemeData theme,
+    int unsummarizedCount,
+    AIConfigState aiConfig,
+    BatchSummarizationProgress progress,
+  ) {
+    // 要約中は進捗表示
+    if (progress.isActive && progress.state == SummarizationState.summarizing) {
+      return ListTile(
+        leading: const SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        title: Text('要約中: ${progress.current}/${progress.total}'),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (progress.currentMemoTitle != null)
+              Text(
+                progress.currentMemoTitle!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            const SizedBox(height: 4),
+            LinearProgressIndicator(value: progress.progressPercent),
+          ],
+        ),
+      );
+    }
+
+    final memoCount = ref.watch(memoCountProvider);
+    final totalMemos = memoCount.whenOrNull(data: (count) => count) ?? 0;
+
+    // 未要約メモがある場合：一括要約
+    if (unsummarizedCount > 0) {
+      return ListTile(
+        leading: const Icon(Icons.batch_prediction),
+        title: const Text('未要約メモを一括要約'),
+        subtitle: Text('$unsummarizedCount 件の未要約メモがあります'),
+        trailing: aiConfig.hasApiKey && !_isSummarizing
+            ? FilledButton(
+                onPressed: _startBatchSummarization,
+                child: const Text('一括要約'),
+              )
+            : null,
+      );
+    }
+
+    // すべて要約済みの場合：再要約
+    return ListTile(
+      leading: const Icon(Icons.refresh),
+      title: const Text('全チャット履歴を再要約'),
+      subtitle: Text(
+        totalMemos > 0 ? '$totalMemos 件のチャット履歴を再生成します' : 'チャット履歴がありません',
+      ),
+      trailing: totalMemos > 0 && aiConfig.hasApiKey && !_isSummarizing
+          ? OutlinedButton(
+              onPressed: () => _startResummarization(totalMemos),
+              child: const Text('再要約'),
+            )
+          : null,
+    );
+  }
+
+  Future<void> _openGeminiApiPage() async {
+    final url = Uri.parse('https://aistudio.google.com/app/apikey');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  Future<void> _saveApiKey() async {
+    final apiKey = _apiKeyController.text.trim();
+    if (apiKey.isEmpty) return;
+
+    await ref.read(aiConfigProvider.notifier).setApiKey(apiKey);
+    _apiKeyController.clear();
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('APIキーを保存しました'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+  }
+
+  Future<void> _testConnection() async {
+    setState(() => _isTesting = true);
+
+    final success = await ref.read(aiConfigProvider.notifier).testConnection();
+
+    if (mounted) {
+      setState(() => _isTesting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(success ? '接続成功！' : '接続に失敗しました'),
+          backgroundColor: success ? Colors.green : Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _startBatchSummarization() async {
+    setState(() => _isSummarizing = true);
+
+    try {
+      final count = await ref
+          .read(batchSummarizationProvider.notifier)
+          .summarizeUnsummarized();
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('$count 件のメモを要約しました'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('エラー: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSummarizing = false);
+      }
+    }
+  }
+
+  Future<void> _startResummarization(int memoCount) async {
+    // 確認ダイアログを表示
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.refresh, color: Colors.orange),
+            SizedBox(width: 8),
+            Text('全チャット履歴を再要約'),
+          ],
+        ),
+        content: Text(
+          '$memoCount 件のチャット履歴を再要約します。\n'
+          'これにより既存のタイトルと要約が上書きされます。\n\n'
+          'APIコストが発生する可能性があります。続行しますか？',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('キャンセル'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.orange),
+            child: const Text('再要約する'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    setState(() => _isSummarizing = true);
+
+    try {
+      final count = await ref
+          .read(batchSummarizationProvider.notifier)
+          .summarizeAll();
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('$count 件のチャット履歴を再要約しました'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('エラー: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSummarizing = false);
+      }
+    }
+  }
+}
+
+// ============================================================================
+// インポートセクション（Desktop と同等機能）
+// ============================================================================
+
+/// インポート設定セクション
+class _ImportSection extends StatelessWidget {
+  const _ImportSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Column(
+        children: [
+          // Claude インポート
+          ListTile(
+            leading: const Icon(Icons.chat_bubble_outline),
+            title: const Text('Claude からインポート'),
+            subtitle: const Text('claude.ai のエクスポートファイルを読み込み'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _openImportScreen(context),
+          ),
+          const Divider(height: 1),
+          // ChatGPT インポート
+          ListTile(
+            leading: const Icon(Icons.smart_toy),
+            title: const Text('ChatGPT からインポート'),
+            subtitle: const Text('chatgpt.com のエクスポートファイルを読み込み'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _openImportScreen(context),
+          ),
+          const Divider(height: 1),
+          // その他のインポート
+          ListTile(
+            leading: const Icon(Icons.upload_file),
+            title: const Text('その他のファイル'),
+            subtitle: const Text('JSON, Markdown, テキストファイル'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _openImportScreen(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openImportScreen(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const FileImportScreen()),
+    );
   }
 }

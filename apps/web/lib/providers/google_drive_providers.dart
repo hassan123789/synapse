@@ -744,3 +744,61 @@ class SyncStateNotifier extends Notifier<SyncState> {
 final syncStateProvider = NotifierProvider<SyncStateNotifier, SyncState>(
   SyncStateNotifier.new,
 );
+
+/// Google Driveに接続されているかどうかを監視するProvider
+final isDriveConnectedProvider = Provider<bool>((ref) {
+  final authState = ref.watch(googleAuthStateProvider);
+  return authState.value != null;
+});
+
+/// Google Drive Service Provider（削除機能付き）
+/// Desktop版との互換性のためのラッパー
+class GoogleDriveService {
+  final drive.DriveApi? _driveApi;
+
+  GoogleDriveService(this._driveApi);
+
+  static const _memosFileName = 'synapse_memos.json';
+  static const _metadataFileName = 'synapse_metadata.json';
+
+  /// appDataFolder内のすべてのバックアップを削除
+  Future<void> deleteAllBackups() async {
+    if (_driveApi == null) {
+      throw Exception('Google Driveに接続されていません');
+    }
+
+    try {
+      // appDataFolder内のファイルをリスト
+      final files = await _driveApi.files.list(
+        spaces: 'appDataFolder',
+        q: "name = '$_memosFileName' or name = '$_metadataFileName'",
+      );
+
+      if (files.files == null || files.files!.isEmpty) {
+        _logger.info('No backup files found on Drive');
+        return;
+      }
+
+      // 各ファイルを削除
+      for (final file in files.files!) {
+        if (file.id != null) {
+          await _driveApi.files.delete(file.id!);
+          _logger.info(
+            'Deleted file from Drive',
+            data: {'fileName': file.name},
+          );
+        }
+      }
+
+      _logger.info('All backup files deleted from Drive');
+    } catch (e) {
+      _logger.error('Failed to delete backups', data: {'error': e.toString()});
+      rethrow;
+    }
+  }
+}
+
+final googleDriveServiceProvider = Provider<GoogleDriveService>((ref) {
+  final driveApiAsync = ref.watch(driveApiProvider);
+  return GoogleDriveService(driveApiAsync.value);
+});
