@@ -49,7 +49,12 @@ class StringsRu extends Strings with BaseTranslations<AppLocale, Strings> {
 	@override late final _StringsNotificationsRu notifications = _StringsNotificationsRu._(_root);
 	@override late final _StringsA11yRu a11y = _StringsA11yRu._(_root);
 	@override late final _StringsNavigationRu navigation = _StringsNavigationRu._(_root);
+	@override late final _StringsActionsRu actions = _StringsActionsRu._(_root);
+	@override late final _StringsCompressionRu compression = _StringsCompressionRu._(_root);
+	@override late final _StringsTodayRu today = _StringsTodayRu._(_root);
+	@override late final _StringsTimeRu time = _StringsTimeRu._(_root);
 	@override late final _StringsSortRu sort = _StringsSortRu._(_root);
+	@override late final _StringsFilterRu filter = _StringsFilterRu._(_root);
 	@override late final _StringsBannerRu banner = _StringsBannerRu._(_root);
 	@override late final _StringsImportRu import = _StringsImportRu._(_root);
 	@override late final _StringsWebSettingsRu webSettings = _StringsWebSettingsRu._(_root);
@@ -219,6 +224,93 @@ class _StringsNavigationRu extends StringsNavigationEn {
 	@override String get all => 'Все';
 	@override String get flashback => 'Повторение';
 	@override String get discover => 'Открыть';
+	@override String get settings => 'Настройки';
+}
+
+// Path: actions
+class _StringsActionsRu extends StringsActionsEn {
+	_StringsActionsRu._(StringsRu root) : this._root = root, super.internal(root);
+
+	final StringsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get import => 'Импорт';
+	@override String get close => 'Закрыть';
+	@override String get copyToClipboard => 'Копировать в буфер обмена';
+	@override String get copied => 'Скопировано!';
+}
+
+// Path: compression
+class _StringsCompressionRu extends StringsCompressionEn {
+	_StringsCompressionRu._(StringsRu root) : this._root = root, super.internal(root);
+
+	final StringsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get dialogTitle => 'Создать сжатый промпт';
+	@override String get dialogDescription => 'Создайте сжатый промпт для передачи контекста разговора другому ИИ';
+	@override String get level => 'Уровень сжатия';
+	@override String get levelMinimal => 'Минимальный';
+	@override String get levelBalanced => 'Сбалансированный';
+	@override String get levelAggressive => 'Агрессивный';
+	@override String get format => 'Формат';
+	@override String get preview => 'Предпросмотр';
+	@override String get originalTokens => 'Исходные токены';
+	@override String get compressedTokens => 'Сжато';
+	@override String get compressionRatio => 'Коэффициент сжатия';
+	@override String get reductionRate => 'Сокращение';
+	@override String characterCount({required Object count}) => '${count} символов';
+}
+
+// Path: today
+class _StringsTodayRu extends StringsTodayEn {
+	_StringsTodayRu._(StringsRu root) : this._root = root, super.internal(root);
+
+	final StringsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get greetingMorning => 'Доброе утро';
+	@override String get greetingAfternoon => 'Добрый день';
+	@override String get greetingEvening => 'Добрый вечер';
+	@override String get totalMemos => 'Всего заметок';
+	@override String get todaysMemos => 'Заметки за сегодня';
+	@override String get pinned => 'Закреплено';
+	@override String get flashbackTitle => 'Повторение на сегодня';
+	@override String flashbackSubtitle({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count,
+		one: '${count} карточка для повторения ожидает',
+		few: '${count} карточки для повторения ожидают',
+		many: '${count} карточек для повторения ожидают',
+		other: '${count} карточек для повторения ожидают',
+	);
+	@override String get recentActivity => 'Недавняя активность';
+}
+
+// Path: time
+class _StringsTimeRu extends StringsTimeEn {
+	_StringsTimeRu._(StringsRu root) : this._root = root, super.internal(root);
+
+	final StringsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get justNow => 'Только что';
+	@override String minutesAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count,
+		one: '${count} минуту назад',
+		few: '${count} минуты назад',
+		many: '${count} минут назад',
+		other: '${count} минут назад',
+	);
+	@override String hoursAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count,
+		one: '${count} час назад',
+		few: '${count} часа назад',
+		many: '${count} часов назад',
+		other: '${count} часов назад',
+	);
+	@override String daysAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count,
+		one: '${count} день назад',
+		few: '${count} дня назад',
+		many: '${count} дней назад',
+		other: '${count} дней назад',
+	);
 }
 
 // Path: sort
@@ -236,6 +328,24 @@ class _StringsSortRu extends StringsSortEn {
 	@override String get messageCountAsc => 'Сообщения (Меньше)';
 	@override String get titleAsc => 'Заголовок (А-Я)';
 	@override String get titleDesc => 'Заголовок (Я-А)';
+}
+
+// Path: filter
+class _StringsFilterRu extends StringsFilterEn {
+	_StringsFilterRu._(StringsRu root) : this._root = root, super.internal(root);
+
+	final StringsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get active => 'Активные';
+	@override String get archived => 'Архивные';
+	@override String get all => 'Все';
+	@override String get allSources => 'Все источники';
+	@override String get allTime => 'Всё время';
+	@override String get today => 'Сегодня';
+	@override String get thisWeek => 'На этой неделе';
+	@override String get thisMonth => 'В этом месяце';
+	@override String get last3Months => 'Последние 3 месяца';
 }
 
 // Path: banner
@@ -584,6 +694,37 @@ extension on StringsRu {
 			'navigation.all' => 'Все',
 			'navigation.flashback' => 'Повторение',
 			'navigation.discover' => 'Открыть',
+			'navigation.settings' => 'Настройки',
+			'actions.import' => 'Импорт',
+			'actions.close' => 'Закрыть',
+			'actions.copyToClipboard' => 'Копировать в буфер обмена',
+			'actions.copied' => 'Скопировано!',
+			'compression.dialogTitle' => 'Создать сжатый промпт',
+			'compression.dialogDescription' => 'Создайте сжатый промпт для передачи контекста разговора другому ИИ',
+			'compression.level' => 'Уровень сжатия',
+			'compression.levelMinimal' => 'Минимальный',
+			'compression.levelBalanced' => 'Сбалансированный',
+			'compression.levelAggressive' => 'Агрессивный',
+			'compression.format' => 'Формат',
+			'compression.preview' => 'Предпросмотр',
+			'compression.originalTokens' => 'Исходные токены',
+			'compression.compressedTokens' => 'Сжато',
+			'compression.compressionRatio' => 'Коэффициент сжатия',
+			'compression.reductionRate' => 'Сокращение',
+			'compression.characterCount' => ({required Object count}) => '${count} символов',
+			'today.greetingMorning' => 'Доброе утро',
+			'today.greetingAfternoon' => 'Добрый день',
+			'today.greetingEvening' => 'Добрый вечер',
+			'today.totalMemos' => 'Всего заметок',
+			'today.todaysMemos' => 'Заметки за сегодня',
+			'today.pinned' => 'Закреплено',
+			'today.flashbackTitle' => 'Повторение на сегодня',
+			'today.flashbackSubtitle' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count, one: '${count} карточка для повторения ожидает', few: '${count} карточки для повторения ожидают', many: '${count} карточек для повторения ожидают', other: '${count} карточек для повторения ожидают', ), 
+			'today.recentActivity' => 'Недавняя активность',
+			'time.justNow' => 'Только что',
+			'time.minutesAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count, one: '${count} минуту назад', few: '${count} минуты назад', many: '${count} минут назад', other: '${count} минут назад', ), 
+			'time.hoursAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count, one: '${count} час назад', few: '${count} часа назад', many: '${count} часов назад', other: '${count} часов назад', ), 
+			'time.daysAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count, one: '${count} день назад', few: '${count} дня назад', many: '${count} дней назад', other: '${count} дней назад', ), 
 			'sort.updatedDesc' => 'Обновлено (Новые)',
 			'sort.updatedAsc' => 'Обновлено (Старые)',
 			'sort.createdDesc' => 'Создано (Новые)',
@@ -592,6 +733,15 @@ extension on StringsRu {
 			'sort.messageCountAsc' => 'Сообщения (Меньше)',
 			'sort.titleAsc' => 'Заголовок (А-Я)',
 			'sort.titleDesc' => 'Заголовок (Я-А)',
+			'filter.active' => 'Активные',
+			'filter.archived' => 'Архивные',
+			'filter.all' => 'Все',
+			'filter.allSources' => 'Все источники',
+			'filter.allTime' => 'Всё время',
+			'filter.today' => 'Сегодня',
+			'filter.thisWeek' => 'На этой неделе',
+			'filter.thisMonth' => 'В этом месяце',
+			'filter.last3Months' => 'Последние 3 месяца',
 			'banner.todayFlashback' => '🎯 Сегодняшнее повторение',
 			'banner.itemsRemaining' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count, one: '${count} элемент', few: '${count} элемента', many: '${count} элементов', other: '${count} элементов', ), 
 			'import.title' => 'Импорт файлов',

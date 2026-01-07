@@ -49,7 +49,12 @@ class StringsZhCn extends Strings with BaseTranslations<AppLocale, Strings> {
 	@override late final _StringsNotificationsZhCn notifications = _StringsNotificationsZhCn._(_root);
 	@override late final _StringsA11yZhCn a11y = _StringsA11yZhCn._(_root);
 	@override late final _StringsNavigationZhCn navigation = _StringsNavigationZhCn._(_root);
+	@override late final _StringsActionsZhCn actions = _StringsActionsZhCn._(_root);
+	@override late final _StringsCompressionZhCn compression = _StringsCompressionZhCn._(_root);
+	@override late final _StringsTodayZhCn today = _StringsTodayZhCn._(_root);
+	@override late final _StringsTimeZhCn time = _StringsTimeZhCn._(_root);
 	@override late final _StringsSortZhCn sort = _StringsSortZhCn._(_root);
+	@override late final _StringsFilterZhCn filter = _StringsFilterZhCn._(_root);
 	@override late final _StringsBannerZhCn banner = _StringsBannerZhCn._(_root);
 	@override late final _StringsImportZhCn import = _StringsImportZhCn._(_root);
 	@override late final _StringsWebSettingsZhCn webSettings = _StringsWebSettingsZhCn._(_root);
@@ -217,6 +222,85 @@ class _StringsNavigationZhCn extends StringsNavigationEn {
 	@override String get all => '全部';
 	@override String get flashback => '复习';
 	@override String get discover => '发现';
+	@override String get settings => '设置';
+}
+
+// Path: actions
+class _StringsActionsZhCn extends StringsActionsEn {
+	_StringsActionsZhCn._(StringsZhCn root) : this._root = root, super.internal(root);
+
+	final StringsZhCn _root; // ignore: unused_field
+
+	// Translations
+	@override String get import => '导入';
+	@override String get close => '关闭';
+	@override String get copyToClipboard => '复制到剪贴板';
+	@override String get copied => '已复制！';
+}
+
+// Path: compression
+class _StringsCompressionZhCn extends StringsCompressionEn {
+	_StringsCompressionZhCn._(StringsZhCn root) : this._root = root, super.internal(root);
+
+	final StringsZhCn _root; // ignore: unused_field
+
+	// Translations
+	@override String get dialogTitle => '生成压缩提示词';
+	@override String get dialogDescription => '生成压缩提示词以将对话上下文传递给其他AI';
+	@override String get level => '压缩级别';
+	@override String get levelMinimal => '最小';
+	@override String get levelBalanced => '平衡';
+	@override String get levelAggressive => '激进';
+	@override String get format => '格式';
+	@override String get preview => '预览';
+	@override String get originalTokens => '原始令牌数';
+	@override String get compressedTokens => '压缩后';
+	@override String get compressionRatio => '压缩率';
+	@override String get reductionRate => '减少率';
+	@override String characterCount({required Object count}) => '${count}个字符';
+}
+
+// Path: today
+class _StringsTodayZhCn extends StringsTodayEn {
+	_StringsTodayZhCn._(StringsZhCn root) : this._root = root, super.internal(root);
+
+	final StringsZhCn _root; // ignore: unused_field
+
+	// Translations
+	@override String get greetingMorning => '早上好';
+	@override String get greetingAfternoon => '下午好';
+	@override String get greetingEvening => '晚上好';
+	@override String get totalMemos => '总笔记数';
+	@override String get todaysMemos => '今日笔记';
+	@override String get pinned => '已固定';
+	@override String get flashbackTitle => '今日复习';
+	@override String flashbackSubtitle({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
+		one: '${count}张复习卡片等待中',
+		other: '${count}张复习卡片等待中',
+	);
+	@override String get recentActivity => '最近活动';
+}
+
+// Path: time
+class _StringsTimeZhCn extends StringsTimeEn {
+	_StringsTimeZhCn._(StringsZhCn root) : this._root = root, super.internal(root);
+
+	final StringsZhCn _root; // ignore: unused_field
+
+	// Translations
+	@override String get justNow => '刚刚';
+	@override String minutesAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
+		one: '${count}分钟前',
+		other: '${count}分钟前',
+	);
+	@override String hoursAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
+		one: '${count}小时前',
+		other: '${count}小时前',
+	);
+	@override String daysAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
+		one: '${count}天前',
+		other: '${count}天前',
+	);
 }
 
 // Path: sort
@@ -234,6 +318,24 @@ class _StringsSortZhCn extends StringsSortEn {
 	@override String get messageCountAsc => '消息数（最少）';
 	@override String get titleAsc => '标题（A-Z）';
 	@override String get titleDesc => '标题（Z-A）';
+}
+
+// Path: filter
+class _StringsFilterZhCn extends StringsFilterEn {
+	_StringsFilterZhCn._(StringsZhCn root) : this._root = root, super.internal(root);
+
+	final StringsZhCn _root; // ignore: unused_field
+
+	// Translations
+	@override String get active => '活跃';
+	@override String get archived => '已归档';
+	@override String get all => '全部';
+	@override String get allSources => '所有来源';
+	@override String get allTime => '全部时间';
+	@override String get today => '今天';
+	@override String get thisWeek => '本周';
+	@override String get thisMonth => '本月';
+	@override String get last3Months => '近3个月';
 }
 
 // Path: banner
@@ -558,6 +660,37 @@ extension on StringsZhCn {
 			'navigation.all' => '全部',
 			'navigation.flashback' => '复习',
 			'navigation.discover' => '发现',
+			'navigation.settings' => '设置',
+			'actions.import' => '导入',
+			'actions.close' => '关闭',
+			'actions.copyToClipboard' => '复制到剪贴板',
+			'actions.copied' => '已复制！',
+			'compression.dialogTitle' => '生成压缩提示词',
+			'compression.dialogDescription' => '生成压缩提示词以将对话上下文传递给其他AI',
+			'compression.level' => '压缩级别',
+			'compression.levelMinimal' => '最小',
+			'compression.levelBalanced' => '平衡',
+			'compression.levelAggressive' => '激进',
+			'compression.format' => '格式',
+			'compression.preview' => '预览',
+			'compression.originalTokens' => '原始令牌数',
+			'compression.compressedTokens' => '压缩后',
+			'compression.compressionRatio' => '压缩率',
+			'compression.reductionRate' => '减少率',
+			'compression.characterCount' => ({required Object count}) => '${count}个字符',
+			'today.greetingMorning' => '早上好',
+			'today.greetingAfternoon' => '下午好',
+			'today.greetingEvening' => '晚上好',
+			'today.totalMemos' => '总笔记数',
+			'today.todaysMemos' => '今日笔记',
+			'today.pinned' => '已固定',
+			'today.flashbackTitle' => '今日复习',
+			'today.flashbackSubtitle' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count}张复习卡片等待中', other: '${count}张复习卡片等待中', ), 
+			'today.recentActivity' => '最近活动',
+			'time.justNow' => '刚刚',
+			'time.minutesAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count}分钟前', other: '${count}分钟前', ), 
+			'time.hoursAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count}小时前', other: '${count}小时前', ), 
+			'time.daysAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count}天前', other: '${count}天前', ), 
 			'sort.updatedDesc' => '更新时间（最新）',
 			'sort.updatedAsc' => '更新时间（最早）',
 			'sort.createdDesc' => '创建时间（最新）',
@@ -566,6 +699,15 @@ extension on StringsZhCn {
 			'sort.messageCountAsc' => '消息数（最少）',
 			'sort.titleAsc' => '标题（A-Z）',
 			'sort.titleDesc' => '标题（Z-A）',
+			'filter.active' => '活跃',
+			'filter.archived' => '已归档',
+			'filter.all' => '全部',
+			'filter.allSources' => '所有来源',
+			'filter.allTime' => '全部时间',
+			'filter.today' => '今天',
+			'filter.thisWeek' => '本周',
+			'filter.thisMonth' => '本月',
+			'filter.last3Months' => '近3个月',
 			'banner.todayFlashback' => '🎯 今日复习',
 			'banner.itemsRemaining' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count}项', other: '${count}项', ), 
 			'import.title' => '导入文件',

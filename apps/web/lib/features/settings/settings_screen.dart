@@ -263,7 +263,9 @@ class _SyncOptionsTile extends ConsumerWidget {
           onChanged: autoSyncAsync.isLoading
               ? null
               : (value) {
-                  ref.read(autoSyncEnabledProvider.notifier).setEnabled(value);
+                  ref
+                      .read(autoSyncEnabledProvider.notifier)
+                      .setEnabled(enabled: value);
                 },
         ),
         _ManualSyncButton(),

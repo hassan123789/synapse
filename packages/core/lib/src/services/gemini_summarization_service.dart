@@ -108,14 +108,14 @@ class GeminiSummarizationService implements SummarizationService {
 
   final _random = Random();
 
-  final _logger = Logger(
+  static const _logger = Logger(
     'GeminiSummarizationService',
     category: LogCategory.network,
   );
 
   /// JSON Schema for Structured Output
   /// Google公式: ai.google.dev/gemini-api/docs/structured-output
-  static const _responseSchema = {
+  static const Map<String, Object> _responseSchema = {
     'type': 'OBJECT',
     'properties': {
       'title': {'type': 'STRING', 'description': '会話の内容を端的に表すタイトル（20文字以内）'},
@@ -282,8 +282,6 @@ class GeminiSummarizationService implements SummarizationService {
         summary:
             '【注意】このコンテンツはAI安全フィルターによりブロックされました。'
             '会話内容に機密情報やセンシティブな内容が含まれている可能性があります。',
-        inputTokens: 0,
-        outputTokens: 0,
         durationMs: stopwatch.elapsedMilliseconds,
       );
       _cache[cacheKey] = fallbackResult;
@@ -323,7 +321,7 @@ class GeminiSummarizationService implements SummarizationService {
 
       // 4. 非常に短いメッセージをスキップ（ノイズ除去）
       // ただし、質問マークや重要な短文は保持
-      if (trimmed.length < 3 && !trimmed.contains(RegExp(r'[?？!！]'))) {
+      if (trimmed.length < 3 && !trimmed.contains(RegExp('[?？!！]'))) {
         continue;
       }
 
@@ -422,7 +420,7 @@ class GeminiSummarizationService implements SummarizationService {
 
       // レート制限対策（Gemini 3 Flash: 2000 RPM）
       if (i < segments.length - 1) {
-        await Future.delayed(const Duration(milliseconds: 200));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
       }
     }
 
@@ -459,7 +457,7 @@ class GeminiSummarizationService implements SummarizationService {
       }
 
       if (i < groupedSummaries.length - 1) {
-        await Future.delayed(const Duration(milliseconds: 200));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
       }
     }
 
@@ -650,7 +648,7 @@ $messagesText
 
       // レート制限対策
       if (i < chunks.length - 1) {
-        await Future.delayed(const Duration(milliseconds: 300));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
       }
     }
 
@@ -734,7 +732,7 @@ $messagesText
             },
           );
 
-          await Future.delayed(Duration(milliseconds: delay));
+          await Future<void>.delayed(Duration(milliseconds: delay));
         } else {
           rethrow;
         }
@@ -748,7 +746,7 @@ $messagesText
             'Server error, retrying',
             data: {'attempt': attempt + 1, 'delayMs': delay},
           );
-          await Future.delayed(Duration(milliseconds: delay));
+          await Future<void>.delayed(Duration(milliseconds: delay));
         } else {
           rethrow;
         }
@@ -1071,12 +1069,13 @@ Output:
 
     final candidate = candidates[0] as Map<String, dynamic>;
     final content = candidate['content'] as Map<String, dynamic>?;
-    final parts = content?['parts'] as List?;
+    final parts = content?['parts'] as List<dynamic>?;
     if (parts == null || parts.isEmpty) {
       throw ApiException('No parts in response', body: response.body);
     }
 
-    final text = parts[0]['text'] as String?;
+    final firstPart = parts[0] as Map<String, dynamic>;
+    final text = firstPart['text'] as String?;
     if (text == null || text.isEmpty) {
       throw ApiException('No text in response', body: response.body);
     }
@@ -1268,7 +1267,6 @@ $summariesText
 
     yield BatchSummarizationProgress(
       state: SummarizationState.summarizing,
-      current: 0,
       total: total,
     );
 
@@ -1293,7 +1291,7 @@ $summariesText
 
         // Adaptive rate limiting
         if (i < memos.length - 1) {
-          await Future.delayed(const Duration(milliseconds: 500));
+          await Future<void>.delayed(const Duration(milliseconds: 500));
         }
       } catch (e) {
         yield BatchSummarizationProgress(
@@ -1403,7 +1401,7 @@ $summariesText
     }
 
     final content = candidate['content'] as Map<String, dynamic>?;
-    final parts = content?['parts'] as List?;
+    final parts = content?['parts'] as List<dynamic>?;
     if (parts == null || parts.isEmpty) {
       throw ApiException(
         'No parts in response (finishReason: $finishReason)',
@@ -1411,7 +1409,8 @@ $summariesText
       );
     }
 
-    final text = parts[0]['text'] as String?;
+    final firstPart = parts[0] as Map<String, dynamic>;
+    final text = firstPart['text'] as String?;
     if (text == null || text.isEmpty) {
       throw ApiException('No text in response', body: response.body);
     }

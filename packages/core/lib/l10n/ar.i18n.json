@@ -144,7 +144,78 @@
 		"today": "اليوم",
 		"all": "الكل",
 		"flashback": "مراجعة",
-		"discover": "اكتشف"
+		"discover": "اكتشف",
+		"settings": "الإعدادات"
+	},
+
+	"actions": {
+		"import": "استيراد",
+		"close": "إغلاق",
+		"copyToClipboard": "نسخ إلى الحافظة",
+		"copied": "تم النسخ!"
+	},
+
+	"compression": {
+		"dialogTitle": "إنشاء موجه مضغوط",
+		"dialogDescription": "إنشاء موجه مضغوط لنقل سياق المحادثة إلى ذكاء اصطناعي آخر",
+		"level": "مستوى الضغط",
+		"levelMinimal": "أدنى",
+		"levelBalanced": "متوازن",
+		"levelAggressive": "مكثف",
+		"format": "التنسيق",
+		"preview": "معاينة",
+		"originalTokens": "الرموز الأصلية",
+		"compressedTokens": "مضغوط",
+		"compressionRatio": "نسبة الضغط",
+		"reductionRate": "نسبة التخفيض",
+		"characterCount(count)": "$count حرف"
+	},
+
+	"today": {
+		"greetingMorning": "صباح الخير",
+		"greetingAfternoon": "مساء الخير",
+		"greetingEvening": "مساء الخير",
+		"totalMemos": "إجمالي المذكرات",
+		"todaysMemos": "مذكرات اليوم",
+		"pinned": "مثبت",
+		"flashbackTitle": "مراجعة اليوم",
+		"flashbackSubtitle(count)": {
+			"zero": "لا توجد بطاقات مراجعة",
+			"one": "بطاقة مراجعة واحدة في الانتظار",
+			"two": "بطاقتا مراجعة في الانتظار",
+			"few": "$count بطاقات مراجعة في الانتظار",
+			"many": "$count بطاقة مراجعة في الانتظار",
+			"other": "$count بطاقة مراجعة في الانتظار"
+		},
+		"recentActivity": "النشاط الأخير"
+	},
+
+	"time": {
+		"justNow": "الآن",
+		"minutesAgo(count)": {
+			"zero": "الآن",
+			"one": "منذ دقيقة",
+			"two": "منذ دقيقتين",
+			"few": "منذ $count دقائق",
+			"many": "منذ $count دقيقة",
+			"other": "منذ $count دقيقة"
+		},
+		"hoursAgo(count)": {
+			"zero": "الآن",
+			"one": "منذ ساعة",
+			"two": "منذ ساعتين",
+			"few": "منذ $count ساعات",
+			"many": "منذ $count ساعة",
+			"other": "منذ $count ساعة"
+		},
+		"daysAgo(count)": {
+			"zero": "اليوم",
+			"one": "منذ يوم",
+			"two": "منذ يومين",
+			"few": "منذ $count أيام",
+			"many": "منذ $count يوم",
+			"other": "منذ $count يوم"
+		}
 	},
 
 	"sort": {
@@ -156,6 +227,18 @@
 		"messageCountAsc": "الرسائل (الأقل)",
 		"titleAsc": "العنوان (أ-ي)",
 		"titleDesc": "العنوان (ي-أ)"
+	},
+
+	"filter": {
+		"active": "نشط",
+		"archived": "مؤرشف",
+		"all": "الكل",
+		"allSources": "جميع المصادر",
+		"allTime": "كل الأوقات",
+		"today": "اليوم",
+		"thisWeek": "هذا الأسبوع",
+		"thisMonth": "هذا الشهر",
+		"last3Months": "آخر 3 أشهر"
 	},
 
 	"banner": {

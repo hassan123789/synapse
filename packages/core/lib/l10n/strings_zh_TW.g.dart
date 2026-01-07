@@ -49,7 +49,12 @@ class StringsZhTw extends Strings with BaseTranslations<AppLocale, Strings> {
 	@override late final _StringsNotificationsZhTw notifications = _StringsNotificationsZhTw._(_root);
 	@override late final _StringsA11yZhTw a11y = _StringsA11yZhTw._(_root);
 	@override late final _StringsNavigationZhTw navigation = _StringsNavigationZhTw._(_root);
+	@override late final _StringsActionsZhTw actions = _StringsActionsZhTw._(_root);
+	@override late final _StringsCompressionZhTw compression = _StringsCompressionZhTw._(_root);
+	@override late final _StringsTodayZhTw today = _StringsTodayZhTw._(_root);
+	@override late final _StringsTimeZhTw time = _StringsTimeZhTw._(_root);
 	@override late final _StringsSortZhTw sort = _StringsSortZhTw._(_root);
+	@override late final _StringsFilterZhTw filter = _StringsFilterZhTw._(_root);
 	@override late final _StringsBannerZhTw banner = _StringsBannerZhTw._(_root);
 	@override late final _StringsImportZhTw import = _StringsImportZhTw._(_root);
 	@override late final _StringsWebSettingsZhTw webSettings = _StringsWebSettingsZhTw._(_root);
@@ -217,6 +222,85 @@ class _StringsNavigationZhTw extends StringsNavigationEn {
 	@override String get all => '全部';
 	@override String get flashback => '複習';
 	@override String get discover => '探索';
+	@override String get settings => '設定';
+}
+
+// Path: actions
+class _StringsActionsZhTw extends StringsActionsEn {
+	_StringsActionsZhTw._(StringsZhTw root) : this._root = root, super.internal(root);
+
+	final StringsZhTw _root; // ignore: unused_field
+
+	// Translations
+	@override String get import => '匯入';
+	@override String get close => '關閉';
+	@override String get copyToClipboard => '複製到剪貼簿';
+	@override String get copied => '已複製！';
+}
+
+// Path: compression
+class _StringsCompressionZhTw extends StringsCompressionEn {
+	_StringsCompressionZhTw._(StringsZhTw root) : this._root = root, super.internal(root);
+
+	final StringsZhTw _root; // ignore: unused_field
+
+	// Translations
+	@override String get dialogTitle => '產生壓縮提示詞';
+	@override String get dialogDescription => '產生壓縮提示詞以將對話上下文傳遞給其他AI';
+	@override String get level => '壓縮級別';
+	@override String get levelMinimal => '最小';
+	@override String get levelBalanced => '平衡';
+	@override String get levelAggressive => '積極';
+	@override String get format => '格式';
+	@override String get preview => '預覽';
+	@override String get originalTokens => '原始權杖數';
+	@override String get compressedTokens => '壓縮後';
+	@override String get compressionRatio => '壓縮率';
+	@override String get reductionRate => '減少率';
+	@override String characterCount({required Object count}) => '${count}個字元';
+}
+
+// Path: today
+class _StringsTodayZhTw extends StringsTodayEn {
+	_StringsTodayZhTw._(StringsZhTw root) : this._root = root, super.internal(root);
+
+	final StringsZhTw _root; // ignore: unused_field
+
+	// Translations
+	@override String get greetingMorning => '早安';
+	@override String get greetingAfternoon => '午安';
+	@override String get greetingEvening => '晚安';
+	@override String get totalMemos => '總筆記數';
+	@override String get todaysMemos => '今日筆記';
+	@override String get pinned => '已釘選';
+	@override String get flashbackTitle => '今日複習';
+	@override String flashbackSubtitle({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
+		one: '${count}張複習卡片等待中',
+		other: '${count}張複習卡片等待中',
+	);
+	@override String get recentActivity => '最近活動';
+}
+
+// Path: time
+class _StringsTimeZhTw extends StringsTimeEn {
+	_StringsTimeZhTw._(StringsZhTw root) : this._root = root, super.internal(root);
+
+	final StringsZhTw _root; // ignore: unused_field
+
+	// Translations
+	@override String get justNow => '剛剛';
+	@override String minutesAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
+		one: '${count}分鐘前',
+		other: '${count}分鐘前',
+	);
+	@override String hoursAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
+		one: '${count}小時前',
+		other: '${count}小時前',
+	);
+	@override String daysAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count,
+		one: '${count}天前',
+		other: '${count}天前',
+	);
 }
 
 // Path: sort
@@ -234,6 +318,24 @@ class _StringsSortZhTw extends StringsSortEn {
 	@override String get messageCountAsc => '訊息數（最少）';
 	@override String get titleAsc => '標題（A-Z）';
 	@override String get titleDesc => '標題（Z-A）';
+}
+
+// Path: filter
+class _StringsFilterZhTw extends StringsFilterEn {
+	_StringsFilterZhTw._(StringsZhTw root) : this._root = root, super.internal(root);
+
+	final StringsZhTw _root; // ignore: unused_field
+
+	// Translations
+	@override String get active => '進行中';
+	@override String get archived => '已封存';
+	@override String get all => '全部';
+	@override String get allSources => '所有來源';
+	@override String get allTime => '全部時間';
+	@override String get today => '今天';
+	@override String get thisWeek => '本週';
+	@override String get thisMonth => '本月';
+	@override String get last3Months => '近3個月';
 }
 
 // Path: banner
@@ -558,6 +660,37 @@ extension on StringsZhTw {
 			'navigation.all' => '全部',
 			'navigation.flashback' => '複習',
 			'navigation.discover' => '探索',
+			'navigation.settings' => '設定',
+			'actions.import' => '匯入',
+			'actions.close' => '關閉',
+			'actions.copyToClipboard' => '複製到剪貼簿',
+			'actions.copied' => '已複製！',
+			'compression.dialogTitle' => '產生壓縮提示詞',
+			'compression.dialogDescription' => '產生壓縮提示詞以將對話上下文傳遞給其他AI',
+			'compression.level' => '壓縮級別',
+			'compression.levelMinimal' => '最小',
+			'compression.levelBalanced' => '平衡',
+			'compression.levelAggressive' => '積極',
+			'compression.format' => '格式',
+			'compression.preview' => '預覽',
+			'compression.originalTokens' => '原始權杖數',
+			'compression.compressedTokens' => '壓縮後',
+			'compression.compressionRatio' => '壓縮率',
+			'compression.reductionRate' => '減少率',
+			'compression.characterCount' => ({required Object count}) => '${count}個字元',
+			'today.greetingMorning' => '早安',
+			'today.greetingAfternoon' => '午安',
+			'today.greetingEvening' => '晚安',
+			'today.totalMemos' => '總筆記數',
+			'today.todaysMemos' => '今日筆記',
+			'today.pinned' => '已釘選',
+			'today.flashbackTitle' => '今日複習',
+			'today.flashbackSubtitle' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count}張複習卡片等待中', other: '${count}張複習卡片等待中', ), 
+			'today.recentActivity' => '最近活動',
+			'time.justNow' => '剛剛',
+			'time.minutesAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count}分鐘前', other: '${count}分鐘前', ), 
+			'time.hoursAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count}小時前', other: '${count}小時前', ), 
+			'time.daysAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count}天前', other: '${count}天前', ), 
 			'sort.updatedDesc' => '更新時間（最新）',
 			'sort.updatedAsc' => '更新時間（最舊）',
 			'sort.createdDesc' => '建立時間（最新）',
@@ -566,6 +699,15 @@ extension on StringsZhTw {
 			'sort.messageCountAsc' => '訊息數（最少）',
 			'sort.titleAsc' => '標題（A-Z）',
 			'sort.titleDesc' => '標題（Z-A）',
+			'filter.active' => '進行中',
+			'filter.archived' => '已封存',
+			'filter.all' => '全部',
+			'filter.allSources' => '所有來源',
+			'filter.allTime' => '全部時間',
+			'filter.today' => '今天',
+			'filter.thisWeek' => '本週',
+			'filter.thisMonth' => '本月',
+			'filter.last3Months' => '近3個月',
 			'banner.todayFlashback' => '🎯 今日複習',
 			'banner.itemsRemaining' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(count, one: '${count}項', other: '${count}項', ), 
 			'import.title' => '匯入檔案',

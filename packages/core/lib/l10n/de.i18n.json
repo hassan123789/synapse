@@ -136,7 +136,62 @@
 		"today": "Heute",
 		"all": "Alle",
 		"flashback": "Rückblick",
-		"discover": "Entdecken"
+		"discover": "Entdecken",
+		"settings": "Einstellungen"
+	},
+
+	"actions": {
+		"import": "Importieren",
+		"close": "Schließen",
+		"copyToClipboard": "In Zwischenablage kopieren",
+		"copied": "Kopiert!"
+	},
+
+	"compression": {
+		"dialogTitle": "Komprimierten Prompt generieren",
+		"dialogDescription": "Generieren Sie einen komprimierten Prompt, um den Gesprächskontext an eine andere KI weiterzugeben",
+		"level": "Komprimierungsstufe",
+		"levelMinimal": "Minimal",
+		"levelBalanced": "Ausgewogen",
+		"levelAggressive": "Aggressiv",
+		"format": "Format",
+		"preview": "Vorschau",
+		"originalTokens": "Original-Token",
+		"compressedTokens": "Komprimiert",
+		"compressionRatio": "Komprimierungsverhältnis",
+		"reductionRate": "Reduzierung",
+		"characterCount(count)": "$count Zeichen"
+	},
+
+	"today": {
+		"greetingMorning": "Guten Morgen",
+		"greetingAfternoon": "Guten Tag",
+		"greetingEvening": "Guten Abend",
+		"totalMemos": "Gesamte Memos",
+		"todaysMemos": "Heutige Memos",
+		"pinned": "Angeheftet",
+		"flashbackTitle": "Heutiger Rückblick",
+		"flashbackSubtitle(count)": {
+			"one": "$count Überprüfungskarte wartet",
+			"other": "$count Überprüfungskarten warten"
+		},
+		"recentActivity": "Letzte Aktivität"
+	},
+
+	"time": {
+		"justNow": "Gerade eben",
+		"minutesAgo(count)": {
+			"one": "Vor $count Minute",
+			"other": "Vor $count Minuten"
+		},
+		"hoursAgo(count)": {
+			"one": "Vor $count Stunde",
+			"other": "Vor $count Stunden"
+		},
+		"daysAgo(count)": {
+			"one": "Vor $count Tag",
+			"other": "Vor $count Tagen"
+		}
 	},
 
 	"sort": {
@@ -148,6 +203,18 @@
 		"messageCountAsc": "Nachrichten (Wenigste)",
 		"titleAsc": "Titel (A-Z)",
 		"titleDesc": "Titel (Z-A)"
+	},
+
+	"filter": {
+		"active": "Aktiv",
+		"archived": "Archiviert",
+		"all": "Alle",
+		"allSources": "Alle Quellen",
+		"allTime": "Gesamte Zeit",
+		"today": "Heute",
+		"thisWeek": "Diese Woche",
+		"thisMonth": "Diesen Monat",
+		"last3Months": "Letzte 3 Monate"
 	},
 
 	"banner": {

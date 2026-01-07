@@ -49,7 +49,12 @@ class StringsIt extends Strings with BaseTranslations<AppLocale, Strings> {
 	@override late final _StringsNotificationsIt notifications = _StringsNotificationsIt._(_root);
 	@override late final _StringsA11yIt a11y = _StringsA11yIt._(_root);
 	@override late final _StringsNavigationIt navigation = _StringsNavigationIt._(_root);
+	@override late final _StringsActionsIt actions = _StringsActionsIt._(_root);
+	@override late final _StringsCompressionIt compression = _StringsCompressionIt._(_root);
+	@override late final _StringsTodayIt today = _StringsTodayIt._(_root);
+	@override late final _StringsTimeIt time = _StringsTimeIt._(_root);
 	@override late final _StringsSortIt sort = _StringsSortIt._(_root);
+	@override late final _StringsFilterIt filter = _StringsFilterIt._(_root);
 	@override late final _StringsBannerIt banner = _StringsBannerIt._(_root);
 	@override late final _StringsImportIt import = _StringsImportIt._(_root);
 	@override late final _StringsWebSettingsIt webSettings = _StringsWebSettingsIt._(_root);
@@ -217,6 +222,85 @@ class _StringsNavigationIt extends StringsNavigationEn {
 	@override String get all => 'Tutto';
 	@override String get flashback => 'Ripasso';
 	@override String get discover => 'Scopri';
+	@override String get settings => 'Impostazioni';
+}
+
+// Path: actions
+class _StringsActionsIt extends StringsActionsEn {
+	_StringsActionsIt._(StringsIt root) : this._root = root, super.internal(root);
+
+	final StringsIt _root; // ignore: unused_field
+
+	// Translations
+	@override String get import => 'Importa';
+	@override String get close => 'Chiudi';
+	@override String get copyToClipboard => 'Copia negli appunti';
+	@override String get copied => 'Copiato!';
+}
+
+// Path: compression
+class _StringsCompressionIt extends StringsCompressionEn {
+	_StringsCompressionIt._(StringsIt root) : this._root = root, super.internal(root);
+
+	final StringsIt _root; // ignore: unused_field
+
+	// Translations
+	@override String get dialogTitle => 'Genera prompt compresso';
+	@override String get dialogDescription => 'Genera un prompt compresso per trasferire il contesto della conversazione a un\'altra IA';
+	@override String get level => 'Livello di compressione';
+	@override String get levelMinimal => 'Minimo';
+	@override String get levelBalanced => 'Bilanciato';
+	@override String get levelAggressive => 'Aggressivo';
+	@override String get format => 'Formato';
+	@override String get preview => 'Anteprima';
+	@override String get originalTokens => 'Token originali';
+	@override String get compressedTokens => 'Compresso';
+	@override String get compressionRatio => 'Rapporto di compressione';
+	@override String get reductionRate => 'Riduzione';
+	@override String characterCount({required Object count}) => '${count} caratteri';
+}
+
+// Path: today
+class _StringsTodayIt extends StringsTodayEn {
+	_StringsTodayIt._(StringsIt root) : this._root = root, super.internal(root);
+
+	final StringsIt _root; // ignore: unused_field
+
+	// Translations
+	@override String get greetingMorning => 'Buongiorno';
+	@override String get greetingAfternoon => 'Buon pomeriggio';
+	@override String get greetingEvening => 'Buonasera';
+	@override String get totalMemos => 'Note totali';
+	@override String get todaysMemos => 'Note di oggi';
+	@override String get pinned => 'Fissato';
+	@override String get flashbackTitle => 'Ripasso di oggi';
+	@override String flashbackSubtitle({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('it'))(count,
+		one: '${count} scheda di ripasso in attesa',
+		other: '${count} schede di ripasso in attesa',
+	);
+	@override String get recentActivity => 'Attività recente';
+}
+
+// Path: time
+class _StringsTimeIt extends StringsTimeEn {
+	_StringsTimeIt._(StringsIt root) : this._root = root, super.internal(root);
+
+	final StringsIt _root; // ignore: unused_field
+
+	// Translations
+	@override String get justNow => 'Adesso';
+	@override String minutesAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('it'))(count,
+		one: '${count} minuto fa',
+		other: '${count} minuti fa',
+	);
+	@override String hoursAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('it'))(count,
+		one: '${count} ora fa',
+		other: '${count} ore fa',
+	);
+	@override String daysAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('it'))(count,
+		one: '${count} giorno fa',
+		other: '${count} giorni fa',
+	);
 }
 
 // Path: sort
@@ -234,6 +318,24 @@ class _StringsSortIt extends StringsSortEn {
 	@override String get messageCountAsc => 'Messaggi (Meno)';
 	@override String get titleAsc => 'Titolo (A-Z)';
 	@override String get titleDesc => 'Titolo (Z-A)';
+}
+
+// Path: filter
+class _StringsFilterIt extends StringsFilterEn {
+	_StringsFilterIt._(StringsIt root) : this._root = root, super.internal(root);
+
+	final StringsIt _root; // ignore: unused_field
+
+	// Translations
+	@override String get active => 'Attivo';
+	@override String get archived => 'Archiviato';
+	@override String get all => 'Tutto';
+	@override String get allSources => 'Tutte le fonti';
+	@override String get allTime => 'Tutto il tempo';
+	@override String get today => 'Oggi';
+	@override String get thisWeek => 'Questa settimana';
+	@override String get thisMonth => 'Questo mese';
+	@override String get last3Months => 'Ultimi 3 mesi';
 }
 
 // Path: banner
@@ -558,6 +660,37 @@ extension on StringsIt {
 			'navigation.all' => 'Tutto',
 			'navigation.flashback' => 'Ripasso',
 			'navigation.discover' => 'Scopri',
+			'navigation.settings' => 'Impostazioni',
+			'actions.import' => 'Importa',
+			'actions.close' => 'Chiudi',
+			'actions.copyToClipboard' => 'Copia negli appunti',
+			'actions.copied' => 'Copiato!',
+			'compression.dialogTitle' => 'Genera prompt compresso',
+			'compression.dialogDescription' => 'Genera un prompt compresso per trasferire il contesto della conversazione a un\'altra IA',
+			'compression.level' => 'Livello di compressione',
+			'compression.levelMinimal' => 'Minimo',
+			'compression.levelBalanced' => 'Bilanciato',
+			'compression.levelAggressive' => 'Aggressivo',
+			'compression.format' => 'Formato',
+			'compression.preview' => 'Anteprima',
+			'compression.originalTokens' => 'Token originali',
+			'compression.compressedTokens' => 'Compresso',
+			'compression.compressionRatio' => 'Rapporto di compressione',
+			'compression.reductionRate' => 'Riduzione',
+			'compression.characterCount' => ({required Object count}) => '${count} caratteri',
+			'today.greetingMorning' => 'Buongiorno',
+			'today.greetingAfternoon' => 'Buon pomeriggio',
+			'today.greetingEvening' => 'Buonasera',
+			'today.totalMemos' => 'Note totali',
+			'today.todaysMemos' => 'Note di oggi',
+			'today.pinned' => 'Fissato',
+			'today.flashbackTitle' => 'Ripasso di oggi',
+			'today.flashbackSubtitle' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('it'))(count, one: '${count} scheda di ripasso in attesa', other: '${count} schede di ripasso in attesa', ), 
+			'today.recentActivity' => 'Attività recente',
+			'time.justNow' => 'Adesso',
+			'time.minutesAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('it'))(count, one: '${count} minuto fa', other: '${count} minuti fa', ), 
+			'time.hoursAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('it'))(count, one: '${count} ora fa', other: '${count} ore fa', ), 
+			'time.daysAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('it'))(count, one: '${count} giorno fa', other: '${count} giorni fa', ), 
 			'sort.updatedDesc' => 'Aggiornato (Più recente)',
 			'sort.updatedAsc' => 'Aggiornato (Più vecchio)',
 			'sort.createdDesc' => 'Creato (Più recente)',
@@ -566,6 +699,15 @@ extension on StringsIt {
 			'sort.messageCountAsc' => 'Messaggi (Meno)',
 			'sort.titleAsc' => 'Titolo (A-Z)',
 			'sort.titleDesc' => 'Titolo (Z-A)',
+			'filter.active' => 'Attivo',
+			'filter.archived' => 'Archiviato',
+			'filter.all' => 'Tutto',
+			'filter.allSources' => 'Tutte le fonti',
+			'filter.allTime' => 'Tutto il tempo',
+			'filter.today' => 'Oggi',
+			'filter.thisWeek' => 'Questa settimana',
+			'filter.thisMonth' => 'Questo mese',
+			'filter.last3Months' => 'Ultimi 3 mesi',
 			'banner.todayFlashback' => '🎯 Ripasso di oggi',
 			'banner.itemsRemaining' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('it'))(count, one: '${count} elemento', other: '${count} elementi', ), 
 			'import.title' => 'Importa file',

@@ -1,0 +1,7 @@
+include: ../../analysis_options.yaml
+
+linter:
+  rules:
+    # Riverpod Notifier pattern uses methods to update state, not setters
+    # This is the standard pattern for flutter_riverpod
+    use_setters_to_change_properties: false

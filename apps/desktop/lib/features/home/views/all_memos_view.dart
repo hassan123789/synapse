@@ -254,13 +254,13 @@ class _AllMemosViewState extends ConsumerState<AllMemosView> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: const [
-                      _SortDropdown(),
+                      SortDropdown(),
                       SizedBox(width: 16),
-                      _SourceFilterDropdown(),
+                      SourceFilterDropdown(),
                       SizedBox(width: 16),
-                      _DateRangeFilterDropdown(),
+                      DateRangeFilterDropdown(),
                       SizedBox(width: 16),
-                      _FilterDropdown(),
+                      FilterDropdown(),
                     ],
                   ),
                 ),
@@ -311,7 +311,7 @@ class _AllMemosViewState extends ConsumerState<AllMemosView> {
                           cacheExtent: 500,
                           slivers: [
                             SliverToBoxAdapter(
-                              child: _SectionHeader(
+                              child: SectionHeader(
                                 icon: Icons.archive,
                                 title: 'Archived',
                                 count: memos.length,
@@ -359,7 +359,7 @@ class _AllMemosViewState extends ConsumerState<AllMemosView> {
                           // Pinned section
                           if (pinnedMemos.isNotEmpty) ...[
                             SliverToBoxAdapter(
-                              child: _SectionHeader(
+                              child: SectionHeader(
                                 icon: Icons.push_pin,
                                 title: 'Pinned',
                                 count: pinnedMemos.length,
@@ -383,7 +383,7 @@ class _AllMemosViewState extends ConsumerState<AllMemosView> {
                           // Recent section
                           if (recentMemos.isNotEmpty) ...[
                             SliverToBoxAdapter(
-                              child: _SectionHeader(
+                              child: SectionHeader(
                                 icon: Icons.access_time,
                                 title: 'Recent',
                                 count: recentMemos.length,
@@ -472,58 +472,6 @@ class _WatcherStatusBadge extends StatelessWidget {
   }
 }
 
-class _SectionHeader extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final int count;
-
-  const _SectionHeader({
-    required this.icon,
-    required this.title,
-    required this.count,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      header: true,
-      label: '$title: $count件',
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Row(
-          children: [
-            ExcludeSemantics(
-              child: Icon(icon, size: 18, color: Theme.of(context).hintColor),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: Theme.of(context).hintColor,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(width: 8),
-            ExcludeSemantics(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '$count',
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _RefreshButton extends ConsumerStatefulWidget {
   @override
   ConsumerState<_RefreshButton> createState() => _RefreshButtonState();
@@ -598,294 +546,6 @@ class _RefreshButtonState extends ConsumerState<_RefreshButton> {
                 )
               : const Icon(Icons.refresh, size: 20),
         ),
-      ),
-    );
-  }
-}
-
-class _SortDropdown extends ConsumerWidget {
-  const _SortDropdown();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentSort = ref.watch(sortOptionProvider);
-
-    return Semantics(
-      label: '並べ替え: ${currentSort.label}',
-      hint: 'タップして並べ替え順を変更',
-      child: Row(
-        children: [
-          ExcludeSemantics(
-            child: Icon(
-              Icons.sort,
-              size: 18,
-              color: Theme.of(context).hintColor,
-            ),
-          ),
-          const SizedBox(width: 8),
-          ExcludeSemantics(
-            child: Text(
-              '並べ替え:',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).hintColor,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          DropdownButton<MemoSortOption>(
-            value: currentSort,
-            underline: const SizedBox.shrink(),
-            isDense: true,
-            borderRadius: BorderRadius.circular(8),
-            items: MemoSortOption.values.map((option) {
-              return DropdownMenuItem(
-                value: option,
-                child: Text(
-                  option.label,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              );
-            }).toList(),
-            onChanged: (value) {
-              if (value != null) {
-                _logger.debug(
-                  'Sort option changed',
-                  data: {'option': value.name},
-                );
-                ref.read(sortOptionProvider.notifier).set(value);
-              }
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FilterDropdown extends ConsumerWidget {
-  const _FilterDropdown();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentFilter = ref.watch(filterOptionProvider);
-
-    return Semantics(
-      label: '表示フィルター: ${currentFilter.label}',
-      hint: 'タップして表示するメモの種類を変更',
-      child: Row(
-        children: [
-          ExcludeSemantics(
-            child: Icon(
-              Icons.filter_list,
-              size: 18,
-              color: Theme.of(context).hintColor,
-            ),
-          ),
-          const SizedBox(width: 8),
-          ExcludeSemantics(
-            child: Text(
-              '表示:',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).hintColor,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          DropdownButton<MemoFilterOption>(
-            value: currentFilter,
-            underline: const SizedBox.shrink(),
-            isDense: true,
-            borderRadius: BorderRadius.circular(8),
-            items: MemoFilterOption.values.map((option) {
-              return DropdownMenuItem(
-                value: option,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ExcludeSemantics(
-                      child: Icon(
-                        _getFilterIcon(option),
-                        size: 16,
-                        color: Theme.of(context).hintColor,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      option.label,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-            onChanged: (value) {
-              if (value != null) {
-                _logger.debug(
-                  'Filter option changed',
-                  data: {'option': value.name},
-                );
-                ref.read(filterOptionProvider.notifier).set(value);
-              }
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  IconData _getFilterIcon(MemoFilterOption option) {
-    return switch (option) {
-      MemoFilterOption.active => Icons.inbox,
-      MemoFilterOption.archived => Icons.archive,
-      MemoFilterOption.all => Icons.all_inbox,
-    };
-  }
-}
-
-class _SourceFilterDropdown extends ConsumerWidget {
-  const _SourceFilterDropdown();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentFilter = ref.watch(sourceFilterProvider);
-
-    return Semantics(
-      label: 'ソースフィルター: ${currentFilter.label}',
-      hint: 'タップしてソース別に絞り込み',
-      child: Row(
-        children: [
-          ExcludeSemantics(
-            child: Icon(
-              Icons.source,
-              size: 18,
-              color: Theme.of(context).hintColor,
-            ),
-          ),
-          const SizedBox(width: 8),
-          ExcludeSemantics(
-            child: Text(
-              'ソース:',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).hintColor,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          DropdownButton<SourceFilterOption>(
-            value: currentFilter,
-            underline: const SizedBox.shrink(),
-            isDense: true,
-            borderRadius: BorderRadius.circular(8),
-            items: SourceFilterOption.values.map((option) {
-              return DropdownMenuItem(
-                value: option,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ExcludeSemantics(
-                      child: Icon(
-                        _getSourceIcon(option),
-                        size: 16,
-                        color: _getSourceColor(option),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      option.label,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-            onChanged: (value) {
-              if (value != null) {
-                _logger.debug(
-                  'Source filter changed',
-                  data: {'option': value.name},
-                );
-                ref.read(sourceFilterProvider.notifier).set(value);
-              }
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  IconData _getSourceIcon(SourceFilterOption option) {
-    return switch (option) {
-      SourceFilterOption.all => Icons.all_inclusive,
-      SourceFilterOption.copilot => Icons.assistant,
-      SourceFilterOption.claudeDesktop => Icons.chat_bubble_outline,
-      SourceFilterOption.chatgpt => Icons.smart_toy,
-    };
-  }
-
-  Color _getSourceColor(SourceFilterOption option) {
-    return switch (option) {
-      SourceFilterOption.all => Colors.grey,
-      SourceFilterOption.copilot => Colors.blue,
-      SourceFilterOption.claudeDesktop => Colors.orange,
-      SourceFilterOption.chatgpt => Colors.teal,
-    };
-  }
-}
-
-class _DateRangeFilterDropdown extends ConsumerWidget {
-  const _DateRangeFilterDropdown();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentFilter = ref.watch(dateRangeFilterProvider);
-
-    return Semantics(
-      label: '期間フィルター: ${currentFilter.label}',
-      hint: 'タップして期間で絞り込み',
-      child: Row(
-        children: [
-          ExcludeSemantics(
-            child: Icon(
-              Icons.calendar_today,
-              size: 18,
-              color: Theme.of(context).hintColor,
-            ),
-          ),
-          const SizedBox(width: 8),
-          ExcludeSemantics(
-            child: Text(
-              '期間:',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).hintColor,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          DropdownButton<DateRangeFilterOption>(
-            value: currentFilter,
-            underline: const SizedBox.shrink(),
-            isDense: true,
-            borderRadius: BorderRadius.circular(8),
-            items: DateRangeFilterOption.values.map((option) {
-              return DropdownMenuItem(
-                value: option,
-                child: Text(
-                  option.label,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              );
-            }).toList(),
-            onChanged: (value) {
-              if (value != null) {
-                _logger.debug(
-                  'Date range filter changed',
-                  data: {'option': value.name},
-                );
-                ref.read(dateRangeFilterProvider.notifier).set(value);
-              }
-            },
-          ),
-        ],
       ),
     );
   }

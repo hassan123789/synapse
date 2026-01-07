@@ -136,7 +136,62 @@
 		"today": "Today",
 		"all": "All",
 		"flashback": "Flashback",
-		"discover": "Discover"
+		"discover": "Discover",
+		"settings": "Settings"
+	},
+
+	"actions": {
+		"import": "Import",
+		"close": "Close",
+		"copyToClipboard": "Copy to Clipboard",
+		"copied": "Copied!"
+	},
+
+	"compression": {
+		"dialogTitle": "Generate Compressed Prompt",
+		"dialogDescription": "Generate a compressed prompt to hand off conversation context to another AI",
+		"level": "Compression Level",
+		"levelMinimal": "Minimal",
+		"levelBalanced": "Balanced",
+		"levelAggressive": "Aggressive",
+		"format": "Format",
+		"preview": "Preview",
+		"originalTokens": "Original Tokens",
+		"compressedTokens": "Compressed",
+		"compressionRatio": "Compression Ratio",
+		"reductionRate": "Reduction",
+		"characterCount(count)": "$count characters"
+	},
+
+	"today": {
+		"greetingMorning": "Good morning",
+		"greetingAfternoon": "Good afternoon",
+		"greetingEvening": "Good evening",
+		"totalMemos": "Total Memos",
+		"todaysMemos": "Today's Memos",
+		"pinned": "Pinned",
+		"flashbackTitle": "Today's Flashback",
+		"flashbackSubtitle(count)": {
+			"one": "$count review card waiting",
+			"other": "$count review cards waiting"
+		},
+		"recentActivity": "Recent Activity"
+	},
+
+	"time": {
+		"justNow": "Just now",
+		"minutesAgo(count)": {
+			"one": "$count minute ago",
+			"other": "$count minutes ago"
+		},
+		"hoursAgo(count)": {
+			"one": "$count hour ago",
+			"other": "$count hours ago"
+		},
+		"daysAgo(count)": {
+			"one": "$count day ago",
+			"other": "$count days ago"
+		}
 	},
 
 	"sort": {
@@ -148,6 +203,18 @@
 		"messageCountAsc": "Messages (Least)",
 		"titleAsc": "Title (A-Z)",
 		"titleDesc": "Title (Z-A)"
+	},
+
+	"filter": {
+		"active": "Active",
+		"archived": "Archived",
+		"all": "All",
+		"allSources": "All Sources",
+		"allTime": "All Time",
+		"today": "Today",
+		"thisWeek": "This Week",
+		"thisMonth": "This Month",
+		"last3Months": "Last 3 Months"
 	},
 
 	"banner": {

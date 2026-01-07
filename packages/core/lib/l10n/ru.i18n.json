@@ -140,7 +140,70 @@
 		"today": "Сегодня",
 		"all": "Все",
 		"flashback": "Повторение",
-		"discover": "Открыть"
+		"discover": "Открыть",
+		"settings": "Настройки"
+	},
+
+	"actions": {
+		"import": "Импорт",
+		"close": "Закрыть",
+		"copyToClipboard": "Копировать в буфер обмена",
+		"copied": "Скопировано!"
+	},
+
+	"compression": {
+		"dialogTitle": "Создать сжатый промпт",
+		"dialogDescription": "Создайте сжатый промпт для передачи контекста разговора другому ИИ",
+		"level": "Уровень сжатия",
+		"levelMinimal": "Минимальный",
+		"levelBalanced": "Сбалансированный",
+		"levelAggressive": "Агрессивный",
+		"format": "Формат",
+		"preview": "Предпросмотр",
+		"originalTokens": "Исходные токены",
+		"compressedTokens": "Сжато",
+		"compressionRatio": "Коэффициент сжатия",
+		"reductionRate": "Сокращение",
+		"characterCount(count)": "$count символов"
+	},
+
+	"today": {
+		"greetingMorning": "Доброе утро",
+		"greetingAfternoon": "Добрый день",
+		"greetingEvening": "Добрый вечер",
+		"totalMemos": "Всего заметок",
+		"todaysMemos": "Заметки за сегодня",
+		"pinned": "Закреплено",
+		"flashbackTitle": "Повторение на сегодня",
+		"flashbackSubtitle(count)": {
+			"one": "$count карточка для повторения ожидает",
+			"few": "$count карточки для повторения ожидают",
+			"many": "$count карточек для повторения ожидают",
+			"other": "$count карточек для повторения ожидают"
+		},
+		"recentActivity": "Недавняя активность"
+	},
+
+	"time": {
+		"justNow": "Только что",
+		"minutesAgo(count)": {
+			"one": "$count минуту назад",
+			"few": "$count минуты назад",
+			"many": "$count минут назад",
+			"other": "$count минут назад"
+		},
+		"hoursAgo(count)": {
+			"one": "$count час назад",
+			"few": "$count часа назад",
+			"many": "$count часов назад",
+			"other": "$count часов назад"
+		},
+		"daysAgo(count)": {
+			"one": "$count день назад",
+			"few": "$count дня назад",
+			"many": "$count дней назад",
+			"other": "$count дней назад"
+		}
 	},
 
 	"sort": {
@@ -152,6 +215,18 @@
 		"messageCountAsc": "Сообщения (Меньше)",
 		"titleAsc": "Заголовок (А-Я)",
 		"titleDesc": "Заголовок (Я-А)"
+	},
+
+	"filter": {
+		"active": "Активные",
+		"archived": "Архивные",
+		"all": "Все",
+		"allSources": "Все источники",
+		"allTime": "Всё время",
+		"today": "Сегодня",
+		"thisWeek": "На этой неделе",
+		"thisMonth": "В этом месяце",
+		"last3Months": "Последние 3 месяца"
 	},
 
 	"banner": {

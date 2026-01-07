@@ -49,7 +49,12 @@ class StringsAr extends Strings with BaseTranslations<AppLocale, Strings> {
 	@override late final _StringsNotificationsAr notifications = _StringsNotificationsAr._(_root);
 	@override late final _StringsA11yAr a11y = _StringsA11yAr._(_root);
 	@override late final _StringsNavigationAr navigation = _StringsNavigationAr._(_root);
+	@override late final _StringsActionsAr actions = _StringsActionsAr._(_root);
+	@override late final _StringsCompressionAr compression = _StringsCompressionAr._(_root);
+	@override late final _StringsTodayAr today = _StringsTodayAr._(_root);
+	@override late final _StringsTimeAr time = _StringsTimeAr._(_root);
 	@override late final _StringsSortAr sort = _StringsSortAr._(_root);
+	@override late final _StringsFilterAr filter = _StringsFilterAr._(_root);
 	@override late final _StringsBannerAr banner = _StringsBannerAr._(_root);
 	@override late final _StringsImportAr import = _StringsImportAr._(_root);
 	@override late final _StringsWebSettingsAr webSettings = _StringsWebSettingsAr._(_root);
@@ -221,6 +226,101 @@ class _StringsNavigationAr extends StringsNavigationEn {
 	@override String get all => 'الكل';
 	@override String get flashback => 'مراجعة';
 	@override String get discover => 'اكتشف';
+	@override String get settings => 'الإعدادات';
+}
+
+// Path: actions
+class _StringsActionsAr extends StringsActionsEn {
+	_StringsActionsAr._(StringsAr root) : this._root = root, super.internal(root);
+
+	final StringsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get import => 'استيراد';
+	@override String get close => 'إغلاق';
+	@override String get copyToClipboard => 'نسخ إلى الحافظة';
+	@override String get copied => 'تم النسخ!';
+}
+
+// Path: compression
+class _StringsCompressionAr extends StringsCompressionEn {
+	_StringsCompressionAr._(StringsAr root) : this._root = root, super.internal(root);
+
+	final StringsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get dialogTitle => 'إنشاء موجه مضغوط';
+	@override String get dialogDescription => 'إنشاء موجه مضغوط لنقل سياق المحادثة إلى ذكاء اصطناعي آخر';
+	@override String get level => 'مستوى الضغط';
+	@override String get levelMinimal => 'أدنى';
+	@override String get levelBalanced => 'متوازن';
+	@override String get levelAggressive => 'مكثف';
+	@override String get format => 'التنسيق';
+	@override String get preview => 'معاينة';
+	@override String get originalTokens => 'الرموز الأصلية';
+	@override String get compressedTokens => 'مضغوط';
+	@override String get compressionRatio => 'نسبة الضغط';
+	@override String get reductionRate => 'نسبة التخفيض';
+	@override String characterCount({required Object count}) => '${count} حرف';
+}
+
+// Path: today
+class _StringsTodayAr extends StringsTodayEn {
+	_StringsTodayAr._(StringsAr root) : this._root = root, super.internal(root);
+
+	final StringsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get greetingMorning => 'صباح الخير';
+	@override String get greetingAfternoon => 'مساء الخير';
+	@override String get greetingEvening => 'مساء الخير';
+	@override String get totalMemos => 'إجمالي المذكرات';
+	@override String get todaysMemos => 'مذكرات اليوم';
+	@override String get pinned => 'مثبت';
+	@override String get flashbackTitle => 'مراجعة اليوم';
+	@override String flashbackSubtitle({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count,
+		zero: 'لا توجد بطاقات مراجعة',
+		one: 'بطاقة مراجعة واحدة في الانتظار',
+		two: 'بطاقتا مراجعة في الانتظار',
+		few: '${count} بطاقات مراجعة في الانتظار',
+		many: '${count} بطاقة مراجعة في الانتظار',
+		other: '${count} بطاقة مراجعة في الانتظار',
+	);
+	@override String get recentActivity => 'النشاط الأخير';
+}
+
+// Path: time
+class _StringsTimeAr extends StringsTimeEn {
+	_StringsTimeAr._(StringsAr root) : this._root = root, super.internal(root);
+
+	final StringsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get justNow => 'الآن';
+	@override String minutesAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count,
+		zero: 'الآن',
+		one: 'منذ دقيقة',
+		two: 'منذ دقيقتين',
+		few: 'منذ ${count} دقائق',
+		many: 'منذ ${count} دقيقة',
+		other: 'منذ ${count} دقيقة',
+	);
+	@override String hoursAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count,
+		zero: 'الآن',
+		one: 'منذ ساعة',
+		two: 'منذ ساعتين',
+		few: 'منذ ${count} ساعات',
+		many: 'منذ ${count} ساعة',
+		other: 'منذ ${count} ساعة',
+	);
+	@override String daysAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count,
+		zero: 'اليوم',
+		one: 'منذ يوم',
+		two: 'منذ يومين',
+		few: 'منذ ${count} أيام',
+		many: 'منذ ${count} يوم',
+		other: 'منذ ${count} يوم',
+	);
 }
 
 // Path: sort
@@ -238,6 +338,24 @@ class _StringsSortAr extends StringsSortEn {
 	@override String get messageCountAsc => 'الرسائل (الأقل)';
 	@override String get titleAsc => 'العنوان (أ-ي)';
 	@override String get titleDesc => 'العنوان (ي-أ)';
+}
+
+// Path: filter
+class _StringsFilterAr extends StringsFilterEn {
+	_StringsFilterAr._(StringsAr root) : this._root = root, super.internal(root);
+
+	final StringsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get active => 'نشط';
+	@override String get archived => 'مؤرشف';
+	@override String get all => 'الكل';
+	@override String get allSources => 'جميع المصادر';
+	@override String get allTime => 'كل الأوقات';
+	@override String get today => 'اليوم';
+	@override String get thisWeek => 'هذا الأسبوع';
+	@override String get thisMonth => 'هذا الشهر';
+	@override String get last3Months => 'آخر 3 أشهر';
 }
 
 // Path: banner
@@ -610,6 +728,37 @@ extension on StringsAr {
 			'navigation.all' => 'الكل',
 			'navigation.flashback' => 'مراجعة',
 			'navigation.discover' => 'اكتشف',
+			'navigation.settings' => 'الإعدادات',
+			'actions.import' => 'استيراد',
+			'actions.close' => 'إغلاق',
+			'actions.copyToClipboard' => 'نسخ إلى الحافظة',
+			'actions.copied' => 'تم النسخ!',
+			'compression.dialogTitle' => 'إنشاء موجه مضغوط',
+			'compression.dialogDescription' => 'إنشاء موجه مضغوط لنقل سياق المحادثة إلى ذكاء اصطناعي آخر',
+			'compression.level' => 'مستوى الضغط',
+			'compression.levelMinimal' => 'أدنى',
+			'compression.levelBalanced' => 'متوازن',
+			'compression.levelAggressive' => 'مكثف',
+			'compression.format' => 'التنسيق',
+			'compression.preview' => 'معاينة',
+			'compression.originalTokens' => 'الرموز الأصلية',
+			'compression.compressedTokens' => 'مضغوط',
+			'compression.compressionRatio' => 'نسبة الضغط',
+			'compression.reductionRate' => 'نسبة التخفيض',
+			'compression.characterCount' => ({required Object count}) => '${count} حرف',
+			'today.greetingMorning' => 'صباح الخير',
+			'today.greetingAfternoon' => 'مساء الخير',
+			'today.greetingEvening' => 'مساء الخير',
+			'today.totalMemos' => 'إجمالي المذكرات',
+			'today.todaysMemos' => 'مذكرات اليوم',
+			'today.pinned' => 'مثبت',
+			'today.flashbackTitle' => 'مراجعة اليوم',
+			'today.flashbackSubtitle' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: 'لا توجد بطاقات مراجعة', one: 'بطاقة مراجعة واحدة في الانتظار', two: 'بطاقتا مراجعة في الانتظار', few: '${count} بطاقات مراجعة في الانتظار', many: '${count} بطاقة مراجعة في الانتظار', other: '${count} بطاقة مراجعة في الانتظار', ), 
+			'today.recentActivity' => 'النشاط الأخير',
+			'time.justNow' => 'الآن',
+			'time.minutesAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: 'الآن', one: 'منذ دقيقة', two: 'منذ دقيقتين', few: 'منذ ${count} دقائق', many: 'منذ ${count} دقيقة', other: 'منذ ${count} دقيقة', ), 
+			'time.hoursAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: 'الآن', one: 'منذ ساعة', two: 'منذ ساعتين', few: 'منذ ${count} ساعات', many: 'منذ ${count} ساعة', other: 'منذ ${count} ساعة', ), 
+			'time.daysAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: 'اليوم', one: 'منذ يوم', two: 'منذ يومين', few: 'منذ ${count} أيام', many: 'منذ ${count} يوم', other: 'منذ ${count} يوم', ), 
 			'sort.updatedDesc' => 'التحديث (الأحدث)',
 			'sort.updatedAsc' => 'التحديث (الأقدم)',
 			'sort.createdDesc' => 'الإنشاء (الأحدث)',
@@ -618,6 +767,15 @@ extension on StringsAr {
 			'sort.messageCountAsc' => 'الرسائل (الأقل)',
 			'sort.titleAsc' => 'العنوان (أ-ي)',
 			'sort.titleDesc' => 'العنوان (ي-أ)',
+			'filter.active' => 'نشط',
+			'filter.archived' => 'مؤرشف',
+			'filter.all' => 'الكل',
+			'filter.allSources' => 'جميع المصادر',
+			'filter.allTime' => 'كل الأوقات',
+			'filter.today' => 'اليوم',
+			'filter.thisWeek' => 'هذا الأسبوع',
+			'filter.thisMonth' => 'هذا الشهر',
+			'filter.last3Months' => 'آخر 3 أشهر',
 			'banner.todayFlashback' => '🎯 مراجعة اليوم',
 			'banner.itemsRemaining' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(count, zero: 'لا توجد عناصر', one: 'عنصر واحد', two: 'عنصران', few: '${count} عناصر', many: '${count} عنصر', other: '${count} عنصر', ), 
 			'import.title' => 'استيراد الملفات',

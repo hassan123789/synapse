@@ -9,10 +9,25 @@
 /// - WCAG 2.2: AA 4.5:1 / AAA 7:1 コントラスト
 library;
 
+// Providers - Shared state management
+export 'src/providers/ai_providers.dart';
+export 'src/providers/command_actions_builder.dart';
+export 'src/providers/compression_providers.dart';
+export 'src/providers/home_providers.dart';
+export 'src/providers/import_providers.dart';
+export 'src/providers/memo_providers.dart';
+export 'src/providers/settings_providers.dart';
 // Theme
 export 'src/theme/synapse_theme.dart';
 // Design Tokens
 export 'src/theme/tokens/tokens.dart';
+// Views - Shared
+export 'src/views/discover_view.dart';
+export 'src/views/flashback_view.dart';
+export 'src/views/shared_all_memos_view.dart';
+export 'src/views/shared_home_screen.dart';
+export 'src/views/shared_memo_detail_screen.dart';
+export 'src/views/shared_today_screen.dart';
 // Widgets - Core
 export 'src/widgets/animated_pressable.dart';
 // Widgets - Animations
@@ -29,6 +44,11 @@ export 'src/widgets/flashback_card_swiper.dart';
 export 'src/widgets/glass_container.dart';
 export 'src/widgets/home_navigation_shell.dart';
 export 'src/widgets/memo_card.dart';
+// Widgets - Memo Detail (shared detail UI)
+export 'src/widgets/memo_detail/memo_detail_widgets.dart';
+// Widgets - Memo Filters (shared filter UI)
+export 'src/widgets/memo_filters/memo_filters.dart';
+export 'src/widgets/prompt_compression_dialog.dart';
 export 'src/widgets/search_bar.dart';
 export 'src/widgets/skeleton_loader.dart';
 export 'src/widgets/synapse_button.dart';

@@ -1,15 +1,19 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:synapse_core/synapse_core.dart';
+import 'package:synapse_ui/synapse_ui.dart'
+    hide
+        flashbackSessionProvider,
+        FlashbackSessionNotifier,
+        autoSyncEnabledProvider;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/database/database.dart';
-import '../../providers/ai_providers.dart';
-import '../../providers/import_providers.dart';
 import '../../providers/memo_providers.dart';
-import '../../providers/settings_providers.dart';
 import '../../providers/sync_providers.dart';
 import '../../services/auto_start_service.dart';
 import '../../services/google_auth_service.dart';
@@ -854,9 +858,9 @@ class _ClaudeDesktopImportSectionState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final importResult = ref.watch(claudeDesktopImportProvider);
-    final claudeMemoCount = ref.watch(claudeDesktopMemoCountProvider);
-    final progress = ref.watch(importProgressProvider);
+    final importResult = ref.watch(claudeImportNotifierProvider);
+    final claudeMemoCount = ref.watch(claudeMemoCountProvider);
+    final progress = ref.watch(claudeImportProgressProvider);
 
     return Card(
       child: Column(
@@ -1011,7 +1015,7 @@ class _ClaudeDesktopImportSectionState
         subtitle: parts.isNotEmpty ? Text(parts.join(' / ')) : null,
         trailing: TextButton(
           onPressed: () {
-            ref.read(claudeDesktopImportProvider.notifier).reset();
+            ref.invalidate(claudeImportNotifierProvider);
           },
           child: const Text('閉じる'),
         ),
@@ -1023,7 +1027,7 @@ class _ClaudeDesktopImportSectionState
         subtitle: Text(result.error ?? '不明なエラー'),
         trailing: TextButton(
           onPressed: () {
-            ref.read(claudeDesktopImportProvider.notifier).reset();
+            ref.invalidate(claudeImportNotifierProvider);
           },
           child: const Text('閉じる'),
         ),
@@ -1058,9 +1062,13 @@ class _ClaudeDesktopImportSectionState
 
       setState(() => _isImporting = true);
 
+      // ファイル内容を読み込み
+      final file = File(filePath);
+      final content = await file.readAsString();
+
       final importResult = await ref
-          .read(claudeDesktopImportProvider.notifier)
-          .importFromFile(filePath);
+          .read(claudeImportNotifierProvider.notifier)
+          .importFromContent(content);
 
       if (mounted) {
         setState(() => _isImporting = false);
@@ -1109,7 +1117,7 @@ class _ChatGPTImportSectionState extends ConsumerState<_ChatGPTImportSection> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final importResult = ref.watch(chatGPTImportProvider);
+    final importResult = ref.watch(chatGPTImportNotifierProvider);
     final chatGPTMemoCount = ref.watch(chatGPTMemoCountProvider);
     final progress = ref.watch(chatGPTImportProgressProvider);
 
@@ -1260,7 +1268,7 @@ class _ChatGPTImportSectionState extends ConsumerState<_ChatGPTImportSection> {
         subtitle: parts.isNotEmpty ? Text(parts.join(' / ')) : null,
         trailing: TextButton(
           onPressed: () {
-            ref.read(chatGPTImportProvider.notifier).reset();
+            ref.invalidate(chatGPTImportNotifierProvider);
           },
           child: const Text('閉じる'),
         ),
@@ -1272,7 +1280,7 @@ class _ChatGPTImportSectionState extends ConsumerState<_ChatGPTImportSection> {
         subtitle: Text(result.error ?? '不明なエラー'),
         trailing: TextButton(
           onPressed: () {
-            ref.read(chatGPTImportProvider.notifier).reset();
+            ref.invalidate(chatGPTImportNotifierProvider);
           },
           child: const Text('閉じる'),
         ),
@@ -1307,9 +1315,13 @@ class _ChatGPTImportSectionState extends ConsumerState<_ChatGPTImportSection> {
 
       setState(() => _isImporting = true);
 
+      // ファイル内容を読み込み
+      final file = File(filePath);
+      final content = await file.readAsString();
+
       final importResult = await ref
-          .read(chatGPTImportProvider.notifier)
-          .importFromFile(filePath);
+          .read(chatGPTImportNotifierProvider.notifier)
+          .importFromContent(content);
 
       if (mounted) {
         setState(() => _isImporting = false);
@@ -1764,7 +1776,9 @@ class _AISummarizationSectionState
             value: aiConfig.autoSummarize,
             onChanged: aiConfig.hasApiKey
                 ? (value) {
-                    ref.read(aiConfigProvider.notifier).setAutoSummarize(value);
+                    ref
+                        .read(aiConfigProvider.notifier)
+                        .setAutoSummarize(enabled: value);
                   }
                 : null,
           ),

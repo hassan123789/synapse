@@ -136,7 +136,62 @@
 		"today": "今日",
 		"all": "すべて",
 		"flashback": "フラッシュバック",
-		"discover": "発見"
+		"discover": "発見",
+		"settings": "設定"
+	},
+
+	"actions": {
+		"import": "インポート",
+		"close": "閉じる",
+		"copyToClipboard": "クリップボードにコピー",
+		"copied": "コピー完了！"
+	},
+
+	"compression": {
+		"dialogTitle": "圧縮プロンプト生成",
+		"dialogDescription": "他のAIに会話コンテキストを引き継ぐための圧縮プロンプトを生成します",
+		"level": "圧縮レベル",
+		"levelMinimal": "最小",
+		"levelBalanced": "バランス",
+		"levelAggressive": "積極的",
+		"format": "形式",
+		"preview": "プレビュー",
+		"originalTokens": "元のトークン数",
+		"compressedTokens": "圧縮後",
+		"compressionRatio": "圧縮率",
+		"reductionRate": "削減率",
+		"characterCount(count)": "$count文字"
+	},
+
+	"today": {
+		"greetingMorning": "おはようございます",
+		"greetingAfternoon": "こんにちは",
+		"greetingEvening": "こんばんは",
+		"totalMemos": "総メモ数",
+		"todaysMemos": "今日のメモ",
+		"pinned": "ピン留め",
+		"flashbackTitle": "今日のフラッシュバック",
+		"flashbackSubtitle(count)": {
+			"one": "$count件の復習カードが待っています",
+			"other": "$count件の復習カードが待っています"
+		},
+		"recentActivity": "最近のアクティビティ"
+	},
+
+	"time": {
+		"justNow": "たった今",
+		"minutesAgo(count)": {
+			"one": "$count分前",
+			"other": "$count分前"
+		},
+		"hoursAgo(count)": {
+			"one": "$count時間前",
+			"other": "$count時間前"
+		},
+		"daysAgo(count)": {
+			"one": "$count日前",
+			"other": "$count日前"
+		}
 	},
 
 	"sort": {
@@ -148,6 +203,18 @@
 		"messageCountAsc": "メッセージ数（少ない順）",
 		"titleAsc": "タイトル（A-Z）",
 		"titleDesc": "タイトル（Z-A）"
+	},
+
+	"filter": {
+		"active": "アクティブ",
+		"archived": "アーカイブ",
+		"all": "すべて",
+		"allSources": "すべてのソース",
+		"allTime": "すべての期間",
+		"today": "今日",
+		"thisWeek": "今週",
+		"thisMonth": "今月",
+		"last3Months": "過去3ヶ月"
 	},
 
 	"banner": {

@@ -49,7 +49,12 @@ class StringsKo extends Strings with BaseTranslations<AppLocale, Strings> {
 	@override late final _StringsNotificationsKo notifications = _StringsNotificationsKo._(_root);
 	@override late final _StringsA11yKo a11y = _StringsA11yKo._(_root);
 	@override late final _StringsNavigationKo navigation = _StringsNavigationKo._(_root);
+	@override late final _StringsActionsKo actions = _StringsActionsKo._(_root);
+	@override late final _StringsCompressionKo compression = _StringsCompressionKo._(_root);
+	@override late final _StringsTodayKo today = _StringsTodayKo._(_root);
+	@override late final _StringsTimeKo time = _StringsTimeKo._(_root);
 	@override late final _StringsSortKo sort = _StringsSortKo._(_root);
+	@override late final _StringsFilterKo filter = _StringsFilterKo._(_root);
 	@override late final _StringsBannerKo banner = _StringsBannerKo._(_root);
 	@override late final _StringsImportKo import = _StringsImportKo._(_root);
 	@override late final _StringsWebSettingsKo webSettings = _StringsWebSettingsKo._(_root);
@@ -217,6 +222,85 @@ class _StringsNavigationKo extends StringsNavigationEn {
 	@override String get all => '전체';
 	@override String get flashback => '복습';
 	@override String get discover => '발견';
+	@override String get settings => '설정';
+}
+
+// Path: actions
+class _StringsActionsKo extends StringsActionsEn {
+	_StringsActionsKo._(StringsKo root) : this._root = root, super.internal(root);
+
+	final StringsKo _root; // ignore: unused_field
+
+	// Translations
+	@override String get import => '가져오기';
+	@override String get close => '닫기';
+	@override String get copyToClipboard => '클립보드에 복사';
+	@override String get copied => '복사됨!';
+}
+
+// Path: compression
+class _StringsCompressionKo extends StringsCompressionEn {
+	_StringsCompressionKo._(StringsKo root) : this._root = root, super.internal(root);
+
+	final StringsKo _root; // ignore: unused_field
+
+	// Translations
+	@override String get dialogTitle => '압축 프롬프트 생성';
+	@override String get dialogDescription => '다른 AI에 대화 컨텍스트를 전달하기 위한 압축 프롬프트를 생성합니다';
+	@override String get level => '압축 수준';
+	@override String get levelMinimal => '최소';
+	@override String get levelBalanced => '균형';
+	@override String get levelAggressive => '적극적';
+	@override String get format => '형식';
+	@override String get preview => '미리보기';
+	@override String get originalTokens => '원본 토큰';
+	@override String get compressedTokens => '압축됨';
+	@override String get compressionRatio => '압축률';
+	@override String get reductionRate => '감소율';
+	@override String characterCount({required Object count}) => '${count}자';
+}
+
+// Path: today
+class _StringsTodayKo extends StringsTodayEn {
+	_StringsTodayKo._(StringsKo root) : this._root = root, super.internal(root);
+
+	final StringsKo _root; // ignore: unused_field
+
+	// Translations
+	@override String get greetingMorning => '좋은 아침입니다';
+	@override String get greetingAfternoon => '안녕하세요';
+	@override String get greetingEvening => '좋은 저녁입니다';
+	@override String get totalMemos => '전체 메모';
+	@override String get todaysMemos => '오늘의 메모';
+	@override String get pinned => '고정됨';
+	@override String get flashbackTitle => '오늘의 복습';
+	@override String flashbackSubtitle({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(count,
+		one: '${count}개의 복습 카드가 대기 중',
+		other: '${count}개의 복습 카드가 대기 중',
+	);
+	@override String get recentActivity => '최근 활동';
+}
+
+// Path: time
+class _StringsTimeKo extends StringsTimeEn {
+	_StringsTimeKo._(StringsKo root) : this._root = root, super.internal(root);
+
+	final StringsKo _root; // ignore: unused_field
+
+	// Translations
+	@override String get justNow => '방금';
+	@override String minutesAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(count,
+		one: '${count}분 전',
+		other: '${count}분 전',
+	);
+	@override String hoursAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(count,
+		one: '${count}시간 전',
+		other: '${count}시간 전',
+	);
+	@override String daysAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(count,
+		one: '${count}일 전',
+		other: '${count}일 전',
+	);
 }
 
 // Path: sort
@@ -234,6 +318,24 @@ class _StringsSortKo extends StringsSortEn {
 	@override String get messageCountAsc => '메시지 (적은순)';
 	@override String get titleAsc => '제목 (가-하)';
 	@override String get titleDesc => '제목 (하-가)';
+}
+
+// Path: filter
+class _StringsFilterKo extends StringsFilterEn {
+	_StringsFilterKo._(StringsKo root) : this._root = root, super.internal(root);
+
+	final StringsKo _root; // ignore: unused_field
+
+	// Translations
+	@override String get active => '활성';
+	@override String get archived => '보관됨';
+	@override String get all => '전체';
+	@override String get allSources => '모든 소스';
+	@override String get allTime => '전체 기간';
+	@override String get today => '오늘';
+	@override String get thisWeek => '이번 주';
+	@override String get thisMonth => '이번 달';
+	@override String get last3Months => '최근 3개월';
 }
 
 // Path: banner
@@ -558,6 +660,37 @@ extension on StringsKo {
 			'navigation.all' => '전체',
 			'navigation.flashback' => '복습',
 			'navigation.discover' => '발견',
+			'navigation.settings' => '설정',
+			'actions.import' => '가져오기',
+			'actions.close' => '닫기',
+			'actions.copyToClipboard' => '클립보드에 복사',
+			'actions.copied' => '복사됨!',
+			'compression.dialogTitle' => '압축 프롬프트 생성',
+			'compression.dialogDescription' => '다른 AI에 대화 컨텍스트를 전달하기 위한 압축 프롬프트를 생성합니다',
+			'compression.level' => '압축 수준',
+			'compression.levelMinimal' => '최소',
+			'compression.levelBalanced' => '균형',
+			'compression.levelAggressive' => '적극적',
+			'compression.format' => '형식',
+			'compression.preview' => '미리보기',
+			'compression.originalTokens' => '원본 토큰',
+			'compression.compressedTokens' => '압축됨',
+			'compression.compressionRatio' => '압축률',
+			'compression.reductionRate' => '감소율',
+			'compression.characterCount' => ({required Object count}) => '${count}자',
+			'today.greetingMorning' => '좋은 아침입니다',
+			'today.greetingAfternoon' => '안녕하세요',
+			'today.greetingEvening' => '좋은 저녁입니다',
+			'today.totalMemos' => '전체 메모',
+			'today.todaysMemos' => '오늘의 메모',
+			'today.pinned' => '고정됨',
+			'today.flashbackTitle' => '오늘의 복습',
+			'today.flashbackSubtitle' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(count, one: '${count}개의 복습 카드가 대기 중', other: '${count}개의 복습 카드가 대기 중', ), 
+			'today.recentActivity' => '최근 활동',
+			'time.justNow' => '방금',
+			'time.minutesAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(count, one: '${count}분 전', other: '${count}분 전', ), 
+			'time.hoursAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(count, one: '${count}시간 전', other: '${count}시간 전', ), 
+			'time.daysAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(count, one: '${count}일 전', other: '${count}일 전', ), 
 			'sort.updatedDesc' => '수정됨 (최신순)',
 			'sort.updatedAsc' => '수정됨 (오래된순)',
 			'sort.createdDesc' => '생성됨 (최신순)',
@@ -566,6 +699,15 @@ extension on StringsKo {
 			'sort.messageCountAsc' => '메시지 (적은순)',
 			'sort.titleAsc' => '제목 (가-하)',
 			'sort.titleDesc' => '제목 (하-가)',
+			'filter.active' => '활성',
+			'filter.archived' => '보관됨',
+			'filter.all' => '전체',
+			'filter.allSources' => '모든 소스',
+			'filter.allTime' => '전체 기간',
+			'filter.today' => '오늘',
+			'filter.thisWeek' => '이번 주',
+			'filter.thisMonth' => '이번 달',
+			'filter.last3Months' => '최근 3개월',
 			'banner.todayFlashback' => '🎯 오늘의 복습',
 			'banner.itemsRemaining' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(count, one: '${count}개 항목', other: '${count}개 항목', ), 
 			'import.title' => '파일 가져오기',

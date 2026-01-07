@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_core/synapse_core.dart';
-
-import '../../providers/compression_providers.dart';
+import 'package:synapse_ui/providers.dart';
 
 /// 圧縮プロンプト生成ダイアログ
 ///
 /// AI-to-AI Handoff 用の圧縮プロンプトを生成し、
 /// クリップボードにコピーできるダイアログ。
+///
+/// Desktop と Web で共通で使用可能。
 class PromptCompressionDialog extends ConsumerStatefulWidget {
   const PromptCompressionDialog({required this.memo, super.key});
 
@@ -90,7 +91,10 @@ class _PromptCompressionDialogState
                 children: [
                   Icon(Icons.compress, color: colorScheme.primary),
                   const SizedBox(width: 12),
-                  Text('圧縮プロンプト生成', style: theme.textTheme.headlineSmall),
+                  Text(
+                    t.compression.dialogTitle,
+                    style: theme.textTheme.headlineSmall,
+                  ),
                   const Spacer(),
                   IconButton(
                     icon: const Icon(Icons.close),
@@ -100,7 +104,7 @@ class _PromptCompressionDialogState
               ),
               const SizedBox(height: 8),
               Text(
-                '他のAIに会話コンテキストを引き継ぐための圧縮プロンプトを生成します',
+                t.compression.dialogDescription,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -138,24 +142,24 @@ class _PromptCompressionDialogState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('圧縮レベル', style: theme.textTheme.labelLarge),
+              Text(t.compression.level, style: theme.textTheme.labelLarge),
               const SizedBox(height: 8),
               SegmentedButton<CompressionLevel>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: CompressionLevel.minimal,
-                    label: Text('最小'),
-                    icon: Icon(Icons.expand),
+                    label: Text(t.compression.levelMinimal),
+                    icon: const Icon(Icons.expand),
                   ),
                   ButtonSegment(
                     value: CompressionLevel.balanced,
-                    label: Text('バランス'),
-                    icon: Icon(Icons.balance),
+                    label: Text(t.compression.levelBalanced),
+                    icon: const Icon(Icons.balance),
                   ),
                   ButtonSegment(
                     value: CompressionLevel.aggressive,
-                    label: Text('積極的'),
-                    icon: Icon(Icons.compress),
+                    label: Text(t.compression.levelAggressive),
+                    icon: const Icon(Icons.compress),
                   ),
                 ],
                 selected: {level},
@@ -175,7 +179,7 @@ class _PromptCompressionDialogState
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('形式', style: theme.textTheme.labelLarge),
+            Text(t.compression.format, style: theme.textTheme.labelLarge),
             const SizedBox(height: 8),
             SegmentedButton<String>(
               segments: const [
@@ -207,26 +211,26 @@ class _PromptCompressionDialogState
         children: [
           _buildStatItem(
             theme,
-            '元のトークン数',
+            t.compression.originalTokens,
             '${result.originalTokenCount}',
             Icons.article,
           ),
           _buildStatItem(
             theme,
-            '圧縮後',
+            t.compression.compressedTokens,
             '${result.compressedTokenCount}',
             Icons.compress,
           ),
           _buildStatItem(
             theme,
-            '圧縮率',
+            t.compression.compressionRatio,
             '${result.compressionRatio.toStringAsFixed(1)}x',
             Icons.trending_down,
             highlight: true,
           ),
           _buildStatItem(
             theme,
-            '削減率',
+            t.compression.reductionRate,
             '${((1 - 1 / result.compressionRatio) * 100).toStringAsFixed(0)}%',
             Icons.savings,
             highlight: true,
@@ -302,14 +306,14 @@ class _PromptCompressionDialogState
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'プレビュー',
+                  t.compression.preview,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const Spacer(),
                 Text(
-                  '${_exportedContent.length} 文字',
+                  t.compression.characterCount(count: _exportedContent.length),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -342,13 +346,15 @@ class _PromptCompressionDialogState
       children: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('閉じる'),
+          child: Text(t.actions.close),
         ),
         const SizedBox(width: 12),
         FilledButton.icon(
           onPressed: _copyToClipboard,
           icon: Icon(_copied ? Icons.check : Icons.copy),
-          label: Text(_copied ? 'コピー完了！' : 'クリップボードにコピー'),
+          label: Text(
+            _copied ? t.actions.copied : t.actions.copyToClipboard,
+          ),
         ),
       ],
     );

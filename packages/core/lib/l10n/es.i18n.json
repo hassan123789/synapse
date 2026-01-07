@@ -136,7 +136,62 @@
 		"today": "Hoy",
 		"all": "Todo",
 		"flashback": "Repaso",
-		"discover": "Descubrir"
+		"discover": "Descubrir",
+		"settings": "Configuración"
+	},
+
+	"actions": {
+		"import": "Importar",
+		"close": "Cerrar",
+		"copyToClipboard": "Copiar al portapapeles",
+		"copied": "¡Copiado!"
+	},
+
+	"compression": {
+		"dialogTitle": "Generar prompt comprimido",
+		"dialogDescription": "Genera un prompt comprimido para transferir el contexto de la conversación a otra IA",
+		"level": "Nivel de compresión",
+		"levelMinimal": "Mínimo",
+		"levelBalanced": "Equilibrado",
+		"levelAggressive": "Agresivo",
+		"format": "Formato",
+		"preview": "Vista previa",
+		"originalTokens": "Tokens originales",
+		"compressedTokens": "Comprimido",
+		"compressionRatio": "Ratio de compresión",
+		"reductionRate": "Reducción",
+		"characterCount(count)": "$count caracteres"
+	},
+
+	"today": {
+		"greetingMorning": "Buenos días",
+		"greetingAfternoon": "Buenas tardes",
+		"greetingEvening": "Buenas noches",
+		"totalMemos": "Total de notas",
+		"todaysMemos": "Notas de hoy",
+		"pinned": "Fijado",
+		"flashbackTitle": "Repaso de hoy",
+		"flashbackSubtitle(count)": {
+			"one": "$count tarjeta de repaso esperando",
+			"other": "$count tarjetas de repaso esperando"
+		},
+		"recentActivity": "Actividad reciente"
+	},
+
+	"time": {
+		"justNow": "Ahora mismo",
+		"minutesAgo(count)": {
+			"one": "Hace $count minuto",
+			"other": "Hace $count minutos"
+		},
+		"hoursAgo(count)": {
+			"one": "Hace $count hora",
+			"other": "Hace $count horas"
+		},
+		"daysAgo(count)": {
+			"one": "Hace $count día",
+			"other": "Hace $count días"
+		}
 	},
 
 	"sort": {
@@ -148,6 +203,18 @@
 		"messageCountAsc": "Mensajes (Menos)",
 		"titleAsc": "Título (A-Z)",
 		"titleDesc": "Título (Z-A)"
+	},
+
+	"filter": {
+		"active": "Activo",
+		"archived": "Archivado",
+		"all": "Todo",
+		"allSources": "Todas las fuentes",
+		"allTime": "Todo el tiempo",
+		"today": "Hoy",
+		"thisWeek": "Esta semana",
+		"thisMonth": "Este mes",
+		"last3Months": "Últimos 3 meses"
 	},
 
 	"banner": {

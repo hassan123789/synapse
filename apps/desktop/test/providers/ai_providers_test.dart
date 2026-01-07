@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:synapse_core/synapse_core.dart';
-
-import 'package:synapse_desktop/providers/ai_providers.dart';
+import 'package:synapse_ui/synapse_ui.dart';
 
 void main() {
   group('AIConfigState', () {

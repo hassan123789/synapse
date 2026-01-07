@@ -136,7 +136,62 @@
 		"today": "오늘",
 		"all": "전체",
 		"flashback": "복습",
-		"discover": "발견"
+		"discover": "발견",
+		"settings": "설정"
+	},
+
+	"actions": {
+		"import": "가져오기",
+		"close": "닫기",
+		"copyToClipboard": "클립보드에 복사",
+		"copied": "복사됨!"
+	},
+
+	"compression": {
+		"dialogTitle": "압축 프롬프트 생성",
+		"dialogDescription": "다른 AI에 대화 컨텍스트를 전달하기 위한 압축 프롬프트를 생성합니다",
+		"level": "압축 수준",
+		"levelMinimal": "최소",
+		"levelBalanced": "균형",
+		"levelAggressive": "적극적",
+		"format": "형식",
+		"preview": "미리보기",
+		"originalTokens": "원본 토큰",
+		"compressedTokens": "압축됨",
+		"compressionRatio": "압축률",
+		"reductionRate": "감소율",
+		"characterCount(count)": "$count자"
+	},
+
+	"today": {
+		"greetingMorning": "좋은 아침입니다",
+		"greetingAfternoon": "안녕하세요",
+		"greetingEvening": "좋은 저녁입니다",
+		"totalMemos": "전체 메모",
+		"todaysMemos": "오늘의 메모",
+		"pinned": "고정됨",
+		"flashbackTitle": "오늘의 복습",
+		"flashbackSubtitle(count)": {
+			"one": "$count개의 복습 카드가 대기 중",
+			"other": "$count개의 복습 카드가 대기 중"
+		},
+		"recentActivity": "최근 활동"
+	},
+
+	"time": {
+		"justNow": "방금",
+		"minutesAgo(count)": {
+			"one": "$count분 전",
+			"other": "$count분 전"
+		},
+		"hoursAgo(count)": {
+			"one": "$count시간 전",
+			"other": "$count시간 전"
+		},
+		"daysAgo(count)": {
+			"one": "$count일 전",
+			"other": "$count일 전"
+		}
 	},
 
 	"sort": {
@@ -148,6 +203,18 @@
 		"messageCountAsc": "메시지 (적은순)",
 		"titleAsc": "제목 (가-하)",
 		"titleDesc": "제목 (하-가)"
+	},
+
+	"filter": {
+		"active": "활성",
+		"archived": "보관됨",
+		"all": "전체",
+		"allSources": "모든 소스",
+		"allTime": "전체 기간",
+		"today": "오늘",
+		"thisWeek": "이번 주",
+		"thisMonth": "이번 달",
+		"last3Months": "최근 3개월"
 	},
 
 	"banner": {

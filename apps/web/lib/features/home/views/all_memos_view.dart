@@ -30,8 +30,9 @@ final displayCountProvider = NotifierProvider<DisplayCountNotifier, int>(
 List<AIMemo> _filterMemos(List<AIMemo> memos, String query) {
   if (query.isEmpty) return memos;
 
+  final stopwatch = Stopwatch()..start();
   final lowerQuery = query.toLowerCase();
-  return memos.where((m) {
+  final result = memos.where((m) {
     if (m.title.toLowerCase().contains(lowerQuery)) return true;
     final summary = m.summary;
     if (summary != null && summary.toLowerCase().contains(lowerQuery)) {
@@ -42,6 +43,19 @@ List<AIMemo> _filterMemos(List<AIMemo> memos, String query) {
       (msg) => msg.content.toLowerCase().contains(lowerQuery),
     );
   }).toList();
+  stopwatch.stop();
+
+  _logger.debug(
+    'Search filter applied',
+    data: {
+      'query': query,
+      'inputCount': memos.length,
+      'resultCount': result.length,
+      'durationMs': stopwatch.elapsedMilliseconds,
+    },
+  );
+
+  return result;
 }
 
 /// すべてのメモビュー
@@ -124,8 +138,21 @@ class _AllMemosViewState extends ConsumerState<AllMemosView> {
 
           const SizedBox(height: 24),
 
-          // Sort dropdown
-          const _SortDropdown(),
+          // Sort and filter options
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: const [
+                SortDropdown(),
+                SizedBox(width: 16),
+                SourceFilterDropdown(),
+                SizedBox(width: 16),
+                DateRangeFilterDropdown(),
+                SizedBox(width: 16),
+                FilterDropdown(),
+              ],
+            ),
+          ),
 
           const SizedBox(height: 16),
 
@@ -139,7 +166,19 @@ class _AllMemosViewState extends ConsumerState<AllMemosView> {
               ),
               data: (allMemos) {
                 // 検索フィルタリング
-                final filtered = _filterMemos(allMemos, searchQuery);
+                final searched = _filterMemos(allMemos, searchQuery);
+
+                // フィルター適用
+                final sourceFilter = ref.watch(sourceFilterProvider);
+                final dateFilter = ref.watch(dateRangeFilterProvider);
+                final archiveFilter = ref.watch(filterOptionProvider);
+
+                final filtered = applyAllFilters(
+                  searched,
+                  sourceFilter: sourceFilter,
+                  dateFilter: dateFilter,
+                  archiveFilter: archiveFilter,
+                );
 
                 if (filtered.isEmpty) {
                   return const EmptyMemoState();
@@ -168,7 +207,7 @@ class _AllMemosViewState extends ConsumerState<AllMemosView> {
                     // Pinned section
                     if (pinnedMemos.isNotEmpty) ...[
                       SliverToBoxAdapter(
-                        child: _SectionHeader(
+                        child: SectionHeader(
                           icon: Icons.push_pin,
                           title: 'Pinned',
                           count: pinnedMemos.length,
@@ -181,7 +220,7 @@ class _AllMemosViewState extends ConsumerState<AllMemosView> {
                     // Recent section
                     if (recentMemos.isNotEmpty) ...[
                       SliverToBoxAdapter(
-                        child: _SectionHeader(
+                        child: SectionHeader(
                           icon: Icons.access_time,
                           title: 'Recent',
                           count: allRecentMemos.length,
@@ -214,105 +253,6 @@ class _AllMemosViewState extends ConsumerState<AllMemosView> {
                 );
               },
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final int count;
-
-  const _SectionHeader({
-    required this.icon,
-    required this.title,
-    required this.count,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      header: true,
-      label: '$title: $count件',
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Row(
-          children: [
-            ExcludeSemantics(
-              child: Icon(icon, size: 18, color: Theme.of(context).hintColor),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: Theme.of(context).hintColor,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(width: 8),
-            ExcludeSemantics(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '$count',
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SortDropdown extends ConsumerWidget {
-  const _SortDropdown();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentSort = ref.watch(sortOptionProvider);
-
-    return Semantics(
-      label: '並び替え: ${currentSort.label}',
-      button: true,
-      child: Row(
-        children: [
-          Icon(Icons.sort, size: 18, color: Theme.of(context).hintColor),
-          const SizedBox(width: 8),
-          Text(
-            '並べ替え:',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: Theme.of(context).hintColor),
-          ),
-          const SizedBox(width: 8),
-          DropdownButton<MemoSortOption>(
-            value: currentSort,
-            underline: const SizedBox.shrink(),
-            isDense: true,
-            borderRadius: BorderRadius.circular(8),
-            items: MemoSortOption.values.map((option) {
-              return DropdownMenuItem(
-                value: option,
-                child: Text(
-                  option.label,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              );
-            }).toList(),
-            onChanged: (option) {
-              if (option != null) {
-                ref.read(sortOptionProvider.notifier).set(option);
-              }
-            },
           ),
         ],
       ),

@@ -136,7 +136,62 @@
 		"today": "Hoje",
 		"all": "Tudo",
 		"flashback": "Revisão",
-		"discover": "Descobrir"
+		"discover": "Descobrir",
+		"settings": "Configurações"
+	},
+
+	"actions": {
+		"import": "Importar",
+		"close": "Fechar",
+		"copyToClipboard": "Copiar para a área de transferência",
+		"copied": "Copiado!"
+	},
+
+	"compression": {
+		"dialogTitle": "Gerar prompt comprimido",
+		"dialogDescription": "Gere um prompt comprimido para transferir o contexto da conversa para outra IA",
+		"level": "Nível de compressão",
+		"levelMinimal": "Mínimo",
+		"levelBalanced": "Equilibrado",
+		"levelAggressive": "Agressivo",
+		"format": "Formato",
+		"preview": "Visualização",
+		"originalTokens": "Tokens originais",
+		"compressedTokens": "Comprimido",
+		"compressionRatio": "Taxa de compressão",
+		"reductionRate": "Redução",
+		"characterCount(count)": "$count caracteres"
+	},
+
+	"today": {
+		"greetingMorning": "Bom dia",
+		"greetingAfternoon": "Boa tarde",
+		"greetingEvening": "Boa noite",
+		"totalMemos": "Total de notas",
+		"todaysMemos": "Notas de hoje",
+		"pinned": "Fixado",
+		"flashbackTitle": "Revisão de hoje",
+		"flashbackSubtitle(count)": {
+			"one": "$count cartão de revisão aguardando",
+			"other": "$count cartões de revisão aguardando"
+		},
+		"recentActivity": "Atividade recente"
+	},
+
+	"time": {
+		"justNow": "Agora mesmo",
+		"minutesAgo(count)": {
+			"one": "Há $count minuto",
+			"other": "Há $count minutos"
+		},
+		"hoursAgo(count)": {
+			"one": "Há $count hora",
+			"other": "Há $count horas"
+		},
+		"daysAgo(count)": {
+			"one": "Há $count dia",
+			"other": "Há $count dias"
+		}
 	},
 
 	"sort": {
@@ -148,6 +203,18 @@
 		"messageCountAsc": "Mensagens (Menos)",
 		"titleAsc": "Título (A-Z)",
 		"titleDesc": "Título (Z-A)"
+	},
+
+	"filter": {
+		"active": "Ativo",
+		"archived": "Arquivado",
+		"all": "Tudo",
+		"allSources": "Todas as fontes",
+		"allTime": "Todo o tempo",
+		"today": "Hoje",
+		"thisWeek": "Esta semana",
+		"thisMonth": "Este mês",
+		"last3Months": "Últimos 3 meses"
 	},
 
 	"banner": {

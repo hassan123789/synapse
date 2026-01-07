@@ -1,44 +1,90 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:synapse_core/synapse_core.dart';
+import 'package:synapse_ui/synapse_ui.dart' as shared;
 
 import '../data/database/database.dart';
 import '../data/repositories/drift_memo_repository.dart';
 import '../data/repositories/drift_flashback_card_repository.dart';
 
-/// Provider層のLogger
-final _logger = Logger('MemoProviders', category: LogCategory.general);
+// =============================================================================
+// Re-export shared types from synapse_core
+// =============================================================================
+export 'package:synapse_core/synapse_core.dart'
+    show DailyFlashbackData, FlashbackSessionState;
 
-// MemoSortOption と sortMemos は synapse_core から export されています
+// =============================================================================
+// Re-export ALL shared providers from synapse_ui
+// =============================================================================
+export 'package:synapse_ui/synapse_ui.dart'
+    show
+        // Filter/Sort/Search
+        sortOptionProvider,
+        SortOptionNotifier,
+        searchQueryProvider,
+        SearchQueryNotifier,
+        filterOptionProvider,
+        FilterOptionNotifier,
+        sourceFilterProvider,
+        SourceFilterNotifier,
+        dateRangeFilterProvider,
+        DateRangeFilterNotifier,
+        selectedMemoProvider,
+        SelectedMemoNotifier,
+        // Memo Providers (shared)
+        memosProvider,
+        memosStreamProvider,
+        pinnedMemosProvider,
+        archivedMemosProvider,
+        filteredMemosProvider,
+        allTagsProvider,
+        memoCountProvider,
+        // Flashback Providers (shared)
+        FlashbackSessionNotifier,
+        flashbackSessionProvider,
+        dailyFlashbackServiceProvider,
+        dailyFlashbackProvider,
+        flashbackItemCountProvider,
+        // AI Providers
+        aiConfigProvider,
+        AIConfigState,
+        AIConfigNotifier,
+        summarizationServiceProvider,
+        unsummarizedMemoCountProvider,
+        batchSummarizationProgressProvider,
+        BatchSummarizationProgressNotifier,
+        batchSummarizationProvider,
+        BatchSummarizationNotifier,
+        // Import Providers
+        claudeParserProvider,
+        chatGPTParserProvider,
+        claudeImportProgressProvider,
+        chatGPTImportProgressProvider,
+        claudeImportNotifierProvider,
+        ClaudeImportNotifier,
+        chatGPTImportNotifierProvider,
+        ChatGPTImportNotifier,
+        claudeMemoCountProvider,
+        chatGPTMemoCountProvider,
+        totalMemoCountProvider;
 
-/// ソートオプション Notifier
-class SortOptionNotifier extends Notifier<MemoSortOption> {
-  @override
-  MemoSortOption build() => MemoSortOption.updatedDesc;
+// =============================================================================
+// Platform-Specific Providers (Web WASM)
+// =============================================================================
 
-  void set(MemoSortOption option) => state = option;
-}
-
-/// ソートオプション provider
-final sortOptionProvider = NotifierProvider<SortOptionNotifier, MemoSortOption>(
-  SortOptionNotifier.new,
-);
-
-/// Database provider - single instance (Web WASM version)
+/// Database provider - single instance (Web WASM SQLite)
 final databaseProvider = Provider<SynapseWebDatabase>((ref) {
   final db = SynapseWebDatabase();
   ref.onDispose(() => db.close());
   return db;
 });
 
-/// Repository provider
+/// Repository provider (internal use)
 final memoRepositoryProvider = Provider<MemoRepository>((ref) {
   final db = ref.watch(databaseProvider);
   return DriftMemoRepository(db);
 });
 
-/// FlashbackCard Repository provider
+/// FlashbackCard Repository provider (internal use)
 final flashbackCardRepositoryProvider = Provider<FlashbackCardRepository>((
   ref,
 ) {
@@ -46,287 +92,106 @@ final flashbackCardRepositoryProvider = Provider<FlashbackCardRepository>((
   return DriftFlashbackCardRepository(db);
 });
 
-/// Watch all memos stream
-/// autoDispose: 画面離脱時にリスナーを解放してメモリリーク防止
-/// keepAlive: 一時的な離脱（例：詳細画面遷移）でもキャッシュを保持
-final memosStreamProvider = StreamProvider.autoDispose<List<AIMemo>>((ref) {
-  // 30秒間キャッシュを保持（頻繁な画面遷移でも再読み込みを防止）
-  final link = ref.keepAlive();
-  final timer = Timer(const Duration(seconds: 30), link.close);
-  ref.onDispose(() => timer.cancel());
+// =============================================================================
+// Adapters for Shared Providers
+// =============================================================================
 
-  final db = ref.watch(databaseProvider);
-  _logger.debug('Subscribing to memos stream');
-  return db.watchAllMemos().map((memos) {
-    _logger.trace('Memos stream update', data: {'count': memos.length});
-    return memos;
-  });
-});
-
-/// Memos state - refreshable
-/// autoDispose: 画面離脱時にメモリ解放
-final memosProvider = FutureProvider.autoDispose<List<AIMemo>>((ref) async {
-  _logger.debug('Fetching all memos');
-  final stopwatch = Stopwatch()..start();
-  final repo = ref.watch(memoRepositoryProvider);
-  final result = await repo.getAll();
-  stopwatch.stop();
-  _logger.debug(
-    'Fetched all memos',
-    data: {'count': result.length, 'durationMs': stopwatch.elapsedMilliseconds},
-  );
-  return result;
-});
-
-/// Pinned memos
-final pinnedMemosProvider = FutureProvider.autoDispose<List<AIMemo>>((
-  ref,
-) async {
-  final repo = ref.watch(memoRepositoryProvider);
-  return repo.getPinned();
-});
-
-/// Archived memos
-final archivedMemosProvider = FutureProvider.autoDispose<List<AIMemo>>((
-  ref,
-) async {
-  final repo = ref.watch(memoRepositoryProvider);
-  return repo.getArchived();
-});
-
-/// Tags list
-final tagsProvider = FutureProvider.autoDispose<List<String>>((ref) async {
-  final repo = ref.watch(memoRepositoryProvider);
-  return repo.getAllTags();
-});
-
-/// Single memo by ID
-final memoByIdProvider = FutureProvider.autoDispose.family<AIMemo?, String>((
-  ref,
-  id,
-) async {
-  final repo = ref.watch(memoRepositoryProvider);
-  return repo.getById(id);
-});
-
-// ===== 検索機能 =====
-
-/// 検索クエリ Notifier - debounce 付き
-class SearchQueryNotifier extends Notifier<String> {
-  Timer? _debounceTimer;
+/// Adapter to connect SynapseWebDatabase to the shared AIDatabaseInterface
+class _WebDatabaseAdapter implements shared.AIDatabaseInterface {
+  _WebDatabaseAdapter(this._db);
+  final SynapseWebDatabase _db;
 
   @override
-  String build() => '';
+  Future<List<AIMemo>> getAllMemos() => _db.getAllMemos();
 
-  /// 🚀 debounce 付きで検索クエリを設定（300ms）
-  void set(String query) {
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
-      state = query;
-    });
-  }
-
-  /// 即座に設定（debounce なし）
-  void setImmediate(String query) {
-    _debounceTimer?.cancel();
-    state = query;
-  }
-
-  void clear() {
-    _debounceTimer?.cancel();
-    state = '';
-  }
+  @override
+  Future<void> upsertMemo(AIMemo memo) => _db.saveMemo(memo);
 }
 
-/// Search query state
-final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(
-  SearchQueryNotifier.new,
+/// Adapter to connect DriftMemoRepository to the shared MemoRepositoryInterface
+class _WebMemoRepoAdapter implements shared.MemoRepositoryInterface {
+  _WebMemoRepoAdapter(this._repo, this._db);
+  final DriftMemoRepository _repo;
+  final SynapseWebDatabase _db;
+
+  @override
+  Future<List<AIMemo>> getAll() => _repo.getAll();
+
+  @override
+  Future<List<AIMemo>> getPinned() => _repo.getPinned();
+
+  @override
+  Future<List<AIMemo>> getArchived() => _repo.getArchived();
+
+  @override
+  Future<List<AIMemo>> search(String query) => _repo.search(query);
+
+  @override
+  Future<List<String>> getAllTags() => _repo.getAllTags();
+
+  @override
+  Future<int> getMemoCount() async {
+    final memos = await _db.getAllMemos();
+    return memos.length;
+  }
+
+  @override
+  Stream<List<AIMemo>> watchAll() => _db.watchAllMemos();
+}
+
+/// Adapter to connect DriftFlashbackCardRepository to the shared interface
+class _WebFlashbackRepoAdapter implements shared.FlashbackRepositoryInterface {
+  _WebFlashbackRepoAdapter(this._repo);
+  final DriftFlashbackCardRepository _repo;
+
+  @override
+  Future<Set<String>> getDueMemoIds(DateTime now) => _repo.getDueMemoIds(now);
+
+  @override
+  Future<FlashbackCard> getOrCreate(String memoId) => _repo.getOrCreate(memoId);
+
+  @override
+  Future<void> save(FlashbackCard card) => _repo.save(card);
+
+  @override
+  Future<void> saveReviewLog(ReviewLog log) => _repo.saveReviewLog(log);
+}
+
+// =============================================================================
+// Provider Overrides (for ProviderScope)
+// =============================================================================
+
+/// Override for aiDatabaseProvider
+final aiDatabaseProviderOverride = shared.aiDatabaseProvider.overrideWith((
+  ref,
+) {
+  final db = ref.watch(databaseProvider);
+  return _WebDatabaseAdapter(db);
+});
+
+/// Override for memoRepoProvider
+final memoRepoProviderOverride = shared.memoRepoProvider.overrideWith((ref) {
+  final repo = ref.watch(memoRepositoryProvider);
+  final db = ref.watch(databaseProvider);
+  return _WebMemoRepoAdapter(repo as DriftMemoRepository, db);
+});
+
+/// Override for flashbackRepoProvider
+final flashbackRepoProviderOverride = shared.flashbackRepoProvider.overrideWith(
+  (ref) {
+    final repo = ref.watch(flashbackCardRepositoryProvider);
+    return _WebFlashbackRepoAdapter(repo as DriftFlashbackCardRepository);
+  },
 );
 
-// ===== Daily Flashback 機能 =====
+/// 選択されたメモのインデックスを提供
+final selectedMemoIndexProvider = Provider<int?>((ref) {
+  final selectedMemo = ref.watch(shared.selectedMemoProvider);
+  final memosAsync = ref.watch(shared.memosStreamProvider);
 
-/// DailyFlashbackService のシングルトン Provider
-final dailyFlashbackServiceProvider = Provider<DailyFlashbackService>((ref) {
-  return DailyFlashbackService();
-});
+  if (selectedMemo == null) return null;
 
-/// Daily Flashback データ
-/// メモリストから自動的にFlashbackアイテムを生成
-final dailyFlashbackProvider = FutureProvider.autoDispose<DailyFlashbackData>((
-  ref,
-) async {
-  final memosAsync = ref.watch(memosStreamProvider);
-  final flashbackRepo = ref.watch(flashbackCardRepositoryProvider);
-
-  return memosAsync.when(
-    loading: () => throw StateError('Loading memos...'),
-    error: (e, s) => throw e,
-    data: (memos) async {
-      final service = ref.read(dailyFlashbackServiceProvider);
-      final pinnedIds = memos.where((m) => m.isPinned).map((m) => m.id).toSet();
-
-      // FSRSカードをデータベースから取得
-      final dueCards = await flashbackRepo.getDueMemoIds(DateTime.now());
-
-      final items = service.generateDailyFlashback(
-        memos: memos,
-        dueCards: dueCards,
-        pinnedMemoIds: pinnedIds,
-      );
-
-      _logger.info(
-        'Daily Flashback generated',
-        data: {
-          'itemCount': items.length,
-          'dueCardCount': dueCards.length,
-          'memoCount': memos.length,
-        },
-      );
-
-      return DailyFlashbackData(
-        items: items,
-        memos: memos,
-        generatedAt: DateTime.now(),
-      );
-    },
+  return memosAsync.whenOrNull(
+    data: (memos) => memos.indexWhere((m) => m.id == selectedMemo.id),
   );
-});
-
-/// Daily Flashback のデータモデル
-class DailyFlashbackData {
-  final List<FlashbackItem> items;
-  final List<AIMemo> memos;
-  final DateTime generatedAt;
-
-  const DailyFlashbackData({
-    required this.items,
-    required this.memos,
-    required this.generatedAt,
-  });
-
-  /// 今日のFlashbackアイテム数
-  int get itemCount => items.length;
-
-  /// 指定したmemoIdのメモを取得
-  AIMemo? getMemo(String memoId) {
-    try {
-      return memos.firstWhere((m) => m.id == memoId);
-    } catch (_) {
-      return null;
-    }
-  }
-}
-
-/// Flashback セッション状態 Notifier
-class FlashbackSessionNotifier extends Notifier<FlashbackSessionState> {
-  @override
-  FlashbackSessionState build() => const FlashbackSessionState();
-
-  /// カードを評価して次へ進む
-  /// FSRSアルゴリズムでカードを更新し、データベースに保存
-  Future<void> rateCard(String memoId, ReviewRating rating) async {
-    _logger.info(
-      'Card rated',
-      data: {
-        'memoId': memoId,
-        'rating': rating.name,
-        'currentIndex': state.currentIndex,
-      },
-    );
-
-    // FSRSサービスとリポジトリを取得
-    final flashbackRepo = ref.read(flashbackCardRepositoryProvider);
-
-    try {
-      // 現在のカードを取得または作成
-      final card = await flashbackRepo.getOrCreate(memoId);
-      final stateBefore = card.state;
-
-      // FSRSアルゴリズムでカードを更新
-      final fsrsService = FlashbackService();
-      final updatedCard = fsrsService.reviewCard(card, rating);
-
-      // ReviewLogを作成
-      final reviewLog = ReviewLog(
-        memoId: memoId,
-        reviewedAt: DateTime.now(),
-        rating: rating,
-        stateBefore: stateBefore,
-        stateAfter: updatedCard.state,
-        elapsedDays: updatedCard.elapsedDays,
-        scheduledDays: updatedCard.scheduledDays,
-        stability: updatedCard.stability,
-        difficulty: updatedCard.difficulty,
-      );
-
-      // 更新されたカードとログを保存
-      await flashbackRepo.save(updatedCard);
-      await flashbackRepo.saveReviewLog(reviewLog);
-
-      _logger.info(
-        'Card updated via FSRS',
-        data: {
-          'memoId': memoId,
-          'newState': updatedCard.state.name,
-          'newDue': updatedCard.due.toIso8601String(),
-          'stability': updatedCard.stability.toStringAsFixed(2),
-        },
-      );
-    } catch (e, st) {
-      _logger.error('Failed to save flashback card', error: e, stackTrace: st);
-    }
-
-    state = state.copyWith(
-      currentIndex: state.currentIndex + 1,
-      completedMemoIds: {...state.completedMemoIds, memoId},
-    );
-  }
-
-  /// セッションをリセット
-  void reset() {
-    _logger.info('Flashback session reset');
-    state = const FlashbackSessionState();
-  }
-
-  /// セッション完了をマーク
-  void markCompleted() {
-    state = state.copyWith(isCompleted: true);
-  }
-}
-
-/// Flashback セッションの状態
-class FlashbackSessionState {
-  final int currentIndex;
-  final Set<String> completedMemoIds;
-  final bool isCompleted;
-
-  const FlashbackSessionState({
-    this.currentIndex = 0,
-    this.completedMemoIds = const {},
-    this.isCompleted = false,
-  });
-
-  FlashbackSessionState copyWith({
-    int? currentIndex,
-    Set<String>? completedMemoIds,
-    bool? isCompleted,
-  }) {
-    return FlashbackSessionState(
-      currentIndex: currentIndex ?? this.currentIndex,
-      completedMemoIds: completedMemoIds ?? this.completedMemoIds,
-      isCompleted: isCompleted ?? this.isCompleted,
-    );
-  }
-}
-
-/// Flashback セッション Provider
-final flashbackSessionProvider =
-    NotifierProvider<FlashbackSessionNotifier, FlashbackSessionState>(
-      FlashbackSessionNotifier.new,
-    );
-
-/// 今日のFlashbackアイテム数 Provider（バナー表示用）
-final flashbackItemCountProvider = Provider.autoDispose<AsyncValue<int>>((ref) {
-  final flashbackAsync = ref.watch(dailyFlashbackProvider);
-  return flashbackAsync.whenData((data) => data.itemCount);
 });

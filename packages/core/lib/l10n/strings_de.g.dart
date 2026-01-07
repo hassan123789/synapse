@@ -49,7 +49,12 @@ class StringsDe extends Strings with BaseTranslations<AppLocale, Strings> {
 	@override late final _StringsNotificationsDe notifications = _StringsNotificationsDe._(_root);
 	@override late final _StringsA11yDe a11y = _StringsA11yDe._(_root);
 	@override late final _StringsNavigationDe navigation = _StringsNavigationDe._(_root);
+	@override late final _StringsActionsDe actions = _StringsActionsDe._(_root);
+	@override late final _StringsCompressionDe compression = _StringsCompressionDe._(_root);
+	@override late final _StringsTodayDe today = _StringsTodayDe._(_root);
+	@override late final _StringsTimeDe time = _StringsTimeDe._(_root);
 	@override late final _StringsSortDe sort = _StringsSortDe._(_root);
+	@override late final _StringsFilterDe filter = _StringsFilterDe._(_root);
 	@override late final _StringsBannerDe banner = _StringsBannerDe._(_root);
 	@override late final _StringsImportDe import = _StringsImportDe._(_root);
 	@override late final _StringsWebSettingsDe webSettings = _StringsWebSettingsDe._(_root);
@@ -217,6 +222,85 @@ class _StringsNavigationDe extends StringsNavigationEn {
 	@override String get all => 'Alle';
 	@override String get flashback => 'Rückblick';
 	@override String get discover => 'Entdecken';
+	@override String get settings => 'Einstellungen';
+}
+
+// Path: actions
+class _StringsActionsDe extends StringsActionsEn {
+	_StringsActionsDe._(StringsDe root) : this._root = root, super.internal(root);
+
+	final StringsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get import => 'Importieren';
+	@override String get close => 'Schließen';
+	@override String get copyToClipboard => 'In Zwischenablage kopieren';
+	@override String get copied => 'Kopiert!';
+}
+
+// Path: compression
+class _StringsCompressionDe extends StringsCompressionEn {
+	_StringsCompressionDe._(StringsDe root) : this._root = root, super.internal(root);
+
+	final StringsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get dialogTitle => 'Komprimierten Prompt generieren';
+	@override String get dialogDescription => 'Generieren Sie einen komprimierten Prompt, um den Gesprächskontext an eine andere KI weiterzugeben';
+	@override String get level => 'Komprimierungsstufe';
+	@override String get levelMinimal => 'Minimal';
+	@override String get levelBalanced => 'Ausgewogen';
+	@override String get levelAggressive => 'Aggressiv';
+	@override String get format => 'Format';
+	@override String get preview => 'Vorschau';
+	@override String get originalTokens => 'Original-Token';
+	@override String get compressedTokens => 'Komprimiert';
+	@override String get compressionRatio => 'Komprimierungsverhältnis';
+	@override String get reductionRate => 'Reduzierung';
+	@override String characterCount({required Object count}) => '${count} Zeichen';
+}
+
+// Path: today
+class _StringsTodayDe extends StringsTodayEn {
+	_StringsTodayDe._(StringsDe root) : this._root = root, super.internal(root);
+
+	final StringsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get greetingMorning => 'Guten Morgen';
+	@override String get greetingAfternoon => 'Guten Tag';
+	@override String get greetingEvening => 'Guten Abend';
+	@override String get totalMemos => 'Gesamte Memos';
+	@override String get todaysMemos => 'Heutige Memos';
+	@override String get pinned => 'Angeheftet';
+	@override String get flashbackTitle => 'Heutiger Rückblick';
+	@override String flashbackSubtitle({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(count,
+		one: '${count} Überprüfungskarte wartet',
+		other: '${count} Überprüfungskarten warten',
+	);
+	@override String get recentActivity => 'Letzte Aktivität';
+}
+
+// Path: time
+class _StringsTimeDe extends StringsTimeEn {
+	_StringsTimeDe._(StringsDe root) : this._root = root, super.internal(root);
+
+	final StringsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get justNow => 'Gerade eben';
+	@override String minutesAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(count,
+		one: 'Vor ${count} Minute',
+		other: 'Vor ${count} Minuten',
+	);
+	@override String hoursAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(count,
+		one: 'Vor ${count} Stunde',
+		other: 'Vor ${count} Stunden',
+	);
+	@override String daysAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(count,
+		one: 'Vor ${count} Tag',
+		other: 'Vor ${count} Tagen',
+	);
 }
 
 // Path: sort
@@ -234,6 +318,24 @@ class _StringsSortDe extends StringsSortEn {
 	@override String get messageCountAsc => 'Nachrichten (Wenigste)';
 	@override String get titleAsc => 'Titel (A-Z)';
 	@override String get titleDesc => 'Titel (Z-A)';
+}
+
+// Path: filter
+class _StringsFilterDe extends StringsFilterEn {
+	_StringsFilterDe._(StringsDe root) : this._root = root, super.internal(root);
+
+	final StringsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get active => 'Aktiv';
+	@override String get archived => 'Archiviert';
+	@override String get all => 'Alle';
+	@override String get allSources => 'Alle Quellen';
+	@override String get allTime => 'Gesamte Zeit';
+	@override String get today => 'Heute';
+	@override String get thisWeek => 'Diese Woche';
+	@override String get thisMonth => 'Diesen Monat';
+	@override String get last3Months => 'Letzte 3 Monate';
 }
 
 // Path: banner
@@ -558,6 +660,37 @@ extension on StringsDe {
 			'navigation.all' => 'Alle',
 			'navigation.flashback' => 'Rückblick',
 			'navigation.discover' => 'Entdecken',
+			'navigation.settings' => 'Einstellungen',
+			'actions.import' => 'Importieren',
+			'actions.close' => 'Schließen',
+			'actions.copyToClipboard' => 'In Zwischenablage kopieren',
+			'actions.copied' => 'Kopiert!',
+			'compression.dialogTitle' => 'Komprimierten Prompt generieren',
+			'compression.dialogDescription' => 'Generieren Sie einen komprimierten Prompt, um den Gesprächskontext an eine andere KI weiterzugeben',
+			'compression.level' => 'Komprimierungsstufe',
+			'compression.levelMinimal' => 'Minimal',
+			'compression.levelBalanced' => 'Ausgewogen',
+			'compression.levelAggressive' => 'Aggressiv',
+			'compression.format' => 'Format',
+			'compression.preview' => 'Vorschau',
+			'compression.originalTokens' => 'Original-Token',
+			'compression.compressedTokens' => 'Komprimiert',
+			'compression.compressionRatio' => 'Komprimierungsverhältnis',
+			'compression.reductionRate' => 'Reduzierung',
+			'compression.characterCount' => ({required Object count}) => '${count} Zeichen',
+			'today.greetingMorning' => 'Guten Morgen',
+			'today.greetingAfternoon' => 'Guten Tag',
+			'today.greetingEvening' => 'Guten Abend',
+			'today.totalMemos' => 'Gesamte Memos',
+			'today.todaysMemos' => 'Heutige Memos',
+			'today.pinned' => 'Angeheftet',
+			'today.flashbackTitle' => 'Heutiger Rückblick',
+			'today.flashbackSubtitle' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(count, one: '${count} Überprüfungskarte wartet', other: '${count} Überprüfungskarten warten', ), 
+			'today.recentActivity' => 'Letzte Aktivität',
+			'time.justNow' => 'Gerade eben',
+			'time.minutesAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(count, one: 'Vor ${count} Minute', other: 'Vor ${count} Minuten', ), 
+			'time.hoursAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(count, one: 'Vor ${count} Stunde', other: 'Vor ${count} Stunden', ), 
+			'time.daysAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(count, one: 'Vor ${count} Tag', other: 'Vor ${count} Tagen', ), 
 			'sort.updatedDesc' => 'Aktualisiert (Neueste)',
 			'sort.updatedAsc' => 'Aktualisiert (Älteste)',
 			'sort.createdDesc' => 'Erstellt (Neueste)',
@@ -566,6 +699,15 @@ extension on StringsDe {
 			'sort.messageCountAsc' => 'Nachrichten (Wenigste)',
 			'sort.titleAsc' => 'Titel (A-Z)',
 			'sort.titleDesc' => 'Titel (Z-A)',
+			'filter.active' => 'Aktiv',
+			'filter.archived' => 'Archiviert',
+			'filter.all' => 'Alle',
+			'filter.allSources' => 'Alle Quellen',
+			'filter.allTime' => 'Gesamte Zeit',
+			'filter.today' => 'Heute',
+			'filter.thisWeek' => 'Diese Woche',
+			'filter.thisMonth' => 'Diesen Monat',
+			'filter.last3Months' => 'Letzte 3 Monate',
 			'banner.todayFlashback' => '🎯 Heutiger Rückblick',
 			'banner.itemsRemaining' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(count, one: '${count} Element', other: '${count} Elemente', ), 
 			'import.title' => 'Dateien importieren',

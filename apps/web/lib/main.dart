@@ -8,7 +8,11 @@ import 'package:synapse_core/synapse_core.dart';
 import 'package:synapse_ui/synapse_ui.dart';
 
 import 'features/home/home_screen.dart';
-import 'providers/settings_providers.dart';
+import 'providers/memo_providers.dart'
+    show
+        aiDatabaseProviderOverride,
+        memoRepoProviderOverride,
+        flashbackRepoProviderOverride;
 
 /// グローバルエラーハンドラー
 /// すべての未処理エラーを捕捉してログに記録
@@ -134,6 +138,12 @@ void main() async {
     TranslationProvider(
       child: ProviderScope(
         observers: kDebugMode ? [_AppProviderObserver()] : [],
+        overrides: [
+          // Enable shared providers to access Web database
+          aiDatabaseProviderOverride,
+          memoRepoProviderOverride,
+          flashbackRepoProviderOverride,
+        ],
         child: const SynapseWebApp(),
       ),
     ),

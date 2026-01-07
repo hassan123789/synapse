@@ -1,36 +1,37 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:synapse_core/synapse_core.dart';
-
-import 'package:synapse_desktop/providers/import_providers.dart';
+import 'package:synapse_ui/synapse_ui.dart';
 
 void main() {
-  group('claudeDesktopImportServiceProvider', () {
-    test('ClaudeDesktopImportService インスタンスを提供する', () {
+  group('claudeParserProvider', () {
+    test('ClaudeParser インスタンスを提供する', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      final service = container.read(claudeDesktopImportServiceProvider);
-      expect(service, isNotNull);
+      final parser = container.read(claudeParserProvider);
+      expect(parser, isNotNull);
+      expect(parser, isA<ClaudeParser>());
     });
   });
 
-  group('chatGPTImportServiceProvider', () {
-    test('ChatGPTImportService インスタンスを提供する', () {
+  group('chatGPTParserProvider', () {
+    test('ChatGPTParser インスタンスを提供する', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      final service = container.read(chatGPTImportServiceProvider);
-      expect(service, isNotNull);
+      final parser = container.read(chatGPTParserProvider);
+      expect(parser, isNotNull);
+      expect(parser, isA<ChatGPTParser>());
     });
   });
 
-  group('importProgressProvider', () {
+  group('claudeImportProgressProvider', () {
     test('デフォルトで空の ImportProgress を返す', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      final progress = container.read(importProgressProvider);
+      final progress = container.read(claudeImportProgressProvider);
       expect(progress.state, ImportState.idle);
       expect(progress.totalConversations, 0);
       expect(progress.processedConversations, 0);
@@ -218,51 +219,6 @@ void main() {
 
       expect(chatgptMemos.length, 1);
       expect(chatgptMemos.first.id, '2');
-    });
-  });
-
-  group('ExistingMemoData building', () {
-    test('既存メモから ID -> DateTime マップを作成できる', () {
-      final memos = [
-        _createTestMemo('1'),
-        _createTestMemo('2'),
-        _createTestMemo('3'),
-      ];
-
-      final existingMemoData = <String, DateTime>{};
-      for (final memo in memos) {
-        existingMemoData[memo.id] = memo.updatedAt;
-      }
-
-      expect(existingMemoData.keys, containsAll(['1', '2', '3']));
-      expect(existingMemoData.length, 3);
-    });
-
-    test('プラットフォームでフィルタリングしてマップを作成できる', () {
-      final memos = [
-        _createTestMemo(
-          '1',
-          platform: AIPlatform.claude,
-          client: AIClient.desktop,
-        ),
-        _createTestMemo(
-          '2',
-          platform: AIPlatform.chatgpt,
-          client: AIClient.browser,
-        ),
-      ];
-
-      final existingMemoData = <String, DateTime>{};
-      for (final memo in memos) {
-        if (memo.source.platform == AIPlatform.claude &&
-            memo.source.client == AIClient.desktop) {
-          existingMemoData[memo.id] = memo.updatedAt;
-        }
-      }
-
-      expect(existingMemoData.length, 1);
-      expect(existingMemoData.containsKey('1'), isTrue);
-      expect(existingMemoData.containsKey('2'), isFalse);
     });
   });
 }

@@ -2,8 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:synapse_core/synapse_core.dart';
 
-import '../services/gemini_summarization_service.dart';
-import 'memo_providers.dart';
+/// Abstract database interface for AI providers
+/// This allows each app to provide its own database implementation.
+abstract class AIDatabaseInterface {
+  Future<List<AIMemo>> getAllMemos();
+  Future<void> upsertMemo(AIMemo memo);
+}
 
 // ============================================================================
 // Storage Keys
@@ -68,7 +72,7 @@ class AIConfigState {
 // ============================================================================
 
 class AIConfigNotifier extends Notifier<AIConfigState> {
-  final _logger = Logger('AIConfigNotifier', category: LogCategory.general);
+  static const _logger = Logger('AIConfigNotifier');
 
   @override
   AIConfigState build() {
@@ -140,7 +144,7 @@ class AIConfigNotifier extends Notifier<AIConfigState> {
     state = state.copyWith(model: model);
   }
 
-  Future<void> setAutoSummarize(bool enabled) async {
+  Future<void> setAutoSummarize({required bool enabled}) async {
     await _secureStorage.write(
       key: _kAutoSummarizeKey,
       value: enabled.toString(),
@@ -151,14 +155,14 @@ class AIConfigNotifier extends Notifier<AIConfigState> {
 
   Future<void> clearApiKey() async {
     await _secureStorage.delete(key: _kAiApiKey);
-    state = state.copyWith(apiKey: null);
+    state = state.copyWith();
     _logger.info('API key cleared');
   }
 
   Future<bool> testConnection() async {
     if (!state.hasApiKey) return false;
 
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true);
 
     try {
       // 循環依存を避けるため、直接サービスを作成
@@ -202,9 +206,17 @@ final summarizationServiceProvider = Provider<SummarizationService?>((ref) {
   );
 });
 
+/// Database provider - must be overridden by each app
+/// Each app provides its own database implementation via ProviderScope.
+final aiDatabaseProvider = Provider<AIDatabaseInterface>((ref) {
+  throw UnimplementedError(
+    "aiDatabaseProvider must be overridden in the app's ProviderScope",
+  );
+});
+
 /// 未要約メモ数のプロバイダー
 final unsummarizedMemoCountProvider = FutureProvider<int>((ref) async {
-  final db = ref.watch(databaseProvider);
+  final db = ref.watch(aiDatabaseProvider);
   final allMemos = await db.getAllMemos();
   return allMemos.where((m) => !m.isSummaryGenerated).length;
 });
@@ -239,9 +251,8 @@ final batchSummarizationProgressProvider =
 
 /// 一括要約を実行するサービス
 class BatchSummarizationNotifier extends AsyncNotifier<void> {
-  final _logger = Logger(
+  static const _logger = Logger(
     'BatchSummarizationNotifier',
-    category: LogCategory.general,
   );
 
   @override
@@ -253,7 +264,7 @@ class BatchSummarizationNotifier extends AsyncNotifier<void> {
       throw Exception('要約サービスが利用できません');
     }
 
-    final db = ref.read(databaseProvider);
+    final db = ref.read(aiDatabaseProvider);
     final allMemos = await db.getAllMemos();
     final unsummarized = allMemos.where((m) => !m.isSummaryGenerated).toList();
 
@@ -272,7 +283,7 @@ class BatchSummarizationNotifier extends AsyncNotifier<void> {
       throw Exception('要約サービスが利用できません');
     }
 
-    final db = ref.read(databaseProvider);
+    final db = ref.read(aiDatabaseProvider);
     final allMemos = await db.getAllMemos();
 
     if (allMemos.isEmpty) {
@@ -292,7 +303,7 @@ class BatchSummarizationNotifier extends AsyncNotifier<void> {
   Future<int> _summarizeMemos(
     List<AIMemo> memos,
     SummarizationService service,
-    dynamic db,
+    AIDatabaseInterface db,
   ) async {
     _logger.info('Starting batch summarization', data: {'count': memos.length});
 
@@ -339,7 +350,7 @@ class BatchSummarizationNotifier extends AsyncNotifier<void> {
 
       // レート制限を避けるため少し待機
       if (i < memos.length - 1) {
-        await Future.delayed(const Duration(milliseconds: 500));
+        await Future<void>.delayed(const Duration(milliseconds: 500));
       }
     }
 
@@ -374,7 +385,7 @@ class BatchSummarizationNotifier extends AsyncNotifier<void> {
 
     try {
       final result = await service.summarize(memo);
-      final db = ref.read(databaseProvider);
+      final db = ref.read(aiDatabaseProvider);
 
       final updatedMemo = memo.copyWith(
         title: result.title,

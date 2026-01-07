@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:synapse_core/synapse_core.dart';
-import 'package:synapse_desktop/services/gemini_summarization_service.dart';
 
 /// Create an http.Response with UTF-8 encoding for Japanese text support
 http.Response utf8Response(String body, int statusCode) {

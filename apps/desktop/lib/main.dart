@@ -11,7 +11,11 @@ import 'package:window_manager/window_manager.dart';
 import 'package:windows_single_instance/windows_single_instance.dart';
 
 import 'features/home/home_screen.dart';
-import 'providers/settings_providers.dart';
+import 'providers/memo_providers.dart'
+    show
+        aiDatabaseProviderOverride,
+        memoRepoProviderOverride,
+        flashbackRepoProviderOverride;
 import 'providers/sync_providers.dart';
 import 'providers/watcher_providers.dart';
 import 'services/auto_start_service.dart';
@@ -64,7 +68,19 @@ void main(List<String> args) async {
   ]);
 
   appLogger.info('App initialization complete, launching UI');
-  runApp(TranslationProvider(child: const ProviderScope(child: SynapseApp())));
+  runApp(
+    TranslationProvider(
+      child: ProviderScope(
+        overrides: [
+          // Enable shared providers to access Desktop database
+          aiDatabaseProviderOverride,
+          memoRepoProviderOverride,
+          flashbackRepoProviderOverride,
+        ],
+        child: const SynapseApp(),
+      ),
+    ),
+  );
 }
 
 /// Initialize the professional logging system

@@ -49,7 +49,12 @@ class StringsJa extends Strings with BaseTranslations<AppLocale, Strings> {
 	@override late final _StringsNotificationsJa notifications = _StringsNotificationsJa._(_root);
 	@override late final _StringsA11yJa a11y = _StringsA11yJa._(_root);
 	@override late final _StringsNavigationJa navigation = _StringsNavigationJa._(_root);
+	@override late final _StringsActionsJa actions = _StringsActionsJa._(_root);
+	@override late final _StringsCompressionJa compression = _StringsCompressionJa._(_root);
+	@override late final _StringsTodayJa today = _StringsTodayJa._(_root);
+	@override late final _StringsTimeJa time = _StringsTimeJa._(_root);
 	@override late final _StringsSortJa sort = _StringsSortJa._(_root);
+	@override late final _StringsFilterJa filter = _StringsFilterJa._(_root);
 	@override late final _StringsBannerJa banner = _StringsBannerJa._(_root);
 	@override late final _StringsImportJa import = _StringsImportJa._(_root);
 	@override late final _StringsWebSettingsJa webSettings = _StringsWebSettingsJa._(_root);
@@ -217,6 +222,85 @@ class _StringsNavigationJa extends StringsNavigationEn {
 	@override String get all => 'すべて';
 	@override String get flashback => 'フラッシュバック';
 	@override String get discover => '発見';
+	@override String get settings => '設定';
+}
+
+// Path: actions
+class _StringsActionsJa extends StringsActionsEn {
+	_StringsActionsJa._(StringsJa root) : this._root = root, super.internal(root);
+
+	final StringsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get import => 'インポート';
+	@override String get close => '閉じる';
+	@override String get copyToClipboard => 'クリップボードにコピー';
+	@override String get copied => 'コピー完了！';
+}
+
+// Path: compression
+class _StringsCompressionJa extends StringsCompressionEn {
+	_StringsCompressionJa._(StringsJa root) : this._root = root, super.internal(root);
+
+	final StringsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get dialogTitle => '圧縮プロンプト生成';
+	@override String get dialogDescription => '他のAIに会話コンテキストを引き継ぐための圧縮プロンプトを生成します';
+	@override String get level => '圧縮レベル';
+	@override String get levelMinimal => '最小';
+	@override String get levelBalanced => 'バランス';
+	@override String get levelAggressive => '積極的';
+	@override String get format => '形式';
+	@override String get preview => 'プレビュー';
+	@override String get originalTokens => '元のトークン数';
+	@override String get compressedTokens => '圧縮後';
+	@override String get compressionRatio => '圧縮率';
+	@override String get reductionRate => '削減率';
+	@override String characterCount({required Object count}) => '${count}文字';
+}
+
+// Path: today
+class _StringsTodayJa extends StringsTodayEn {
+	_StringsTodayJa._(StringsJa root) : this._root = root, super.internal(root);
+
+	final StringsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get greetingMorning => 'おはようございます';
+	@override String get greetingAfternoon => 'こんにちは';
+	@override String get greetingEvening => 'こんばんは';
+	@override String get totalMemos => '総メモ数';
+	@override String get todaysMemos => '今日のメモ';
+	@override String get pinned => 'ピン留め';
+	@override String get flashbackTitle => '今日のフラッシュバック';
+	@override String flashbackSubtitle({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
+		one: '${count}件の復習カードが待っています',
+		other: '${count}件の復習カードが待っています',
+	);
+	@override String get recentActivity => '最近のアクティビティ';
+}
+
+// Path: time
+class _StringsTimeJa extends StringsTimeEn {
+	_StringsTimeJa._(StringsJa root) : this._root = root, super.internal(root);
+
+	final StringsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get justNow => 'たった今';
+	@override String minutesAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
+		one: '${count}分前',
+		other: '${count}分前',
+	);
+	@override String hoursAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
+		one: '${count}時間前',
+		other: '${count}時間前',
+	);
+	@override String daysAgo({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count,
+		one: '${count}日前',
+		other: '${count}日前',
+	);
 }
 
 // Path: sort
@@ -234,6 +318,24 @@ class _StringsSortJa extends StringsSortEn {
 	@override String get messageCountAsc => 'メッセージ数（少ない順）';
 	@override String get titleAsc => 'タイトル（A-Z）';
 	@override String get titleDesc => 'タイトル（Z-A）';
+}
+
+// Path: filter
+class _StringsFilterJa extends StringsFilterEn {
+	_StringsFilterJa._(StringsJa root) : this._root = root, super.internal(root);
+
+	final StringsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get active => 'アクティブ';
+	@override String get archived => 'アーカイブ';
+	@override String get all => 'すべて';
+	@override String get allSources => 'すべてのソース';
+	@override String get allTime => 'すべての期間';
+	@override String get today => '今日';
+	@override String get thisWeek => '今週';
+	@override String get thisMonth => '今月';
+	@override String get last3Months => '過去3ヶ月';
 }
 
 // Path: banner
@@ -558,6 +660,37 @@ extension on StringsJa {
 			'navigation.all' => 'すべて',
 			'navigation.flashback' => 'フラッシュバック',
 			'navigation.discover' => '発見',
+			'navigation.settings' => '設定',
+			'actions.import' => 'インポート',
+			'actions.close' => '閉じる',
+			'actions.copyToClipboard' => 'クリップボードにコピー',
+			'actions.copied' => 'コピー完了！',
+			'compression.dialogTitle' => '圧縮プロンプト生成',
+			'compression.dialogDescription' => '他のAIに会話コンテキストを引き継ぐための圧縮プロンプトを生成します',
+			'compression.level' => '圧縮レベル',
+			'compression.levelMinimal' => '最小',
+			'compression.levelBalanced' => 'バランス',
+			'compression.levelAggressive' => '積極的',
+			'compression.format' => '形式',
+			'compression.preview' => 'プレビュー',
+			'compression.originalTokens' => '元のトークン数',
+			'compression.compressedTokens' => '圧縮後',
+			'compression.compressionRatio' => '圧縮率',
+			'compression.reductionRate' => '削減率',
+			'compression.characterCount' => ({required Object count}) => '${count}文字',
+			'today.greetingMorning' => 'おはようございます',
+			'today.greetingAfternoon' => 'こんにちは',
+			'today.greetingEvening' => 'こんばんは',
+			'today.totalMemos' => '総メモ数',
+			'today.todaysMemos' => '今日のメモ',
+			'today.pinned' => 'ピン留め',
+			'today.flashbackTitle' => '今日のフラッシュバック',
+			'today.flashbackSubtitle' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, one: '${count}件の復習カードが待っています', other: '${count}件の復習カードが待っています', ), 
+			'today.recentActivity' => '最近のアクティビティ',
+			'time.justNow' => 'たった今',
+			'time.minutesAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, one: '${count}分前', other: '${count}分前', ), 
+			'time.hoursAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, one: '${count}時間前', other: '${count}時間前', ), 
+			'time.daysAgo' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, one: '${count}日前', other: '${count}日前', ), 
 			'sort.updatedDesc' => '更新日（新しい順）',
 			'sort.updatedAsc' => '更新日（古い順）',
 			'sort.createdDesc' => '作成日（新しい順）',
@@ -566,6 +699,15 @@ extension on StringsJa {
 			'sort.messageCountAsc' => 'メッセージ数（少ない順）',
 			'sort.titleAsc' => 'タイトル（A-Z）',
 			'sort.titleDesc' => 'タイトル（Z-A）',
+			'filter.active' => 'アクティブ',
+			'filter.archived' => 'アーカイブ',
+			'filter.all' => 'すべて',
+			'filter.allSources' => 'すべてのソース',
+			'filter.allTime' => 'すべての期間',
+			'filter.today' => '今日',
+			'filter.thisWeek' => '今週',
+			'filter.thisMonth' => '今月',
+			'filter.last3Months' => '過去3ヶ月',
 			'banner.todayFlashback' => '🎯 今日のフラッシュバック',
 			'banner.itemsRemaining' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(count, one: '${count}件', other: '${count}件', ), 
 			'import.title' => 'ファイルをインポート',

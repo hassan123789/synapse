@@ -136,7 +136,62 @@
 		"today": "今天",
 		"all": "全部",
 		"flashback": "复习",
-		"discover": "发现"
+		"discover": "发现",
+		"settings": "设置"
+	},
+
+	"actions": {
+		"import": "导入",
+		"close": "关闭",
+		"copyToClipboard": "复制到剪贴板",
+		"copied": "已复制！"
+	},
+
+	"compression": {
+		"dialogTitle": "生成压缩提示词",
+		"dialogDescription": "生成压缩提示词以将对话上下文传递给其他AI",
+		"level": "压缩级别",
+		"levelMinimal": "最小",
+		"levelBalanced": "平衡",
+		"levelAggressive": "激进",
+		"format": "格式",
+		"preview": "预览",
+		"originalTokens": "原始令牌数",
+		"compressedTokens": "压缩后",
+		"compressionRatio": "压缩率",
+		"reductionRate": "减少率",
+		"characterCount(count)": "$count个字符"
+	},
+
+	"today": {
+		"greetingMorning": "早上好",
+		"greetingAfternoon": "下午好",
+		"greetingEvening": "晚上好",
+		"totalMemos": "总笔记数",
+		"todaysMemos": "今日笔记",
+		"pinned": "已固定",
+		"flashbackTitle": "今日复习",
+		"flashbackSubtitle(count)": {
+			"one": "$count张复习卡片等待中",
+			"other": "$count张复习卡片等待中"
+		},
+		"recentActivity": "最近活动"
+	},
+
+	"time": {
+		"justNow": "刚刚",
+		"minutesAgo(count)": {
+			"one": "$count分钟前",
+			"other": "$count分钟前"
+		},
+		"hoursAgo(count)": {
+			"one": "$count小时前",
+			"other": "$count小时前"
+		},
+		"daysAgo(count)": {
+			"one": "$count天前",
+			"other": "$count天前"
+		}
 	},
 
 	"sort": {
@@ -148,6 +203,18 @@
 		"messageCountAsc": "消息数（最少）",
 		"titleAsc": "标题（A-Z）",
 		"titleDesc": "标题（Z-A）"
+	},
+
+	"filter": {
+		"active": "活跃",
+		"archived": "已归档",
+		"all": "全部",
+		"allSources": "所有来源",
+		"allTime": "全部时间",
+		"today": "今天",
+		"thisWeek": "本周",
+		"thisMonth": "本月",
+		"last3Months": "近3个月"
 	},
 
 	"banner": {

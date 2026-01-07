@@ -136,7 +136,62 @@
 		"today": "今天",
 		"all": "全部",
 		"flashback": "複習",
-		"discover": "探索"
+		"discover": "探索",
+		"settings": "設定"
+	},
+
+	"actions": {
+		"import": "匯入",
+		"close": "關閉",
+		"copyToClipboard": "複製到剪貼簿",
+		"copied": "已複製！"
+	},
+
+	"compression": {
+		"dialogTitle": "產生壓縮提示詞",
+		"dialogDescription": "產生壓縮提示詞以將對話上下文傳遞給其他AI",
+		"level": "壓縮級別",
+		"levelMinimal": "最小",
+		"levelBalanced": "平衡",
+		"levelAggressive": "積極",
+		"format": "格式",
+		"preview": "預覽",
+		"originalTokens": "原始權杖數",
+		"compressedTokens": "壓縮後",
+		"compressionRatio": "壓縮率",
+		"reductionRate": "減少率",
+		"characterCount(count)": "$count個字元"
+	},
+
+	"today": {
+		"greetingMorning": "早安",
+		"greetingAfternoon": "午安",
+		"greetingEvening": "晚安",
+		"totalMemos": "總筆記數",
+		"todaysMemos": "今日筆記",
+		"pinned": "已釘選",
+		"flashbackTitle": "今日複習",
+		"flashbackSubtitle(count)": {
+			"one": "$count張複習卡片等待中",
+			"other": "$count張複習卡片等待中"
+		},
+		"recentActivity": "最近活動"
+	},
+
+	"time": {
+		"justNow": "剛剛",
+		"minutesAgo(count)": {
+			"one": "$count分鐘前",
+			"other": "$count分鐘前"
+		},
+		"hoursAgo(count)": {
+			"one": "$count小時前",
+			"other": "$count小時前"
+		},
+		"daysAgo(count)": {
+			"one": "$count天前",
+			"other": "$count天前"
+		}
 	},
 
 	"sort": {
@@ -148,6 +203,18 @@
 		"messageCountAsc": "訊息數（最少）",
 		"titleAsc": "標題（A-Z）",
 		"titleDesc": "標題（Z-A）"
+	},
+
+	"filter": {
+		"active": "進行中",
+		"archived": "已封存",
+		"all": "全部",
+		"allSources": "所有來源",
+		"allTime": "全部時間",
+		"today": "今天",
+		"thisWeek": "本週",
+		"thisMonth": "本月",
+		"last3Months": "近3個月"
 	},
 
 	"banner": {
