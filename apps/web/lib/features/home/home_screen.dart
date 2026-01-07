@@ -93,6 +93,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       HomeDestination.flashback => const FlashbackView(),
       HomeDestination.discover => const DiscoverView(),
+      HomeDestination.memory => const MemoryView(),
     };
   }
 }

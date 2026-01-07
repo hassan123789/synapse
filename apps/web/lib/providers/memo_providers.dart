@@ -57,6 +57,7 @@ export 'package:synapse_ui/synapse_ui.dart'
         memoryEmbeddingServiceProvider,
         memoryAgentServiceProvider,
         memoryStatisticsProvider,
+        relatedFactsProvider,
         unsummarizedMemoCountProvider,
         batchSummarizationProgressProvider,
         BatchSummarizationProgressNotifier,

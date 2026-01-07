@@ -14,6 +14,9 @@ enum HomeDestination {
 
   /// 発見
   discover,
+
+  /// メモリ設定（Knowledge Management）
+  memory,
 }
 
 /// ホームナビゲーション設定
@@ -55,6 +58,12 @@ List<HomeNavigationItem> getDefaultHomeNavigationItems() => [
     icon: Icons.explore_outlined,
     selectedIcon: Icons.explore,
     label: t.navigation.discover,
+  ),
+  const HomeNavigationItem(
+    destination: HomeDestination.memory,
+    icon: Icons.psychology_outlined,
+    selectedIcon: Icons.psychology,
+    label: 'Memory',
   ),
 ];
 

@@ -33,10 +33,18 @@ class TodayScreen extends ConsumerWidget {
       ),
       data: (memos) {
         final flashbackCount = flashbackAsync.value?.items.length ?? 0;
+        final memoryStats = ref.watch(memoryStatisticsProvider).value;
 
         return SharedTodayScreen(
           memos: memos,
           flashbackItemCount: flashbackCount,
+          memoryStatistics: memoryStats,
+          onMemoryStatisticsTap: () {
+            // Memory Settings 画面へ遷移
+            ref
+                .read(homeDestinationProvider.notifier)
+                .set(HomeDestination.memory);
+          },
           onStartFlashback: () {
             ref
                 .read(homeDestinationProvider.notifier)

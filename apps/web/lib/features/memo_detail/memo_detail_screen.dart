@@ -17,10 +17,19 @@ class MemoDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 関連ファクトを取得
+    final relatedFactsAsync = ref.watch(relatedFactsProvider(memo.id));
+
     return SharedMemoDetailScreen(
       memo: memo,
       allowTagEdit: true,
       showDeleteButton: true,
+      relatedFacts: relatedFactsAsync.value ?? [],
+      onFactTap: (fact) {
+        // Memory Settings画面へ遷移
+        Navigator.of(context).pop();
+        ref.read(homeDestinationProvider.notifier).set(HomeDestination.memory);
+      },
       onColorChanged: (m, color) async {
         final repo = ref.read(memoRepositoryProvider);
         await repo.updateColor(m.id, color);

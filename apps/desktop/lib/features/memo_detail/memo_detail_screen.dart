@@ -17,6 +17,7 @@ final _logger = Logger.ui('MemoDetail');
 /// - AI要約
 /// - Markdownエクスポート
 /// - 圧縮プロンプト生成
+/// - 関連ファクト表示（Memory Agent統合）
 class MemoDetailScreen extends ConsumerWidget {
   final AIMemo memo;
 
@@ -28,10 +29,23 @@ class MemoDetailScreen extends ConsumerWidget {
     final aiConfig = ref.watch(aiConfigProvider);
     final hasApiKey = aiConfig.apiKey?.isNotEmpty ?? false;
 
+    // 関連ファクトを取得
+    final relatedFactsAsync = ref.watch(relatedFactsProvider(memo.id));
+
     return SharedMemoDetailScreen(
       memo: memo,
       allowTagEdit: true,
       showDeleteButton: false,
+      relatedFacts: relatedFactsAsync.value ?? [],
+      onFactTap: (fact) {
+        // Memory Settings画面へ遷移
+        _logger.debug(
+          'Fact tapped, navigating to Memory',
+          data: {'factId': fact.id},
+        );
+        Navigator.of(context).pop();
+        ref.read(homeDestinationProvider.notifier).set(HomeDestination.memory);
+      },
       extraActions: [
         // AI要約ボタン（APIキー設定時のみ表示）
         if (hasApiKey)

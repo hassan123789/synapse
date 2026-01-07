@@ -27,6 +27,8 @@ export 'src/theme/tokens/tokens.dart';
 // Views - Shared
 export 'src/views/discover_view.dart';
 export 'src/views/flashback_view.dart';
+export 'src/views/memory_settings_screen.dart';
+export 'src/views/memory_view.dart';
 export 'src/views/shared_all_memos_view.dart';
 export 'src/views/shared_home_screen.dart';
 export 'src/views/shared_memo_detail_screen.dart';
