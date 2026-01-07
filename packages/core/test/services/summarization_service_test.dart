@@ -53,10 +53,10 @@ void main() {
       const config = AIProviderConfig(
         provider: AIProvider.gemini,
         apiKey: 'test-key',
-        model: 'gemini-2.0-flash-exp',
+        model: 'gemini-3-pro-preview',
       );
 
-      expect(config.effectiveModel, 'gemini-2.0-flash-exp');
+      expect(config.effectiveModel, 'gemini-3-pro-preview');
     });
 
     test('should return default base URL for gemini', () {
