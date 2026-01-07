@@ -48,6 +48,8 @@ export 'src/widgets/memo_card.dart';
 export 'src/widgets/memo_detail/memo_detail_widgets.dart';
 // Widgets - Memo Filters (shared filter UI)
 export 'src/widgets/memo_filters/memo_filters.dart';
+// Widgets - Memory (AI Memory Agent UI)
+export 'src/widgets/memory/memory_widgets.dart';
 export 'src/widgets/prompt_compression_dialog.dart';
 export 'src/widgets/search_bar.dart';
 export 'src/widgets/skeleton_loader.dart';
