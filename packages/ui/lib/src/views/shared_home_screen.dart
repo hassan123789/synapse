@@ -99,6 +99,11 @@ class SharedHomeScreen extends StatelessWidget {
         selectedIcon: Icons.explore,
         label: t.navigation.discover,
       ),
+      SidebarItem(
+        icon: Icons.psychology_outlined,
+        selectedIcon: Icons.psychology,
+        label: 'Memory',
+      ),
     ];
   }
 
@@ -109,6 +114,7 @@ class SharedHomeScreen extends StatelessWidget {
       HomeDestination.all,
       HomeDestination.flashback,
       HomeDestination.discover,
+      HomeDestination.memory,
     ];
   }
 
