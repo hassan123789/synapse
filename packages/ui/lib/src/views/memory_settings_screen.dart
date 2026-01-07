@@ -44,6 +44,18 @@ class MemorySettingsScreen extends StatefulWidget {
   /// 戻るボタンのコールバック
   final VoidCallback? onBack;
 
+  /// メモ分析開始時のコールバック
+  final Future<void> Function()? onStartAnalysis;
+
+  /// 分析中かどうか
+  final bool isAnalyzing;
+
+  /// 分析の進捗（0.0〜1.0）
+  final double analysisProgress;
+
+  /// 分析対象のメモ数
+  final int? totalMemosToAnalyze;
+
   const MemorySettingsScreen({
     required this.facts,
     this.isLoading = false,
@@ -53,6 +65,10 @@ class MemorySettingsScreen extends StatefulWidget {
     this.onArchiveFact,
     this.onFactTap,
     this.onBack,
+    this.onStartAnalysis,
+    this.isAnalyzing = false,
+    this.analysisProgress = 0.0,
+    this.totalMemosToAnalyze,
     super.key,
   });
 
@@ -171,6 +187,10 @@ class _MemorySettingsScreenState extends State<MemorySettingsScreen> {
                 ? _EmptyState(
                     hasFilters:
                         _selectedCategory != null || _searchQuery.isNotEmpty,
+                    onStartAnalysis: widget.onStartAnalysis,
+                    isAnalyzing: widget.isAnalyzing,
+                    analysisProgress: widget.analysisProgress,
+                    totalMemosToAnalyze: widget.totalMemosToAnalyze,
                   )
                 : _FactList(
                     facts: _filteredFacts,
@@ -435,12 +455,23 @@ class _FilterChip extends StatelessWidget {
 /// 空状態
 class _EmptyState extends StatelessWidget {
   final bool hasFilters;
+  final Future<void> Function()? onStartAnalysis;
+  final bool isAnalyzing;
+  final double analysisProgress;
+  final int? totalMemosToAnalyze;
 
-  const _EmptyState({required this.hasFilters});
+  const _EmptyState({
+    required this.hasFilters,
+    this.onStartAnalysis,
+    this.isAnalyzing = false,
+    this.analysisProgress = 0.0,
+    this.totalMemosToAnalyze,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return Center(
       child: Column(
@@ -460,9 +491,52 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            hasFilters ? 'フィルターを変更してみてください' : 'メモを処理すると、知識が自動抽出されます',
+            hasFilters ? 'フィルターを変更してみてください' : 'メモを分析すると、知識が自動抽出されます',
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
           ),
+          // 分析ボタンまたは進捗
+          if (!hasFilters && onStartAnalysis != null) ...[
+            const SizedBox(height: 24),
+            if (isAnalyzing) ...[
+              SizedBox(
+                width: 200,
+                child: Column(
+                  children: [
+                    LinearProgressIndicator(value: analysisProgress),
+                    const SizedBox(height: 8),
+                    Text(
+                      '分析中... ${(analysisProgress * 100).toInt()}%',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    if (totalMemosToAnalyze != null)
+                      Text(
+                        '$totalMemosToAnalyze 件のメモを処理中',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.hintColor,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ] else
+              FilledButton.icon(
+                onPressed: onStartAnalysis,
+                icon: const Icon(Icons.auto_awesome),
+                label: Text(
+                  totalMemosToAnalyze != null
+                      ? '$totalMemosToAnalyze件のメモを分析'
+                      : 'メモを分析',
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                ),
+              ),
+          ],
         ],
       ),
     );

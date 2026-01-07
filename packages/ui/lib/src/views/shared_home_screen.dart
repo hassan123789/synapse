@@ -99,7 +99,7 @@ class SharedHomeScreen extends StatelessWidget {
         selectedIcon: Icons.explore,
         label: t.navigation.discover,
       ),
-      SidebarItem(
+      const SidebarItem(
         icon: Icons.psychology_outlined,
         selectedIcon: Icons.psychology,
         label: 'Memory',
