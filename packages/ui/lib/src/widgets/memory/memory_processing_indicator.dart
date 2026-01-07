@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:synapse_ui/src/models/memory_processing_state.dart';
 import 'package:synapse_ui/src/theme/tokens/tokens.dart';
 
 /// メモリ処理中のインジケーター
@@ -13,6 +14,21 @@ class MemoryProcessingIndicator extends StatelessWidget {
     this.isIndeterminate = false,
     super.key,
   });
+
+  /// MemoryProcessingState モデルから構築するファクトリコンストラクタ
+  factory MemoryProcessingIndicator.fromState({
+    required MemoryProcessingState state,
+    int? total,
+    Key? key,
+  }) {
+    return MemoryProcessingIndicator(
+      key: key,
+      message: state.currentStep.displayName,
+      isIndeterminate: state.progress <= 0,
+      current: state.progress > 0 ? (state.progress * 100).round() : null,
+      total: state.progress > 0 ? 100 : total,
+    );
+  }
 
   /// 現在の処理数
   final int? current;

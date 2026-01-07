@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:synapse_core/synapse_core.dart';
 
 import 'package:synapse_ui/src/theme/tokens/tokens.dart';
-
 import 'package:synapse_ui/src/widgets/memory/memory_category_badge.dart';
 
 /// メモリ統計を表示するカードウィジェット
@@ -19,6 +18,25 @@ class MemoryStatisticsCard extends StatelessWidget {
     this.onTap,
     super.key,
   });
+
+  /// MemoryStatistics モデルから構築するファクトリコンストラクタ
+  factory MemoryStatisticsCard.fromStatistics({
+    required MemoryStatistics statistics,
+    bool showCategoryBreakdown = true,
+    VoidCallback? onTap,
+    Key? key,
+  }) {
+    return MemoryStatisticsCard(
+      key: key,
+      totalFacts: statistics.totalFacts,
+      totalLinks: statistics.totalLinks,
+      totalEntities: statistics.totalEntities,
+      factsByCategory: statistics.factsByCategory,
+      verifiedFacts: statistics.verifiedFacts,
+      showCategoryBreakdown: showCategoryBreakdown,
+      onTap: onTap,
+    );
+  }
 
   final int totalFacts;
   final int totalLinks;

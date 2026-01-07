@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:synapse_core/synapse_core.dart';
 
+import 'package:synapse_ui/src/widgets/memory/memory_widgets.dart';
+
 /// 共通 Today ダッシュボード
 ///
 /// Linear/Notion スタイルのダッシュボード:
 /// - 挨拶 + 日付
 /// - 統計カード (メモ数、今日のメモ、ピン留め)
+/// - メモリ統計（オプション）
 /// - Flashback バナー
 /// - Pinned メモ
 /// - Recent Activity
@@ -15,6 +18,7 @@ import 'package:synapse_core/synapse_core.dart';
 /// SharedTodayScreen(
 ///   memos: memos,
 ///   flashbackItemCount: flashbackData.items.length,
+///   memoryStatistics: memoryStats, // optional
 ///   isLoading: isLoading,
 ///   onStartFlashback: () => navigateToFlashback(),
 ///   onMemoTap: (memo) => navigateToDetail(memo),
@@ -27,6 +31,8 @@ class SharedTodayScreen extends StatelessWidget {
     required this.onStartFlashback,
     required this.onMemoTap,
     super.key,
+    this.memoryStatistics,
+    this.onMemoryStatisticsTap,
     this.isLoading = false,
     this.error,
   });
@@ -36,6 +42,12 @@ class SharedTodayScreen extends StatelessWidget {
 
   /// フラッシュバックアイテム数
   final int flashbackItemCount;
+
+  /// メモリ統計（synapse_core の MemoryStatistics）
+  final MemoryStatistics? memoryStatistics;
+
+  /// メモリ統計タップ時のコールバック
+  final VoidCallback? onMemoryStatisticsTap;
 
   /// ローディング中かどうか
   final bool isLoading;
@@ -72,6 +84,21 @@ class SharedTodayScreen extends StatelessWidget {
         ),
 
         const SliverToBoxAdapter(child: SizedBox(height: 24)),
+
+        // Memory Statistics Section (if available)
+        if (memoryStatistics != null && memoryStatistics!.totalFacts > 0)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: MemoryStatisticsCard.fromStatistics(
+                statistics: memoryStatistics!,
+                onTap: onMemoryStatisticsTap,
+              ),
+            ),
+          ),
+
+        if (memoryStatistics != null && memoryStatistics!.totalFacts > 0)
+          const SliverToBoxAdapter(child: SizedBox(height: 24)),
 
         // Flashback Section
         if (flashbackItemCount > 0)

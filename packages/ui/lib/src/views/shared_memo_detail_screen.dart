@@ -5,6 +5,7 @@ import 'package:synapse_core/synapse_core.dart';
 import 'package:synapse_ui/src/widgets/memo_detail/color_label_button.dart';
 import 'package:synapse_ui/src/widgets/memo_detail/message_bubble.dart';
 import 'package:synapse_ui/src/widgets/memo_detail/tags_section.dart';
+import 'package:synapse_ui/src/widgets/memory/memory_widgets.dart';
 
 /// UI層のLogger
 final _logger = Logger.ui('SharedMemoDetail');
@@ -36,6 +37,12 @@ class SharedMemoDetailScreen extends StatefulWidget {
   /// 削除時のコールバック
   final Future<void> Function(AIMemo memo)? onDelete;
 
+  /// このメモに関連するファクト一覧
+  final List<MemoryFact>? relatedFacts;
+
+  /// ファクトタップ時のコールバック
+  final ValueChanged<MemoryFact>? onFactTap;
+
   /// タグ編集を許可するか（Web版ではreadonly にする場合）
   final bool allowTagEdit;
 
@@ -54,6 +61,8 @@ class SharedMemoDetailScreen extends StatefulWidget {
     this.onToggleArchive,
     this.onTagsChanged,
     this.onDelete,
+    this.relatedFacts,
+    this.onFactTap,
     this.allowTagEdit = true,
     this.showDeleteButton = false,
     this.useHighPerformanceList = false,
@@ -359,6 +368,17 @@ class _SharedMemoDetailScreenState extends State<SharedMemoDetailScreen> {
           if (widget.extraHeaderContent != null) ...[
             const SizedBox(height: 12),
             widget.extraHeaderContent!(_memo),
+          ],
+
+          // 関連ファクト（Memory Context）
+          if (widget.relatedFacts != null &&
+              widget.relatedFacts!.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            MemoryContextPanel(
+              facts: widget.relatedFacts!,
+              title: 'このメモから抽出された知識',
+              onFactTap: widget.onFactTap,
+            ),
           ],
 
           // タグ

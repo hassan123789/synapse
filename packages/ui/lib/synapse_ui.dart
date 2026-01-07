@@ -9,6 +9,9 @@
 /// - WCAG 2.2: AA 4.5:1 / AAA 7:1 コントラスト
 library;
 
+// Models - Shared UI data models
+export 'src/models/models.dart';
+
 // Providers - Shared state management
 export 'src/providers/ai_providers.dart';
 export 'src/providers/command_actions_builder.dart';
