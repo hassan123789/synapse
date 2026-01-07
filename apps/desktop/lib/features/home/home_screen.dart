@@ -6,6 +6,8 @@ import 'package:window_manager/window_manager.dart';
 
 import '../settings/settings_screen.dart';
 import '../today/today_screen.dart';
+import '../memo_detail/memo_detail_screen.dart';
+import '../../providers/memo_providers.dart';
 import 'views/all_memos_view.dart';
 import 'views/discover_view.dart';
 import 'views/flashback_view.dart';
@@ -113,7 +115,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
       ),
       HomeDestination.flashback => const FlashbackView(),
       HomeDestination.discover => const DiscoverView(),
-      HomeDestination.memory => const MemoryView(),
+      HomeDestination.memory => MemoryView(
+        onSourceMemoTap: (memoId) async {
+          _logger.debug(
+            'Navigating to source memo from Memory',
+            data: {'memoId': memoId},
+          );
+          final repo = ref.read(memoRepositoryProvider);
+          final memo = await repo.getById(memoId);
+          if (memo != null && mounted) {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => MemoDetailScreen(memo: memo)),
+            );
+          }
+        },
+      ),
     };
   }
 }

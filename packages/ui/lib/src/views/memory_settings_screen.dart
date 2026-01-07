@@ -28,13 +28,15 @@ class MemorySettingsScreen extends StatefulWidget {
   final MemoryStatistics? statistics;
 
   /// ファクト検証時のコールバック
-  final Future<void> Function(MemoryFact fact, bool isVerified)? onVerifyFact;
+  final Future<void> Function(MemoryFact fact, {required bool isVerified})?
+  onVerifyFact;
 
   /// ファクト削除時のコールバック
   final Future<void> Function(MemoryFact fact)? onDeleteFact;
 
   /// ファクトアーカイブ時のコールバック
-  final Future<void> Function(MemoryFact fact, bool isArchived)? onArchiveFact;
+  final Future<void> Function(MemoryFact fact, {required bool isArchived})?
+  onArchiveFact;
 
   /// ファクトタップ時のコールバック（ソースメモへ遷移など）
   final ValueChanged<MemoryFact>? onFactTap;
@@ -470,9 +472,11 @@ class _EmptyState extends StatelessWidget {
 /// ファクト一覧
 class _FactList extends StatelessWidget {
   final List<MemoryFact> facts;
-  final Future<void> Function(MemoryFact, bool)? onVerifyFact;
+  final Future<void> Function(MemoryFact, {required bool isVerified})?
+  onVerifyFact;
   final Future<void> Function(MemoryFact)? onDeleteFact;
-  final Future<void> Function(MemoryFact, bool)? onArchiveFact;
+  final Future<void> Function(MemoryFact, {required bool isArchived})?
+  onArchiveFact;
   final ValueChanged<MemoryFact>? onFactTap;
 
   const _FactList({
@@ -511,9 +515,10 @@ class _FactList extends StatelessWidget {
 /// - 操作ボタン（ホバー/タップで表示）
 class _FactCard extends StatefulWidget {
   final MemoryFact fact;
-  final Future<void> Function(MemoryFact, bool)? onVerify;
+  final Future<void> Function(MemoryFact, {required bool isVerified})? onVerify;
   final Future<void> Function(MemoryFact)? onDelete;
-  final Future<void> Function(MemoryFact, bool)? onArchive;
+  final Future<void> Function(MemoryFact, {required bool isArchived})?
+  onArchive;
   final ValueChanged<MemoryFact>? onTap;
 
   const _FactCard({
@@ -635,7 +640,8 @@ class _FactCardState extends State<_FactCard> {
             ),
             tooltip: fact.isVerified ? '検証を取り消し' : '検証する',
             color: fact.isVerified ? Colors.green : null,
-            onPressed: () => widget.onVerify!(fact, !fact.isVerified),
+            onPressed: () =>
+                widget.onVerify!(fact, isVerified: !fact.isVerified),
           ),
         // 削除
         if (widget.onDelete != null)

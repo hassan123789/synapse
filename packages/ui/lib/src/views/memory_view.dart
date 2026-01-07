@@ -20,7 +20,11 @@ final allFactsStreamProvider = StreamProvider<List<MemoryFact>>((ref) {
 /// 蓄積された知識（Facts）を管理。
 /// Desktop/Web 両方で共有。
 class MemoryView extends ConsumerWidget {
-  const MemoryView({super.key});
+  /// ソースメモタップ時のコールバック
+  /// sourceMemoryId を受け取り、該当メモの詳細画面へ遷移する
+  final void Function(String memoId)? onSourceMemoTap;
+
+  const MemoryView({super.key, this.onSourceMemoTap});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,7 +64,7 @@ class MemoryView extends ConsumerWidget {
         return MemorySettingsScreen(
           facts: facts,
           statistics: statsAsync.value,
-          onVerifyFact: (fact, isVerified) async {
+          onVerifyFact: (fact, {required bool isVerified}) async {
             _logger.info(
               'Verifying fact',
               data: {'factId': fact.id, 'isVerified': isVerified},
@@ -86,7 +90,7 @@ class MemoryView extends ConsumerWidget {
               );
             }
           },
-          onArchiveFact: (fact, isArchived) async {
+          onArchiveFact: (fact, {required bool isArchived}) async {
             _logger.info(
               'Archiving fact',
               data: {'factId': fact.id, 'isArchived': isArchived},
@@ -97,7 +101,10 @@ class MemoryView extends ConsumerWidget {
           },
           onFactTap: (fact) {
             _logger.debug('Fact tapped', data: {'factId': fact.id});
-            // TODO: ソースメモへ遷移
+            // ソースメモへ遷移
+            if (fact.sourceMemoryId != null && onSourceMemoTap != null) {
+              onSourceMemoTap!(fact.sourceMemoryId!);
+            }
           },
         );
       },

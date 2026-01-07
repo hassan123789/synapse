@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:riverpod/src/providers/future_provider.dart';
 import 'package:synapse_core/synapse_core.dart';
 import 'package:synapse_ui/src/models/memory_processing_state.dart';
 
@@ -272,14 +271,14 @@ final memoryEntityRepoProvider = Provider<MemoryEntityRepository>((ref) {
 });
 
 /// メモに関連するファクトを取得するProvider（共通）
-final FutureProviderFamily<List<MemoryFact>, String> relatedFactsProvider =
-    FutureProvider.family<List<MemoryFact>, String>((
-      ref,
-      memoId,
-    ) async {
-      final factRepo = ref.watch(memoryFactRepoProvider);
-      return factRepo.getBySourceMemoryId(memoId);
-    });
+// ignore: specify_nonobvious_property_types
+final relatedFactsProvider = FutureProvider.family<List<MemoryFact>, String>((
+  ref,
+  memoId,
+) async {
+  final factRepo = ref.watch(memoryFactRepoProvider);
+  return factRepo.getBySourceMemoryId(memoId);
+});
 
 // ============================================================================
 // Memory Agent Service

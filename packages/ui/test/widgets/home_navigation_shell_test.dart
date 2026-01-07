@@ -5,11 +5,12 @@ import 'package:synapse_ui/synapse_ui.dart';
 void main() {
   group('HomeDestination', () {
     test('has all expected values', () {
-      expect(HomeDestination.values, hasLength(4));
+      expect(HomeDestination.values, hasLength(5));
       expect(HomeDestination.values, contains(HomeDestination.today));
       expect(HomeDestination.values, contains(HomeDestination.all));
       expect(HomeDestination.values, contains(HomeDestination.flashback));
       expect(HomeDestination.values, contains(HomeDestination.discover));
+      expect(HomeDestination.values, contains(HomeDestination.memory));
     });
   });
 
@@ -30,8 +31,8 @@ void main() {
   });
 
   group('getDefaultHomeNavigationItems', () {
-    test('has 4 items', () {
-      expect(getDefaultHomeNavigationItems(), hasLength(4));
+    test('has 5 items', () {
+      expect(getDefaultHomeNavigationItems(), hasLength(5));
     });
 
     test('first item is Today', () {
@@ -56,6 +57,12 @@ void main() {
       final item = getDefaultHomeNavigationItems()[3];
       expect(item.destination, HomeDestination.discover);
       expect(item.label, 'Discover');
+    });
+
+    test('fifth item is Memory', () {
+      final item = getDefaultHomeNavigationItems()[4];
+      expect(item.destination, HomeDestination.memory);
+      expect(item.label, 'Memory');
     });
   });
 
