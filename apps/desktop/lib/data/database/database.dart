@@ -11,7 +11,20 @@ import 'tables.dart';
 
 part 'database.g.dart';
 
-@DriftDatabase(tables: [Memos, Tags, MemoTags, FlashbackCards, ReviewLogs])
+@DriftDatabase(
+  tables: [
+    Memos,
+    Tags,
+    MemoTags,
+    FlashbackCards,
+    ReviewLogs,
+    // Memory Agent tables
+    MemoryFacts,
+    MemoryEmbeddings,
+    MemoryLinks,
+    MemoryEntities,
+  ],
+)
 class SynapseDatabase extends _$SynapseDatabase {
   SynapseDatabase() : super(_openConnection());
 
@@ -19,7 +32,7 @@ class SynapseDatabase extends _$SynapseDatabase {
   SynapseDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -40,6 +53,13 @@ class SynapseDatabase extends _$SynapseDatabase {
         await customStatement(
           'ALTER TABLE memos ADD COLUMN summary_generated_at INTEGER',
         );
+      }
+      if (from < 4) {
+        // Add Memory Agent tables
+        await m.createTable(memoryFacts);
+        await m.createTable(memoryEmbeddings);
+        await m.createTable(memoryLinks);
+        await m.createTable(memoryEntities);
       }
     },
   );

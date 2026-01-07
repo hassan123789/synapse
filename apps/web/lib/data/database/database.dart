@@ -8,12 +8,25 @@ import 'tables.dart';
 
 part 'database.g.dart';
 
-@DriftDatabase(tables: [Memos, Tags, MemoTags, FlashbackCards, ReviewLogs])
+@DriftDatabase(
+  tables: [
+    Memos,
+    Tags,
+    MemoTags,
+    FlashbackCards,
+    ReviewLogs,
+    // Memory Agent tables
+    MemoryFacts,
+    MemoryEmbeddings,
+    MemoryLinks,
+    MemoryEntities,
+  ],
+)
 class SynapseWebDatabase extends _$SynapseWebDatabase {
   SynapseWebDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -24,6 +37,13 @@ class SynapseWebDatabase extends _$SynapseWebDatabase {
       if (from < 2) {
         await m.createTable(flashbackCards);
         await m.createTable(reviewLogs);
+      }
+      if (from < 3) {
+        // Add Memory Agent tables
+        await m.createTable(memoryFacts);
+        await m.createTable(memoryEmbeddings);
+        await m.createTable(memoryLinks);
+        await m.createTable(memoryEntities);
       }
     },
   );

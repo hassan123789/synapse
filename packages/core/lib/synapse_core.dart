@@ -18,6 +18,10 @@ export 'src/models/summarization_result.dart';
 // Repositories
 export 'src/repositories/flashback_card_repository.dart';
 export 'src/repositories/memo_repository.dart';
+export 'src/repositories/memory_embedding_repository.dart';
+export 'src/repositories/memory_entity_repository.dart';
+export 'src/repositories/memory_fact_repository.dart';
+export 'src/repositories/memory_link_repository.dart';
 // Services
 export 'src/services/chatgpt_parser.dart';
 export 'src/services/claude_parser.dart';
