@@ -206,6 +206,37 @@ final summarizationServiceProvider = Provider<SummarizationService?>((ref) {
   );
 });
 
+// ============================================================================
+// Memory Agent Services
+// ============================================================================
+
+/// メモリ抽出サービスのプロバイダー
+/// APIキーがない場合は null を返す
+final memoryExtractionServiceProvider = Provider<MemoryExtractionService?>((
+  ref,
+) {
+  final config = ref.watch(aiConfigProvider);
+
+  if (!config.hasApiKey) return null;
+
+  return GeminiMemoryExtractionService(
+    apiKey: config.apiKey!,
+    model: config.model ?? 'gemini-3-flash-preview',
+  );
+});
+
+/// メモリ埋め込みサービスのプロバイダー
+/// APIキーがない場合は null を返す
+final memoryEmbeddingServiceProvider = Provider<MemoryEmbeddingService?>((ref) {
+  final config = ref.watch(aiConfigProvider);
+
+  if (!config.hasApiKey) return null;
+
+  return GeminiMemoryEmbeddingService(
+    apiKey: config.apiKey!,
+  );
+});
+
 /// Database provider - must be overridden by each app
 /// Each app provides its own database implementation via ProviderScope.
 final aiDatabaseProvider = Provider<AIDatabaseInterface>((ref) {

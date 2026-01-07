@@ -3,8 +3,12 @@ import 'package:synapse_core/synapse_core.dart';
 import 'package:synapse_ui/synapse_ui.dart' as shared;
 
 import '../data/database/database.dart';
-import '../data/repositories/drift_memo_repository.dart';
 import '../data/repositories/drift_flashback_card_repository.dart';
+import '../data/repositories/drift_memo_repository.dart';
+import '../data/repositories/drift_memory_embedding_repository.dart';
+import '../data/repositories/drift_memory_entity_repository.dart';
+import '../data/repositories/drift_memory_fact_repository.dart';
+import '../data/repositories/drift_memory_link_repository.dart';
 
 // =============================================================================
 // Re-export shared types from synapse_core
@@ -49,6 +53,8 @@ export 'package:synapse_ui/synapse_ui.dart'
         AIConfigState,
         AIConfigNotifier,
         summarizationServiceProvider,
+        memoryExtractionServiceProvider,
+        memoryEmbeddingServiceProvider,
         unsummarizedMemoCountProvider,
         batchSummarizationProgressProvider,
         BatchSummarizationProgressNotifier,
@@ -90,6 +96,36 @@ final flashbackCardRepositoryProvider = Provider<FlashbackCardRepository>((
 ) {
   final db = ref.watch(databaseProvider);
   return DriftFlashbackCardRepository(db);
+});
+
+// =============================================================================
+// Memory Agent Repository Providers
+// =============================================================================
+
+/// MemoryFact Repository provider
+final memoryFactRepositoryProvider = Provider<MemoryFactRepository>((ref) {
+  final db = ref.watch(databaseProvider);
+  return DriftMemoryFactRepository(db);
+});
+
+/// MemoryEmbedding Repository provider
+final memoryEmbeddingRepositoryProvider = Provider<MemoryEmbeddingRepository>((
+  ref,
+) {
+  final db = ref.watch(databaseProvider);
+  return DriftMemoryEmbeddingRepository(db);
+});
+
+/// MemoryLink Repository provider
+final memoryLinkRepositoryProvider = Provider<MemoryLinkRepository>((ref) {
+  final db = ref.watch(databaseProvider);
+  return DriftMemoryLinkRepository(db);
+});
+
+/// MemoryEntity Repository provider
+final memoryEntityRepositoryProvider = Provider<MemoryEntityRepository>((ref) {
+  final db = ref.watch(databaseProvider);
+  return DriftMemoryEntityRepository(db);
 });
 
 // =============================================================================
