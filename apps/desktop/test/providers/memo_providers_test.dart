@@ -204,10 +204,15 @@ void main() {
   });
 
   group('MemoFilterOption', () {
+    setUpAll(() {
+      // ローカライズを日本語に設定
+      LocaleSettings.setLocale(AppLocale.ja);
+    });
+
     test('ラベルが正しい', () {
-      expect(MemoFilterOption.active.label, 'アクティブ');
-      expect(MemoFilterOption.archived.label, 'アーカイブ');
-      expect(MemoFilterOption.all.label, 'すべて');
+      expect(MemoFilterOption.active.label, t.filter.active);
+      expect(MemoFilterOption.archived.label, t.filter.archived);
+      expect(MemoFilterOption.all.label, t.filter.all);
     });
   });
 
