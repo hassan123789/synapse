@@ -37,7 +37,7 @@ class MemoryProcessingState {
   final bool isProcessing;
 
   /// 処理中のメモID
-  final int? currentMemoId;
+  final String? currentMemoId;
 
   /// 現在の処理ステップ
   final MemoryProcessingStep currentStep;
@@ -63,7 +63,7 @@ class MemoryProcessingState {
 
   MemoryProcessingState copyWith({
     bool? isProcessing,
-    int? currentMemoId,
+    String? currentMemoId,
     MemoryProcessingStep? currentStep,
     double? progress,
     int? factsExtracted,

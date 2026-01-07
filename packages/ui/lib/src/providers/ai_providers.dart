@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:synapse_core/synapse_core.dart';
+import 'package:synapse_ui/src/models/memory_processing_state.dart';
 
 /// Abstract database interface for AI providers
 /// This allows each app to provide its own database implementation.
@@ -308,6 +309,77 @@ final memoryStatisticsProvider = FutureProvider<MemoryStatistics?>((ref) async {
   return service.getStatistics();
 });
 
+// ============================================================================
+// Memory Processing State
+// ============================================================================
+
+/// メモリ処理状態を管理するNotifier
+class MemoryProcessingNotifier extends Notifier<MemoryProcessingState> {
+  static const _logger = Logger('MemoryProcessingNotifier');
+
+  @override
+  MemoryProcessingState build() {
+    return const MemoryProcessingState.idle();
+  }
+
+  /// 処理開始
+  void startProcessing(String memoId) {
+    state = MemoryProcessingState.processing(
+      currentMemoId: memoId,
+      currentStep: MemoryProcessingStep.extracting,
+    );
+    _logger.debug('Memory processing started', data: {'memoId': memoId});
+  }
+
+  /// ステップ更新
+  void updateStep(MemoryProcessingStep step, {double? progress}) {
+    state = state.copyWith(
+      currentStep: step,
+      progress: progress ?? step.progressHint,
+    );
+  }
+
+  /// 処理完了
+  void complete({int factsExtracted = 0, int linksCreated = 0}) {
+    state = MemoryProcessingState(
+      currentMemoId: state.currentMemoId,
+      currentStep: MemoryProcessingStep.completed,
+      progress: 1,
+      factsExtracted: factsExtracted,
+      linksCreated: linksCreated,
+    );
+    _logger.info(
+      'Memory processing completed',
+      data: {
+        'memoId': state.currentMemoId,
+        'factsExtracted': factsExtracted,
+        'linksCreated': linksCreated,
+      },
+    );
+  }
+
+  /// エラー発生
+  void setError(String message) {
+    state = state.copyWith(
+      isProcessing: false,
+      currentStep: MemoryProcessingStep.error,
+      errorMessage: message,
+    );
+    _logger.error('Memory processing error', data: {'message': message});
+  }
+
+  /// リセット
+  void reset() {
+    state = const MemoryProcessingState.idle();
+  }
+}
+
+/// メモリ処理状態のプロバイダー
+final memoryProcessingProvider =
+    NotifierProvider<MemoryProcessingNotifier, MemoryProcessingState>(
+      MemoryProcessingNotifier.new,
+    );
+
 /// Database provider - must be overridden by each app
 /// Each app provides its own database implementation via ProviderScope.
 final aiDatabaseProvider = Provider<AIDatabaseInterface>((ref) {
@@ -524,4 +596,140 @@ class BatchSummarizationNotifier extends AsyncNotifier<void> {
 final batchSummarizationProvider =
     AsyncNotifierProvider<BatchSummarizationNotifier, void>(
       BatchSummarizationNotifier.new,
+    );
+
+// ============================================================================
+// Unified Memo Processing (Summarization + Memory Agent)
+// ============================================================================
+
+/// 統合メモ処理を実行するサービス
+///
+/// 要約とメモリ抽出を組み合わせて実行し、
+/// [memoryProcessingProvider] の状態を自動更新する。
+class UnifiedMemoProcessingNotifier extends AsyncNotifier<void> {
+  static const _logger = Logger('UnifiedMemoProcessingNotifier');
+
+  @override
+  Future<void> build() async {}
+
+  /// 単一メモを処理（要約 + メモリ抽出）
+  ///
+  /// [memo] 処理対象のメモ
+  /// [skipSummary] 要約をスキップ（既に要約済みの場合など）
+  /// [skipMemory] メモリ抽出をスキップ
+  Future<void> processMemo(
+    AIMemo memo, {
+    bool skipSummary = false,
+    bool skipMemory = false,
+  }) async {
+    final memoryNotifier = ref.read(memoryProcessingProvider.notifier);
+
+    try {
+      memoryNotifier.startProcessing(memo.id);
+
+      // 1. 要約処理
+      if (!skipSummary && !memo.isSummaryGenerated) {
+        memoryNotifier.updateStep(
+          MemoryProcessingStep.extracting,
+          progress: 0.1,
+        );
+
+        final summarizationNotifier = ref.read(
+          batchSummarizationProvider.notifier,
+        );
+        await summarizationNotifier.summarizeSingle(memo);
+      }
+
+      // 2. メモリエージェント処理
+      if (!skipMemory) {
+        final memoryAgent = ref.read(memoryAgentServiceProvider);
+        if (memoryAgent != null) {
+          memoryNotifier.updateStep(
+            MemoryProcessingStep.extracting,
+            progress: 0.3,
+          );
+          final result = await memoryAgent.processMemo(memo);
+
+          memoryNotifier.updateStep(
+            MemoryProcessingStep.embedding,
+            progress: 0.6,
+          );
+          // 埋め込みは processMemo 内で処理済み
+
+          memoryNotifier.updateStep(
+            MemoryProcessingStep.linking,
+            progress: 0.9,
+          );
+          // リンクも processMemo 内で処理済み
+
+          memoryNotifier.complete(
+            factsExtracted: result.extractedFacts.length,
+            linksCreated: result.newLinks.length,
+          );
+
+          _logger.info(
+            'Memo processed',
+            data: {
+              'memoId': memo.id,
+              'facts': result.extractedFacts.length,
+              'links': result.newLinks.length,
+            },
+          );
+        } else {
+          // メモリエージェントが利用不可の場合はそのまま完了
+          memoryNotifier.complete();
+        }
+      } else {
+        memoryNotifier.complete();
+      }
+
+      // 統計を更新
+      ref.invalidate(memoryStatisticsProvider);
+    } catch (e, stackTrace) {
+      _logger.error('Failed to process memo', error: e, stackTrace: stackTrace);
+      memoryNotifier.setError(e.toString());
+      rethrow;
+    }
+  }
+
+  /// 複数メモをバッチ処理
+  Future<int> processMemosBatch(
+    List<AIMemo> memos, {
+    bool skipSummary = false,
+    bool skipMemory = false,
+  }) async {
+    var successCount = 0;
+
+    for (final memo in memos) {
+      try {
+        await processMemo(
+          memo,
+          skipSummary: skipSummary,
+          skipMemory: skipMemory,
+        );
+        successCount++;
+
+        // レート制限を避けるため待機
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      } catch (e) {
+        // 個別エラーは続行
+        _logger.warning(
+          'Memo processing failed, continuing',
+          data: {'memoId': memo.id, 'error': e.toString()},
+        );
+      }
+    }
+
+    // 最終状態をリセット
+    ref.read(memoryProcessingProvider.notifier).reset();
+    ref.invalidate(memoryStatisticsProvider);
+
+    return successCount;
+  }
+}
+
+/// 統合メモ処理のプロバイダー
+final unifiedMemoProcessingProvider =
+    AsyncNotifierProvider<UnifiedMemoProcessingNotifier, void>(
+      UnifiedMemoProcessingNotifier.new,
     );
