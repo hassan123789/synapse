@@ -86,9 +86,11 @@ abstract class MemoryAgentService {
   ///
   /// [memo] 処理対象のメモ
   /// [autoSave] true の場合、抽出結果を自動保存
+  /// [forceReprocess] true の場合、既に処理済みのメモも再処理（既存事実を削除）
   Future<MemoryProcessingResult> processMemo(
     AIMemo memo, {
     bool autoSave = true,
+    bool forceReprocess = false,
   });
 
   /// 複数のメモをバッチ処理
@@ -188,12 +190,43 @@ class MemoryAgentServiceImpl implements MemoryAgentService {
   Future<MemoryProcessingResult> processMemo(
     AIMemo memo, {
     bool autoSave = true,
+    bool forceReprocess = false,
   }) async {
     final stopwatch = Stopwatch()..start();
 
     _logger.info('Processing memo', data: {'memoId': memo.id});
 
     try {
+      // 0. 既に処理済みかチェック（Mem0パターン: Source ID Check）
+      final alreadyProcessed = await _factRepository.hasFactsFromSource(
+        memo.id,
+      );
+
+      if (alreadyProcessed && !forceReprocess) {
+        _logger.info(
+          'Memo already processed, skipping',
+          data: {'memoId': memo.id},
+        );
+        stopwatch.stop();
+        return MemoryProcessingResult(
+          memoId: memo.id,
+          extractedFacts: [],
+          newLinks: [],
+          newEntities: [],
+          mergeResult: null,
+          durationMs: stopwatch.elapsedMilliseconds,
+        );
+      }
+
+      // 既に処理済みで再処理する場合は既存の事実を削除
+      if (alreadyProcessed && forceReprocess) {
+        _logger.info(
+          'Force reprocessing: deleting existing facts',
+          data: {'memoId': memo.id},
+        );
+        await _factRepository.deleteBySourceMemoryId(memo.id);
+      }
+
       // 1. メッセージから事実を抽出
       // AIMemo の messages は既に Message 型なので変換不要
       final extractedFacts = await _extractionService.extractFacts(

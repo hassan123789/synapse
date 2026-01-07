@@ -18,6 +18,7 @@ const _kAiProviderKey = 'ai_provider';
 const _kAiApiKey = 'ai_api_key';
 const _kAiModelKey = 'ai_model';
 const _kAutoSummarizeKey = 'auto_summarize_enabled';
+const _kAutoMemoryCreationKey = 'auto_memory_creation_enabled';
 
 // ============================================================================
 // Secure Storage
@@ -36,6 +37,7 @@ class AIConfigState {
     this.apiKey,
     this.model,
     this.autoSummarize = true,
+    this.autoMemoryCreation = false,
     this.isLoading = false,
     this.error,
   });
@@ -44,6 +46,9 @@ class AIConfigState {
   final String? apiKey;
   final String? model;
   final bool autoSummarize;
+
+  /// インポート時に自動でメモリ（事実・エンティティ）を作成するか
+  final bool autoMemoryCreation;
   final bool isLoading;
   final String? error;
 
@@ -54,6 +59,7 @@ class AIConfigState {
     String? apiKey,
     String? model,
     bool? autoSummarize,
+    bool? autoMemoryCreation,
     bool? isLoading,
     String? error,
   }) {
@@ -62,6 +68,7 @@ class AIConfigState {
       apiKey: apiKey ?? this.apiKey,
       model: model ?? this.model,
       autoSummarize: autoSummarize ?? this.autoSummarize,
+      autoMemoryCreation: autoMemoryCreation ?? this.autoMemoryCreation,
       isLoading: isLoading ?? this.isLoading,
       error: error,
     );
@@ -89,6 +96,9 @@ class AIConfigNotifier extends Notifier<AIConfigState> {
       final autoSummarizeStr = await _secureStorage.read(
         key: _kAutoSummarizeKey,
       );
+      final autoMemoryCreationStr = await _secureStorage.read(
+        key: _kAutoMemoryCreationKey,
+      );
 
       final provider = providerStr != null
           ? AIProvider.values.firstWhere(
@@ -98,12 +108,14 @@ class AIConfigNotifier extends Notifier<AIConfigState> {
           : AIProvider.gemini;
 
       final autoSummarize = autoSummarizeStr != 'false';
+      final autoMemoryCreation = autoMemoryCreationStr == 'true';
 
       state = AIConfigState(
         provider: provider,
         apiKey: apiKey,
         model: model,
         autoSummarize: autoSummarize,
+        autoMemoryCreation: autoMemoryCreation,
       );
 
       _logger.info(
@@ -112,6 +124,7 @@ class AIConfigNotifier extends Notifier<AIConfigState> {
           'provider': provider.name,
           'hasApiKey': apiKey != null && apiKey.isNotEmpty,
           'autoSummarize': autoSummarize,
+          'autoMemoryCreation': autoMemoryCreation,
         },
       );
     } catch (e, stackTrace) {
@@ -152,6 +165,16 @@ class AIConfigNotifier extends Notifier<AIConfigState> {
     );
     state = state.copyWith(autoSummarize: enabled);
     _logger.info('Auto summarize changed', data: {'enabled': enabled});
+  }
+
+  /// 自動メモリ作成の有効/無効を設定
+  Future<void> setAutoMemoryCreation({required bool enabled}) async {
+    await _secureStorage.write(
+      key: _kAutoMemoryCreationKey,
+      value: enabled.toString(),
+    );
+    state = state.copyWith(autoMemoryCreation: enabled);
+    _logger.info('Auto memory creation changed', data: {'enabled': enabled});
   }
 
   Future<void> clearApiKey() async {

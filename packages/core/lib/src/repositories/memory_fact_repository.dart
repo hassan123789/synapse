@@ -39,6 +39,12 @@ abstract class MemoryFactRepository {
   /// センシティブでない事実を取得
   Future<List<MemoryFact>> getNonSensitive();
 
+  /// ソースメモIDに関連する事実が存在するか確認
+  Future<bool> hasFactsFromSource(String sourceMemoryId);
+
+  /// ソースメモIDに関連する事実を削除（再抽出用）
+  Future<void> deleteBySourceMemoryId(String sourceMemoryId);
+
   // ===== 検索 =====
 
   /// テキスト検索

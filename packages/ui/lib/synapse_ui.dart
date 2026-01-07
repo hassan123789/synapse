@@ -57,6 +57,8 @@ export 'src/widgets/memo_filters/memo_filters.dart';
 export 'src/widgets/memory/memory_widgets.dart';
 export 'src/widgets/prompt_compression_dialog.dart';
 export 'src/widgets/search_bar.dart';
+// Widgets - Settings (shared settings UI)
+export 'src/widgets/settings/auto_memory_creation_tile.dart';
 export 'src/widgets/skeleton_loader.dart';
 export 'src/widgets/synapse_button.dart';
 export 'src/widgets/synapse_toast.dart';

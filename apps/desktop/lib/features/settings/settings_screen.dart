@@ -163,6 +163,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           const SizedBox(height: 24),
 
+          // AI Memory Section
+          const AutoMemoryCreationSection(),
+
+          const SizedBox(height: 24),
+
           // Watcher Section
           _buildSectionHeader(context, '監視フォルダ', Icons.folder_open),
           const SizedBox(height: 8),

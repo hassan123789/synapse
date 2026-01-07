@@ -88,6 +88,28 @@ class DriftMemoryFactRepository implements MemoryFactRepository {
     return all.where((f) => !f.isSensitive).toList();
   }
 
+  @override
+  Future<bool> hasFactsFromSource(String sourceMemoryId) async {
+    final facts = await getBySourceMemoryId(sourceMemoryId);
+    return facts.isNotEmpty;
+  }
+
+  @override
+  Future<void> deleteBySourceMemoryId(String sourceMemoryId) async {
+    _logger.info(
+      'Deleting facts by source',
+      data: {'sourceMemoryId': sourceMemoryId},
+    );
+    final facts = await getBySourceMemoryId(sourceMemoryId);
+    for (final fact in facts) {
+      await delete(fact.id);
+    }
+    _logger.debug(
+      'Deleted facts from source',
+      data: {'count': facts.length, 'sourceMemoryId': sourceMemoryId},
+    );
+  }
+
   // ===== 検索 =====
 
   @override

@@ -146,12 +146,28 @@ class _MemorySettingsScreenState extends State<MemorySettingsScreen> {
           if (widget.statistics != null && !widget.isLoading)
             _StatisticsSummary(statistics: widget.statistics!),
 
-          // カテゴリフィルター
-          _CategoryFilterChips(
-            selectedCategory: _selectedCategory,
-            onCategoryChanged: (category) {
-              setState(() => _selectedCategory = category);
-            },
+          // カテゴリフィルター + 全チャットメモリー作成ボタン
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _CategoryFilterChips(
+                    selectedCategory: _selectedCategory,
+                    onCategoryChanged: (category) {
+                      setState(() => _selectedCategory = category);
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // 手動全チャットメモリー作成ボタン
+                _CreateMemoryButton(
+                  onPressed: widget.onStartAnalysis,
+                  isAnalyzing: widget.isAnalyzing,
+                  analysisProgress: widget.analysisProgress,
+                ),
+              ],
+            ),
           ),
 
           // 検索バー
@@ -325,7 +341,7 @@ class _CategoryFilterChips extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           // 全て
@@ -767,5 +783,104 @@ class _FactCardState extends State<_FactCard> {
 
   String _formatDate(DateTime date) {
     return '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}';
+  }
+}
+
+/// 手動メモリー作成ボタン
+class _CreateMemoryButton extends StatelessWidget {
+  final Future<void> Function()? onPressed;
+  final bool isAnalyzing;
+  final double analysisProgress;
+
+  const _CreateMemoryButton({
+    required this.onPressed,
+    required this.isAnalyzing,
+    required this.analysisProgress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    if (isAnalyzing) {
+      // 分析中: プログレス表示
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: colorScheme.primaryContainer.withValues(alpha: 0.3),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: colorScheme.primary.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                value: analysisProgress > 0 ? analysisProgress : null,
+                strokeWidth: 2,
+                color: colorScheme.primary,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              analysisProgress > 0
+                  ? '${(analysisProgress * 100).toInt()}%'
+                  : '分析中...',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colorScheme.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Tooltip(
+      message: '全てのチャットからメモリーを抽出',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  colorScheme.primary.withValues(alpha: 0.1),
+                  colorScheme.secondary.withValues(alpha: 0.1),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: colorScheme.primary.withValues(alpha: 0.3),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.auto_awesome,
+                  size: 16,
+                  color: colorScheme.primary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '全抽出',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -47,6 +47,10 @@ class SettingsScreen extends ConsumerWidget {
           const _AISummarizationSection(),
           const Divider(height: 32),
 
+          // AI メモリー
+          const AutoMemoryCreationSection(),
+          const Divider(height: 32),
+
           // インポート
           _SectionHeader(title: 'インポート'),
           const _ImportSection(),
