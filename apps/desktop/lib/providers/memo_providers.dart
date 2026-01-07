@@ -55,6 +55,8 @@ export 'package:synapse_ui/synapse_ui.dart'
         summarizationServiceProvider,
         memoryExtractionServiceProvider,
         memoryEmbeddingServiceProvider,
+        memoryAgentServiceProvider,
+        memoryStatisticsProvider,
         unsummarizedMemoCountProvider,
         batchSummarizationProgressProvider,
         BatchSummarizationProgressNotifier,
@@ -217,6 +219,34 @@ final flashbackRepoProviderOverride = shared.flashbackRepoProvider.overrideWith(
     return _DesktopFlashbackRepoAdapter(repo as DriftFlashbackCardRepository);
   },
 );
+
+// =============================================================================
+// Memory Repository Overrides
+// =============================================================================
+
+/// Override for memoryFactRepoProvider
+final memoryFactRepoProviderOverride = shared.memoryFactRepoProvider
+    .overrideWith((ref) {
+      return ref.watch(memoryFactRepositoryProvider);
+    });
+
+/// Override for memoryEmbeddingRepoProvider
+final memoryEmbeddingRepoProviderOverride = shared.memoryEmbeddingRepoProvider
+    .overrideWith((ref) {
+      return ref.watch(memoryEmbeddingRepositoryProvider);
+    });
+
+/// Override for memoryLinkRepoProvider
+final memoryLinkRepoProviderOverride = shared.memoryLinkRepoProvider
+    .overrideWith((ref) {
+      return ref.watch(memoryLinkRepositoryProvider);
+    });
+
+/// Override for memoryEntityRepoProvider
+final memoryEntityRepoProviderOverride = shared.memoryEntityRepoProvider
+    .overrideWith((ref) {
+      return ref.watch(memoryEntityRepositoryProvider);
+    });
 
 /// 選択されたメモのインデックスを提供
 final selectedMemoIndexProvider = Provider<int?>((ref) {

@@ -14,6 +14,11 @@ class DriftMemoryEmbeddingRepository implements MemoryEmbeddingRepository {
   // ===== 基本CRUD操作 =====
 
   @override
+  Future<List<MemoryEmbedding>> getAll() async {
+    return _logger.measureAsync('getAll', () => _db.getAllMemoryEmbeddings());
+  }
+
+  @override
   Future<MemoryEmbedding?> getById(String id) async {
     return _logger.measureAsync(
       'getById($id)',

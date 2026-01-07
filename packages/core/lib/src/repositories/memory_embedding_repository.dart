@@ -7,6 +7,9 @@ import 'package:synapse_core/src/models/memory_embedding.dart';
 abstract class MemoryEmbeddingRepository {
   // ===== 基本CRUD操作 =====
 
+  /// 全てのエンベディングを取得
+  Future<List<MemoryEmbedding>> getAll();
+
   /// IDでエンベディングを取得
   Future<MemoryEmbedding?> getById(String id);
 

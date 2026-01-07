@@ -237,6 +237,77 @@ final memoryEmbeddingServiceProvider = Provider<MemoryEmbeddingService?>((ref) {
   );
 });
 
+// ============================================================================
+// Memory Repository Providers (must be overridden by each app)
+// ============================================================================
+
+/// MemoryFact Repository - must be overridden by each app
+final memoryFactRepoProvider = Provider<MemoryFactRepository>((ref) {
+  throw UnimplementedError(
+    "memoryFactRepoProvider must be overridden in the app's ProviderScope",
+  );
+});
+
+/// MemoryEmbedding Repository - must be overridden by each app
+final memoryEmbeddingRepoProvider = Provider<MemoryEmbeddingRepository>((ref) {
+  throw UnimplementedError(
+    "memoryEmbeddingRepoProvider must be overridden in the app's ProviderScope",
+  );
+});
+
+/// MemoryLink Repository - must be overridden by each app
+final memoryLinkRepoProvider = Provider<MemoryLinkRepository>((ref) {
+  throw UnimplementedError(
+    "memoryLinkRepoProvider must be overridden in the app's ProviderScope",
+  );
+});
+
+/// MemoryEntity Repository - must be overridden by each app
+final memoryEntityRepoProvider = Provider<MemoryEntityRepository>((ref) {
+  throw UnimplementedError(
+    "memoryEntityRepoProvider must be overridden in the app's ProviderScope",
+  );
+});
+
+// ============================================================================
+// Memory Agent Service
+// ============================================================================
+
+/// メモリエージェントサービスのプロバイダー
+/// APIキーとリポジトリが設定されている場合にのみ利用可能
+final memoryAgentServiceProvider = Provider<MemoryAgentService?>((ref) {
+  final extractionService = ref.watch(memoryExtractionServiceProvider);
+  final embeddingService = ref.watch(memoryEmbeddingServiceProvider);
+
+  if (extractionService == null || embeddingService == null) return null;
+
+  try {
+    final factRepo = ref.watch(memoryFactRepoProvider);
+    final embeddingRepo = ref.watch(memoryEmbeddingRepoProvider);
+    final linkRepo = ref.watch(memoryLinkRepoProvider);
+    final entityRepo = ref.watch(memoryEntityRepoProvider);
+
+    return MemoryAgentServiceImpl(
+      extractionService: extractionService,
+      embeddingService: embeddingService,
+      factRepository: factRepo,
+      embeddingRepository: embeddingRepo,
+      linkRepository: linkRepo,
+      entityRepository: entityRepo,
+    );
+  } catch (e) {
+    // Repository が override されていない場合
+    return null;
+  }
+});
+
+/// メモリ統計のプロバイダー
+final memoryStatisticsProvider = FutureProvider<MemoryStatistics?>((ref) async {
+  final service = ref.watch(memoryAgentServiceProvider);
+  if (service == null) return null;
+  return service.getStatistics();
+});
+
 /// Database provider - must be overridden by each app
 /// Each app provides its own database implementation via ProviderScope.
 final aiDatabaseProvider = Provider<AIDatabaseInterface>((ref) {

@@ -14,8 +14,12 @@ import 'features/home/home_screen.dart';
 import 'providers/memo_providers.dart'
     show
         aiDatabaseProviderOverride,
+        flashbackRepoProviderOverride,
         memoRepoProviderOverride,
-        flashbackRepoProviderOverride;
+        memoryEmbeddingRepoProviderOverride,
+        memoryEntityRepoProviderOverride,
+        memoryFactRepoProviderOverride,
+        memoryLinkRepoProviderOverride;
 import 'providers/sync_providers.dart';
 import 'providers/watcher_providers.dart';
 import 'services/auto_start_service.dart';
@@ -76,6 +80,11 @@ void main(List<String> args) async {
           aiDatabaseProviderOverride,
           memoRepoProviderOverride,
           flashbackRepoProviderOverride,
+          // Memory Agent repositories
+          memoryFactRepoProviderOverride,
+          memoryEmbeddingRepoProviderOverride,
+          memoryLinkRepoProviderOverride,
+          memoryEntityRepoProviderOverride,
         ],
         child: const SynapseApp(),
       ),

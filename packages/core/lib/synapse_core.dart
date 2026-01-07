@@ -32,6 +32,7 @@ export 'src/services/import_types.dart';
 // Memory Services (AI Memory Agent)
 export 'src/services/memory/gemini_memory_embedding_service.dart';
 export 'src/services/memory/gemini_memory_extraction_service.dart';
+export 'src/services/memory/memory_agent_service.dart';
 export 'src/services/memory/memory_embedding_service.dart';
 export 'src/services/memory/memory_extraction_service.dart';
 export 'src/services/parser_service.dart';

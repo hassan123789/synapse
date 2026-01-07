@@ -11,8 +11,12 @@ import 'features/home/home_screen.dart';
 import 'providers/memo_providers.dart'
     show
         aiDatabaseProviderOverride,
+        flashbackRepoProviderOverride,
         memoRepoProviderOverride,
-        flashbackRepoProviderOverride;
+        memoryEmbeddingRepoProviderOverride,
+        memoryEntityRepoProviderOverride,
+        memoryFactRepoProviderOverride,
+        memoryLinkRepoProviderOverride;
 
 /// グローバルエラーハンドラー
 /// すべての未処理エラーを捕捉してログに記録
@@ -143,6 +147,11 @@ void main() async {
           aiDatabaseProviderOverride,
           memoRepoProviderOverride,
           flashbackRepoProviderOverride,
+          // Memory Agent repositories
+          memoryFactRepoProviderOverride,
+          memoryEmbeddingRepoProviderOverride,
+          memoryLinkRepoProviderOverride,
+          memoryEntityRepoProviderOverride,
         ],
         child: const SynapseWebApp(),
       ),
