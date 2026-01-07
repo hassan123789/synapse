@@ -249,51 +249,58 @@ final memosStreamProvider = StreamProvider<List<AIMemo>>((ref) {
 });
 
 /// Daily Flashback データを提供する Provider
-final FutureProvider<DailyFlashbackData> dailyFlashbackProvider = FutureProvider.autoDispose<DailyFlashbackData>((
-  ref,
-) async {
-  final memosAsync = ref.watch(memosStreamProvider);
-  final flashbackRepo = ref.watch(flashbackRepoProvider);
+final FutureProvider<DailyFlashbackData> dailyFlashbackProvider =
+    FutureProvider.autoDispose<DailyFlashbackData>((
+      ref,
+    ) async {
+      final memosAsync = ref.watch(memosStreamProvider);
+      final flashbackRepo = ref.watch(flashbackRepoProvider);
 
-  return memosAsync.when(
-    loading: () => throw StateError('Memos are still loading'),
-    error: (e, st) => throw Exception('Failed to load memos: $e'),
-    data: (memos) async {
-      final service = ref.read(dailyFlashbackServiceProvider);
-      final pinnedIds = memos.where((m) => m.isPinned).map((m) => m.id).toSet();
+      return memosAsync.when(
+        loading: () => throw StateError('Memos are still loading'),
+        error: (e, st) => throw Exception('Failed to load memos: $e'),
+        data: (memos) async {
+          final service = ref.read(dailyFlashbackServiceProvider);
+          final pinnedIds = memos
+              .where((m) => m.isPinned)
+              .map((m) => m.id)
+              .toSet();
 
-      // FSRSカードをデータベースから取得
-      final dueCards = await flashbackRepo.getDueMemoIds(DateTime.now());
+          // FSRSカードをデータベースから取得
+          final dueCards = await flashbackRepo.getDueMemoIds(DateTime.now());
 
-      final items = service.generateDailyFlashback(
-        memos: memos,
-        dueCards: dueCards,
-        pinnedMemoIds: pinnedIds,
-      );
+          final items = service.generateDailyFlashback(
+            memos: memos,
+            dueCards: dueCards,
+            pinnedMemoIds: pinnedIds,
+          );
 
-      _logger.debug(
-        'Daily Flashback generated',
-        data: {
-          'itemCount': items.length,
-          'dueCardCount': dueCards.length,
-          'types': items.map((i) => i.type.name).toList(),
+          _logger.debug(
+            'Daily Flashback generated',
+            data: {
+              'itemCount': items.length,
+              'dueCardCount': dueCards.length,
+              'types': items.map((i) => i.type.name).toList(),
+            },
+          );
+
+          return DailyFlashbackData(
+            items: items,
+            memos: memos,
+            generatedAt: DateTime.now(),
+          );
         },
       );
-
-      return DailyFlashbackData(
-        items: items,
-        memos: memos,
-        generatedAt: DateTime.now(),
-      );
-    },
-  );
-});
+    });
 
 /// Flashback アイテム数を提供（バナー表示用）
-final Provider<AsyncValue<int>> flashbackItemCountProvider = Provider.autoDispose<AsyncValue<int>>((ref) {
-  final flashbackAsync = ref.watch(dailyFlashbackProvider);
-  return flashbackAsync.whenData((DailyFlashbackData data) => data.itemCount);
-});
+final Provider<AsyncValue<int>> flashbackItemCountProvider =
+    Provider.autoDispose<AsyncValue<int>>((ref) {
+      final flashbackAsync = ref.watch(dailyFlashbackProvider);
+      return flashbackAsync.whenData(
+        (DailyFlashbackData data) => data.itemCount,
+      );
+    });
 
 // =============================================================================
 // Memo Providers (using abstract repository)
