@@ -76,7 +76,7 @@ dependencies:
 
   # Hash computation for sync optimization
   crypto: ^3.0.6
-  shared_preferences: ^2.5.4
+  shared_preferences: ^2.5.5
 
   riverpod: any
 dev_dependencies:
