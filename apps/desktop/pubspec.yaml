@@ -68,7 +68,7 @@ dependencies:
 
   # Google Drive Integration
   googleapis: ^15.0.0
-  googleapis_auth: ^2.0.0
+  googleapis_auth: ^2.3.3
   desktop_webview_auth: ^0.0.16
   flutter_secure_storage: ^10.0.0
   http: ^1.4.0
