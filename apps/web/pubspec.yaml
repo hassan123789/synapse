@@ -33,7 +33,7 @@ dependencies:
 
   # HTTP & API
   http: ^1.4.0
-  googleapis: ^15.0.0
+  googleapis: ^16.0.0
   googleapis_auth: ^2.0.0
 
   # URL handling
