@@ -19,7 +19,7 @@ dependencies:
   watcher: ^1.2.0
   path: ^1.9.1
   slang: ^4.11.1
-  slang_flutter: ^4.0.0
+  slang_flutter: ^4.18.0
   intl: any
   http: ^1.3.0
   crypto: ^3.0.6
