@@ -29,7 +29,7 @@ dependencies:
   drift: ^2.30.0
 
   # Web-specific storage
-  shared_preferences: ^2.5.3
+  shared_preferences: ^2.5.5
 
   # HTTP & API
   http: ^1.4.0
