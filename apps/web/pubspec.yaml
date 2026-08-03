@@ -64,8 +64,8 @@ dev_dependencies:
 
   # Code generation
   build_runner: ^2.10.4
-  drift_dev: ^2.30.0
-  riverpod_generator: ^4.0.0
+  drift_dev: ^2.31.0
+  riverpod_generator: ^4.0.3
 
 flutter:
   uses-material-design: true
