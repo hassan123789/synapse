@@ -87,9 +87,9 @@ dev_dependencies:
   http_mock_adapter: ^0.6.1
 
   # Code generation
-  build_runner: ^2.10.4
-  drift_dev: ^2.30.0
-  riverpod_generator: ^4.0.0
+  build_runner: ^2.15.1
+  drift_dev: ^2.31.0
+  riverpod_generator: ^4.0.3
   msix: ^3.16.12
 flutter:
   # The following line ensures that the Material Icons font is
