@@ -22,7 +22,7 @@ dependencies:
     path: ../../packages/ui
 
   # State management
-  flutter_riverpod: ^3.1.0
+  flutter_riverpod: ^3.3.1
   riverpod_annotation: ^4.0.0
 
   # Database
@@ -70,7 +70,7 @@ dependencies:
   googleapis: ^15.0.0
   googleapis_auth: ^2.0.0
   desktop_webview_auth: ^0.0.16
-  flutter_secure_storage: ^10.0.0
+  flutter_secure_storage: ^10.3.4
   http: ^1.4.0
   url_launcher: ^6.3.1
 
